@@ -1,0 +1,21 @@
+:root {
+  --zemin: #f6f7f8; --yuzey: #fff; --yazi: #1d2733; --ikincil: #4f5b68;
+  --cizgi: #c9ced4; --vurgu: #1e6f6c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zemin: #151b22; --yuzey: #1c242d; --yazi: #e6eaee; --ikincil: #a9b3be;
+    --cizgi: #36424f; --vurgu: #6cc2bc;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--zemin); color: var(--yazi); font: 17px/1.6 "Segoe UI", system-ui, sans-serif; }
+.sarmal { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+.ust { background: var(--yuzey); border-bottom: 1px solid var(--cizgi); padding: 14px 0; }
+.marka { color: var(--vurgu); font-weight: 700; text-decoration: none; }
+main.sarmal { padding-top: 40px; padding-bottom: 60px; }
+h1 { font-size: 32px; line-height: 1.2; margin: 0 0 12px; }
+p { max-width: 65ch; }
+.giris { color: var(--ikincil); font-size: 19px; }
+.mesaj { background: var(--yuzey); border: 1px solid var(--cizgi); padding: 10px 14px; }
+a:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }

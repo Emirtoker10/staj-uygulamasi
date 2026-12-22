@@ -1,0 +1,1598 @@
+[
+  {
+    "belge": "B01.pdf",
+    "aciklama": "Bilgisayarla doldurulmuş, temiz tarama, sorunsuz",
+    "yukleme_tarihi": "13.07.2026",
+    "alanlar": {
+      "tc": "10000001136 / T.C.",
+      "ad": "Deniz Örnek",
+      "dogum": "15.04.2004",
+      "ogrno": "202313709001",
+      "onceki": "Yok",
+      "iletisim": "ogrenci01@example.com / 0555 000 00 01",
+      "firma": "Örnek Yazılım Ltd. Şti.",
+      "faaliyet": "Yazılım geliştirme",
+      "ftel": "0266 200 00 01",
+      "faks": "",
+      "feposta": "bilgi@ornekyazilim.example",
+      "calisan": "45",
+      "muhendis": "6 (Bilgisayar Mühendisi)",
+      "yurtdisi": "H",
+      "bas": "03.08.2026",
+      "bit": "28.08.2026",
+      "tur": "Staj-I / 20 iş günü",
+      "cumartesi": "H",
+      "ucret": "H",
+      "yad": "Kerem Deneme",
+      "yunvan": "Yazılım Müdürü",
+      "yeposta": "kerem@ornekyazilim.example",
+      "ytel": "0555 000 01 01",
+      "onay_tarihi": "10.07.2026"
+    },
+    "maddeler": {
+      "0": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "1": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "2": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "3": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "4": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "5": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "6": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "7": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "8": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "9": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "10": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "11": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "12": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "13": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "14": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "15": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "16": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "17": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "18": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "19": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "20": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "21": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "22": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "25": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "26": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      }
+    }
+  },
+  {
+    "belge": "B02.pdf",
+    "aciklama": "Elle doldurulmuş, ilk sürüm form, cumartesi çalışılıyor",
+    "yukleme_tarihi": "09.07.2026",
+    "alanlar": {
+      "tc": "10000001204 / T.C.",
+      "ad": "Ege Çağlı",
+      "dogum": "15.04.2004",
+      "ogrno": "202313709002",
+      "onceki": "Yok",
+      "iletisim": "ogrenci02@example.com / 0555 000 00 02",
+      "firma": "Örnek Yazılım Ltd. Şti.",
+      "faaliyet": "Yazılım geliştirme",
+      "ftel": "0266 200 00 02",
+      "faks": "",
+      "feposta": "bilgi@ornekyazilim.example",
+      "calisan": "45",
+      "muhendis": "6 (Bilgisayar Mühendisi)",
+      "yurtdisi": "H",
+      "bas": "03.08.2026",
+      "bit": "25.08.2026",
+      "tur": "Staj-I / 20 iş günü",
+      "cumartesi": "E",
+      "ucret": "H",
+      "yad": "Kerem Deneme",
+      "yunvan": "Yazılım Müdürü",
+      "yeposta": "kerem@ornekyazilim.example",
+      "ytel": "0555 000 01 02",
+      "onay_tarihi": "08.07.2026"
+    },
+    "maddeler": {
+      "0": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "1": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "2": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "3": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "4": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "5": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "6": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "7": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "8": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "9": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "10": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "11": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "12": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "13": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "14": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "15": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "16": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "17": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "18": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "19": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "20": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "21": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "22": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "25": {
+        "sonuc": "dogru",
+        "gerekce": "İlk sürümde Revizyon No 00, Revizyon Tarihi boş; geçerli sürüm."
+      },
+      "26": {
+        "sonuc": "dogru",
+        "gerekce": "Cumartesi dahil 03.08–25.08.2026 tam 20 iş günü."
+      }
+    }
+  },
+  {
+    "belge": "B03.pdf",
+    "aciklama": "Eksik alanlar",
+    "yukleme_tarihi": "10.07.2026",
+    "alanlar": {
+      "tc": "10000001372 / T.C.",
+      "ad": "Deniz Örnek",
+      "dogum": "15.04.2004",
+      "ogrno": "202313709003",
+      "onceki": "Yok",
+      "iletisim": "ogrenci03@example.com",
+      "firma": "Örnek Yazılım Ltd. Şti.",
+      "faaliyet": "Yazılım geliştirme",
+      "ftel": "0266 200 00 03",
+      "faks": "",
+      "feposta": "",
+      "calisan": "45",
+      "muhendis": "6 (Bilgisayar Mühendisi)",
+      "yurtdisi": "",
+      "bas": "03.08.2026",
+      "bit": "28.08.2026",
+      "tur": "Staj-I / 20 iş günü",
+      "cumartesi": "H",
+      "ucret": "—",
+      "yad": "Kerem Deneme",
+      "yunvan": "Yazılım Müdürü",
+      "yeposta": "kerem@ornekyazilim.example",
+      "ytel": "",
+      "onay_tarihi": "09.07.2026"
+    },
+    "maddeler": {
+      "0": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "1": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "2": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "3": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "4": {
+        "sonuc": "yanlis",
+        "gerekce": "Öğrenci telefonu yazılmamış."
+      },
+      "5": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "6": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "7": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "8": {
+        "sonuc": "yanlis",
+        "gerekce": "Alan boş, kaşede e-posta yok."
+      },
+      "9": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "10": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "11": {
+        "sonuc": "yanlis",
+        "gerekce": "Alan boş."
+      },
+      "12": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "13": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "14": {
+        "sonuc": "yanlis",
+        "gerekce": "Yalnızca '—' yazılmış, boş sayılır."
+      },
+      "15": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "16": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "17": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "18": {
+        "sonuc": "yanlis",
+        "gerekce": "Alan boş, kaşede telefon yok."
+      },
+      "19": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "20": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "21": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "22": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "25": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "26": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      }
+    }
+  },
+  {
+    "belge": "B04.pdf",
+    "aciklama": "Biçim hataları",
+    "yukleme_tarihi": "14.07.2026",
+    "alanlar": {
+      "tc": "10000001499 / T.C.",
+      "ad": "Deniz Y.",
+      "dogum": "15.04.2004",
+      "ogrno": "201213709045",
+      "onceki": "Yok",
+      "iletisim": "ogrenci04@example.com / 0555 000 00 04",
+      "firma": "Örnek Yazılım Ltd. Şti.",
+      "faaliyet": "Yazılım geliştirme",
+      "ftel": "612 1400",
+      "faks": "",
+      "feposta": "bilgi@ornekyazilim.example",
+      "calisan": "45",
+      "muhendis": "18",
+      "yurtdisi": "H",
+      "bas": "03.08.2026",
+      "bit": "28.08.2026",
+      "tur": "Staj-I / 20 iş günü",
+      "cumartesi": "H",
+      "ucret": "H",
+      "yad": "Kerem Deneme",
+      "yunvan": "Yazılım Müdürü",
+      "yeposta": "kerem@ornekyazilim",
+      "ytel": "0555 000 01 04",
+      "onay_tarihi": "13.07.2026"
+    },
+    "maddeler": {
+      "0": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "1": {
+        "sonuc": "yanlis",
+        "gerekce": "Giriş yılı 2012; bölüm 2015'te öğrenci almaya başladı."
+      },
+      "2": {
+        "sonuc": "yanlis",
+        "gerekce": "Soyadı tek harf ve nokta ile yazılmış."
+      },
+      "3": {
+        "sonuc": "yanlis",
+        "gerekce": "Kontrol haneleri tutmuyor."
+      },
+      "4": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "5": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "6": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "7": {
+        "sonuc": "yanlis",
+        "gerekce": "7 haneli kısa numara, 444 ile başlamıyor."
+      },
+      "8": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "9": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "10": {
+        "sonuc": "yanlis",
+        "gerekce": "Mühendislik alanı belirtilmemiş."
+      },
+      "11": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "12": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "13": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "14": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "15": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "16": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "17": {
+        "sonuc": "yanlis",
+        "gerekce": "Alan adında nokta yok."
+      },
+      "18": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "19": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "20": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "21": {
+        "sonuc": "dogru",
+        "gerekce": "Yükleme ile staj başlangıcı arası tam 20 gün; sınır değer doğru."
+      },
+      "22": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "25": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "26": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      }
+    }
+  },
+  {
+    "belge": "B05.pdf",
+    "aciklama": "Tarih hataları",
+    "yukleme_tarihi": "10.07.2026",
+    "alanlar": {
+      "tc": "10000001518 / T.C.",
+      "ad": "Deniz Örnek",
+      "dogum": "15.04.2004",
+      "ogrno": "202313709005",
+      "onceki": "Yok",
+      "iletisim": "ogrenci05@example.com / 0555 000 00 05",
+      "firma": "Örnek Yazılım Ltd. Şti.",
+      "faaliyet": "Yazılım geliştirme",
+      "ftel": "0266 200 00 05",
+      "faks": "",
+      "feposta": "bilgi@ornekyazilim.example",
+      "calisan": "45",
+      "muhendis": "6 (Bilgisayar Mühendisi)",
+      "yurtdisi": "H",
+      "bas": "20.07.2026",
+      "bit": "21.08.2026",
+      "tur": "Staj-I / 20 iş günü",
+      "cumartesi": "H",
+      "ucret": "H",
+      "yad": "Kerem Deneme",
+      "yunvan": "Yazılım Müdürü",
+      "yeposta": "kerem@ornekyazilim.example",
+      "ytel": "0555 000 01 05",
+      "onay_tarihi": "09.07.2026"
+    },
+    "maddeler": {
+      "0": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "1": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "2": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "3": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "4": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "5": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "6": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "7": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "8": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "9": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "10": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "11": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "12": {
+        "sonuc": "dogru",
+        "gerekce": "Tarihler biçimce doğru ve sıralı; sorun madde 26'da."
+      },
+      "13": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "14": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "15": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "16": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "17": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "18": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "19": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "20": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "21": {
+        "sonuc": "yanlis",
+        "gerekce": "Belge staj başlangıcından yalnızca 10 gün önce yüklenmiş."
+      },
+      "22": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "25": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "26": {
+        "sonuc": "yanlis",
+        "gerekce": "Tarihler arası 25 iş günü, formda 20 yazıyor."
+      }
+    }
+  },
+  {
+    "belge": "B06.pdf",
+    "aciklama": "Kaşe ve imzalar resim olarak yapıştırılmış",
+    "yukleme_tarihi": "12.07.2026",
+    "alanlar": {
+      "tc": "10000001686 / T.C.",
+      "ad": "Deniz Örnek",
+      "dogum": "15.04.2004",
+      "ogrno": "202313709006",
+      "onceki": "Yok",
+      "iletisim": "ogrenci06@example.com / 0555 000 00 06",
+      "firma": "Örnek Yazılım Ltd. Şti.",
+      "faaliyet": "Yazılım geliştirme",
+      "ftel": "0266 200 00 06",
+      "faks": "",
+      "feposta": "bilgi@ornekyazilim.example",
+      "calisan": "45",
+      "muhendis": "6 (Bilgisayar Mühendisi)",
+      "yurtdisi": "H",
+      "bas": "03.08.2026",
+      "bit": "28.08.2026",
+      "tur": "Staj-I / 20 iş günü",
+      "cumartesi": "H",
+      "ucret": "H",
+      "yad": "Kerem Deneme",
+      "yunvan": "Yazılım Müdürü",
+      "yeposta": "kerem@ornekyazilim.example",
+      "ytel": "0555 000 01 06",
+      "onay_tarihi": "10.07.2026"
+    },
+    "maddeler": {
+      "0": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "1": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "2": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "3": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "4": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "5": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "6": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "7": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "8": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "9": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "10": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "11": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "12": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "13": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "14": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "15": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "16": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "17": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "18": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "19": {
+        "sonuc": "yanlis",
+        "gerekce": "Kaşe PDF'e ayrı resim olarak eklenmiş, dikdörtgen zemini görünüyor."
+      },
+      "20": {
+        "sonuc": "yanlis",
+        "gerekce": "Yetkili imzası resim olarak eklenmiş."
+      },
+      "21": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "22": {
+        "sonuc": "yanlis",
+        "gerekce": "Öğrenci imzası yeşil zeminli fotoğraf olarak eklenmiş."
+      },
+      "25": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "26": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      }
+    }
+  },
+  {
+    "belge": "B07.pdf",
+    "aciklama": "Kötü tarama, firma telefonu ve e-postası yalnızca kaşede",
+    "yukleme_tarihi": "15.07.2026",
+    "alanlar": {
+      "tc": "10000001754 / T.C.",
+      "ad": "Deniz Örnek",
+      "dogum": "15.04.2004",
+      "ogrno": "202313709007",
+      "onceki": "Yok",
+      "iletisim": "ogrenci07@example.com / 0555 000 00 07",
+      "firma": "Örnek Yazılım Ltd. Şti.",
+      "faaliyet": "Yazılım geliştirme",
+      "ftel": "",
+      "faks": "",
+      "feposta": "",
+      "calisan": "45",
+      "muhendis": "6 (Bilgisayar Mühendisi)",
+      "yurtdisi": "H",
+      "bas": "10.08.2026",
+      "bit": "04.09.2026",
+      "tur": "Staj-I / 20 iş günü",
+      "cumartesi": "H",
+      "ucret": "H",
+      "yad": "Kerem Deneme",
+      "yunvan": "Yazılım Müdürü",
+      "yeposta": "kerem@ornekyazilim.example",
+      "ytel": "0555 000 01 07",
+      "onay_tarihi": "14.07.2026"
+    },
+    "maddeler": {
+      "0": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "1": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "2": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "3": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "4": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "5": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "6": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "7": {
+        "sonuc": "dogru",
+        "gerekce": "Alan boş ama firma bölümündeki kaşede telefon var (kaşe istisnası)."
+      },
+      "8": {
+        "sonuc": "dogru",
+        "gerekce": "Alan boş ama firma bölümündeki kaşede e-posta var (kaşe istisnası)."
+      },
+      "9": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "10": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "11": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "12": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "13": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "14": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "15": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "16": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "17": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "18": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "19": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "20": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "21": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "22": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "25": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "26": {
+        "sonuc": "dogru",
+        "gerekce": "30 Ağustos pazara denk geliyor; 20 iş günü."
+      }
+    }
+  },
+  {
+    "belge": "B08.pdf",
+    "aciklama": "Kaşe, öğrenci imzası ve onay tarihi yok",
+    "yukleme_tarihi": "15.07.2026",
+    "alanlar": {
+      "tc": "10000001822 / T.C.",
+      "ad": "Deniz Örnek",
+      "dogum": "15.04.2004",
+      "ogrno": "202313709008",
+      "onceki": "Yok",
+      "iletisim": "ogrenci08@example.com / 0555 000 00 08",
+      "firma": "Örnek Yazılım Ltd. Şti.",
+      "faaliyet": "Yazılım geliştirme",
+      "ftel": "0266 200 00 08",
+      "faks": "",
+      "feposta": "bilgi@ornekyazilim.example",
+      "calisan": "45",
+      "muhendis": "6 (Bilgisayar Mühendisi)",
+      "yurtdisi": "H",
+      "bas": "10.08.2026",
+      "bit": "04.09.2026",
+      "tur": "Staj-I / 20 iş günü",
+      "cumartesi": "H",
+      "ucret": "H",
+      "yad": "Kerem Deneme",
+      "yunvan": "Yazılım Müdürü",
+      "yeposta": "",
+      "ytel": "0555 000 01 08",
+      "onay_tarihi": ""
+    },
+    "maddeler": {
+      "0": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "1": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "2": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "3": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "4": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "5": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "6": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "7": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "8": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "9": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "10": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "11": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "12": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "13": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "14": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "15": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "16": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "17": {
+        "sonuc": "yanlis",
+        "gerekce": "Alan boş, kaşe de yok."
+      },
+      "18": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "19": {
+        "sonuc": "yanlis",
+        "gerekce": "İmza/Kaşe kutusunda kaşe yok."
+      },
+      "20": {
+        "sonuc": "dogru",
+        "gerekce": "Kaşe yok ama ıslak yetkili imzası var."
+      },
+      "21": {
+        "sonuc": "yanlis",
+        "gerekce": "Onay tarihi yazılmamış."
+      },
+      "22": {
+        "sonuc": "yanlis",
+        "gerekce": "Öğrenci imzası yok."
+      },
+      "25": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "26": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      }
+    }
+  },
+  {
+    "belge": "B09.pdf",
+    "aciklama": "Başlık kutusu değiştirilmiş, EK-1 ile Dönem İçi çelişiyor",
+    "yukleme_tarihi": "15.07.2026",
+    "alanlar": {
+      "tc": "99000000974",
+      "ad": "Lina Örnek",
+      "dogum": "15.04.2004",
+      "ogrno": "202313709009",
+      "onceki": "Yok",
+      "iletisim": "ogrenci09@example.com / 0555 000 00 09",
+      "firma": "Örnek Yazılım Ltd. Şti.",
+      "faaliyet": "Yazılım geliştirme",
+      "ftel": "0266 200 00 09",
+      "faks": "",
+      "feposta": "bilgi@ornekyazilim.example",
+      "calisan": "45",
+      "muhendis": "6 (Bilgisayar Mühendisi)",
+      "yurtdisi": "H",
+      "bas": "10.08.2026",
+      "bit": "04.09.2026",
+      "tur": "Staj-I / 20 iş günü",
+      "cumartesi": "H",
+      "ucret": "H",
+      "yad": "Kerem Deneme",
+      "yunvan": "Yazılım Müdürü",
+      "yeposta": "kerem@ornekyazilim.example",
+      "ytel": "0555 000 01 09",
+      "onay_tarihi": "14.07.2026"
+    },
+    "maddeler": {
+      "0": {
+        "sonuc": "yanlis",
+        "gerekce": "Sağ üstte EK-1, başlıkta Dönem İçi yazıyor."
+      },
+      "1": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "2": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "3": {
+        "sonuc": "yanlis",
+        "gerekce": "Numara 99 ile başlıyor, uyruk yazılmamış."
+      },
+      "4": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "5": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "6": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "7": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "8": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "9": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "10": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "11": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "12": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "13": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "14": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "15": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "16": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "17": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "18": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "19": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "20": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "21": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "22": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "25": {
+        "sonuc": "yanlis",
+        "gerekce": "Revizyon No 00 iken Revizyon Tarihi elle 14/07/2026 yazılmış."
+      },
+      "26": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      }
+    }
+  },
+  {
+    "belge": "B10.pdf",
+    "aciklama": "Zor ama doğru alanlar, 15 Temmuz tuzağı",
+    "yukleme_tarihi": "14.06.2027",
+    "alanlar": {
+      "tc": "99000001032 / Kırgız",
+      "ad": "Lina Örnek",
+      "dogum": "15.04.2004",
+      "ogrno": "202313709010",
+      "onceki": "Yok",
+      "iletisim": "ogrenci10@example.com / 0555 000 00 10",
+      "firma": "Örnek Yazılım Ltd. Şti.",
+      "faaliyet": "Yazılım geliştirme",
+      "ftel": "0266 200 00 10",
+      "faks": "",
+      "feposta": "bilgi@ornekyazilim.example",
+      "calisan": "elli",
+      "muhendis": "10 Elektronik, 20 Makine",
+      "yurtdisi": "Hayır",
+      "bas": "5 Temmuz 2027",
+      "bit": "30 Temmuz 2027",
+      "tur": "Staj-I / 20 iş günü",
+      "cumartesi": "H",
+      "ucret": "H",
+      "yad": "Doç. Dr. Kerem Deneme",
+      "yunvan": "Daire Başkanı",
+      "yeposta": "kerem@ornekyazilim.example",
+      "ytel": "Dahili 10116",
+      "onay_tarihi": "11/06/2027"
+    },
+    "maddeler": {
+      "0": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "1": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "2": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "3": {
+        "sonuc": "dogru",
+        "gerekce": "99 ile başlıyor ama uyruk yazılmış."
+      },
+      "4": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "5": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "6": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "7": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "8": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "9": {
+        "sonuc": "dogru",
+        "gerekce": "Sayı yazıyla yazılmış."
+      },
+      "10": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "11": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "12": {
+        "sonuc": "dogru",
+        "gerekce": "Ay yazıyla yazılmış, geçerli biçim."
+      },
+      "13": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "14": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "15": {
+        "sonuc": "dogru",
+        "gerekce": "Unvan kabul edilir."
+      },
+      "16": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "17": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "18": {
+        "sonuc": "dogru",
+        "gerekce": "Firma telefonu yazılı olduğu için dahili numara kabul edilir."
+      },
+      "19": {
+        "sonuc": "dogru",
+        "gerekce": "İsim kaşesi de geçerlidir."
+      },
+      "20": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "21": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "22": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "25": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "26": {
+        "sonuc": "yanlis",
+        "gerekce": "15 Temmuz tatil olduğu için 19 iş günü."
+      }
+    }
+  },
+  {
+    "belge": "B11.pdf",
+    "aciklama": "Boş ve anlamsız değerler, ters tarihler",
+    "yukleme_tarihi": "13.07.2026",
+    "alanlar": {
+      "tc": "10000002126 / T.C.",
+      "ad": "Deniz Örnek",
+      "dogum": "15.04.2004",
+      "ogrno": "202313709011",
+      "onceki": "Yok",
+      "iletisim": "ogrenci11@example.com / 0555 000 00 11",
+      "firma": "",
+      "faaliyet": "yok",
+      "ftel": "0266 200 00 11",
+      "faks": "",
+      "feposta": "bilgi@ornekyazilim.example",
+      "calisan": "çok",
+      "muhendis": "6 (Bilgisayar Mühendisi)",
+      "yurtdisi": "H",
+      "bas": "03.08.2026",
+      "bit": "28.07.2026",
+      "tur": "Staj-I / 20 iş günü",
+      "cumartesi": "",
+      "ucret": "H",
+      "yad": "Kerem",
+      "yunvan": "-",
+      "yeposta": "kerem@ornekyazilim.example",
+      "ytel": "0555 000 01 11",
+      "onay_tarihi": "10.07.2026"
+    },
+    "maddeler": {
+      "0": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "1": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "2": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "3": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "4": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "5": {
+        "sonuc": "yanlis",
+        "gerekce": "Alan boş; kaşe firma adı alanına değil imza kutusuna basılmış."
+      },
+      "6": {
+        "sonuc": "yanlis",
+        "gerekce": "'yok' yazılmış, boş sayılır."
+      },
+      "7": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "8": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "9": {
+        "sonuc": "yanlis",
+        "gerekce": "'çok' bir sayı belirtmiyor."
+      },
+      "10": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "11": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "12": {
+        "sonuc": "yanlis",
+        "gerekce": "Bitiş tarihi başlamadan önce."
+      },
+      "13": {
+        "sonuc": "yanlis",
+        "gerekce": "Alan boş."
+      },
+      "14": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "15": {
+        "sonuc": "yanlis",
+        "gerekce": "Yalnızca ad yazılmış, soyadı yok."
+      },
+      "16": {
+        "sonuc": "yanlis",
+        "gerekce": "Yalnızca '-' yazılmış, boş sayılır."
+      },
+      "17": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "18": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "19": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "20": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "21": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "22": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "25": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "26": {
+        "sonuc": "yanlis",
+        "gerekce": "Tarihler ters olduğu için 20 iş günü yok."
+      }
+    }
+  },
+  {
+    "belge": "B12.pdf",
+    "aciklama": "Telefonla çekilmiş fotoğraf, sorunsuz",
+    "yukleme_tarihi": "15.06.2027",
+    "alanlar": {
+      "tc": "10000002294 / T.C.",
+      "ad": "Ege Çağlı",
+      "dogum": "15.04.2004",
+      "ogrno": "202313709012",
+      "onceki": "Yok",
+      "iletisim": "ogrenci12@example.com / 0555 000 00 12",
+      "firma": "Örnek Yazılım Ltd. Şti.",
+      "faaliyet": "Yazılım geliştirme",
+      "ftel": "444 0 012",
+      "faks": "",
+      "feposta": "bilgi@ornekyazilim.example",
+      "calisan": "45",
+      "muhendis": "6 (Bilgisayar Mühendisi)",
+      "yurtdisi": "H",
+      "bas": "05.07.2027",
+      "bit": "02.08.2027",
+      "tur": "Staj-I / 20 iş günü",
+      "cumartesi": "Hayır",
+      "ucret": "H",
+      "yad": "Kerem Deneme",
+      "yunvan": "Yazılım Müdürü",
+      "yeposta": "kerem@ornekyazilim.example",
+      "ytel": "0555 000 01 12",
+      "onay_tarihi": "14-06-2027"
+    },
+    "maddeler": {
+      "0": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "1": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "2": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "3": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "4": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "5": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "6": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "7": {
+        "sonuc": "dogru",
+        "gerekce": "444 ile başlayan 7 haneli numara geçerli."
+      },
+      "8": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "9": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "10": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "11": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "12": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "13": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "14": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "15": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "16": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "17": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "18": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "19": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "20": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "21": {
+        "sonuc": "dogru",
+        "gerekce": "Yükleme ile başlangıç arası tam 20 gün."
+      },
+      "22": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "25": {
+        "sonuc": "dogru",
+        "gerekce": ""
+      },
+      "26": {
+        "sonuc": "dogru",
+        "gerekce": "15 Temmuz düşülünce tam 20 iş günü."
+      }
+    }
+  }
+]

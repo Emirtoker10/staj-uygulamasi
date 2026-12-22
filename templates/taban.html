@@ -1,0 +1,19 @@
+{% load static %}<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block baslik %}Staj Uygulaması{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{% static 'stil.css' %}">
+</head>
+<body>
+  <header class="ust">
+    <div class="sarmal"><a class="marka" href="{% url 'anasayfa' %}">Staj Uygulaması</a></div>
+  </header>
+  <main class="sarmal">
+    {% for mesaj in messages %}<p class="mesaj" role="status">{{ mesaj }}</p>{% endfor %}
+    {% block icerik %}{% endblock %}
+  </main>
+</body>
+</html>
