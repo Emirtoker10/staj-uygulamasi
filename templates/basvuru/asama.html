@@ -1,0 +1,15 @@
+{% if basvuru.asama != "hazirlik" %}{% with i=basvuru.asama_islemi %}
+<div class="kutu{% if basvuru.asama == 'duzeltme' or basvuru.asama == 'ret' %} hatali{% endif %}">
+  <strong>{{ basvuru.get_asama_display }}</strong> · {{ i.zaman|date:"d.m.Y H:i" }}
+  {% if i.aciklama %}<div class="gerekce">{{ i.aciklama|linebreaks }}</div>{% endif %}
+  {% if basvuru.asama == "incelemede" %}<p>Karar verilene kadar form ve belgeler değiştirilemez. Bir yanlış fark ettiyseniz başvuruyu geri çekip düzeltin.</p>
+  <form method="post" action="{% url 'basvuru_geri_cek' basvuru.pk %}">{% csrf_token %}<button class="duz">Başvuruyu geri çek</button></form>
+  {% elif basvuru.asama == "duzeltme" %}<p>Gerekeni düzeltin, belge değiştiyse yeniden yükleyin ve başvuruyu yeniden gönderin.</p>
+  {% elif basvuru.asama == "ret" %}<p>Bu stajla devam edilemez. Bilgileri değiştirip yeni imzalı belgeyle yeniden başvurabilirsiniz.</p>
+  {% elif basvuru.asama == "onay" %}
+  {% with s=basvuru.onayli_belge %}{% if s %}<p><a class="dugme" href="{% url 'belge_ac' s.pk %}">Komisyon onaylı formu aç (PDF)</a></p>
+  <p>Çıktısının bir nüshasını işyerine verin.</p>{% else %}<p>Komisyonun imzaladığı form yüklenince buradan indirebilirsiniz; e-posta da gelecek.</p>{% endif %}{% endwith %}
+  {% if basvuru.yurt_disi %}<p>Yurt dışı stajında SGK girişi yapılmaz; sigortanızı kendiniz yaptırırsınız.</p>
+  {% else %}<p>{% if basvuru.buroya_gonderim %}Bilgileriniz {{ basvuru.buroya_gonderim|date:"d.m.Y" }} günü staj bürosuna gönderildi.{% else %}Bilgileriniz sigorta girişi için staj bürosuna gönderilecek.{% endif %}</p>
+  <p><strong>Staja başlamadan 3 gün önce</strong> e-Devlet'teki "4A İşe Giriş Çıkış Bildirimi" sayfasından sigorta girişinizi kontrol edin. Belge yoksa hemen komisyona yazın; giriş yapılmadan staja başlayamazsınız. Belge oluşunca stajı OBS'ye de girin.</p>{% endif %}{% endif %}
+</div>{% endwith %}{% endif %}

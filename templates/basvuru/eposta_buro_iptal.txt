@@ -1,0 +1,10 @@
+{% autoescape off %}Merhaba,
+
+Daha önce listeyle bildirdiğimiz aşağıdaki stajın onayı kaldırıldı. Yeni bir liste gönderilene kadar SGK girişinin yapılmamasını, yapıldıysa iptalini rica ederiz.
+
+Öğrenci: {{ b.ogrenci }} ({{ b.ogrenci.ogrenci_no }})
+Staj: {{ b.get_staj_no_display }}, {{ b.firma }}
+Tarihler: {{ b.baslama|date:"d.m.Y" }} – {{ b.bitis|date:"d.m.Y" }}
+
+{{ b.ogrenci.bolum }} Staj Komisyonu
+{% endautoescape %}

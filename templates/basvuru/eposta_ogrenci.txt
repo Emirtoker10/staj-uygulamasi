@@ -1,0 +1,11 @@
+{% autoescape off %}Merhaba {{ b.ogrenci.first_name }},
+
+{% if islem.tur == "onay" %}{{ b.firma }} için yaptığınız {{ b.get_staj_no_display }} başvurusunu staj komisyonu onayladı.{% elif islem.tur == "duzeltme" %}Staj komisyonu, {{ b.firma }} için yaptığınız {{ b.get_staj_no_display }} başvurusunda düzeltme istedi. Düzeltip yeniden göndermeniz gerekiyor.{% elif islem.tur == "iletim" %}Komisyonun imzaladığı kabul formunuz sisteme yüklendi. {{ b.get_staj_no_display }} başvurunuzun sayfasından indirip bir nüshasını işyerine verin.{% else %}Staj komisyonu, {{ b.firma }} için yaptığınız {{ b.get_staj_no_display }} başvurusunu reddetti. Yeni bir belgeyle yeniden başvurabilirsiniz.{% endif %}{% if islem.tur == "onay" and not b.yurt_disi %}
+
+Staja başlamadan 3 gün önce e-Devlet'teki "4A İşe Giriş Çıkış Bildirimi" sayfasından sigorta girişinizi kontrol edin. Giriş yapılmadan staja başlayamazsınız.{% endif %}
+{% if islem.aciklama %}
+Komisyonun açıklaması:
+{{ islem.aciklama }}
+{% endif %}
+Başvurunuz: {{ adres }}
+{% endautoescape %}

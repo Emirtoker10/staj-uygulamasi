@@ -2,6 +2,8 @@ __pycache__/
 *.pyc
 db.sqlite3*
 medya/
+demo_verisi/
+yedekler/
 toplanan_static/
 .env
 .claude/

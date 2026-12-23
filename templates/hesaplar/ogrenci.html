@@ -8,4 +8,24 @@
   <dt>E-posta</dt><dd>{{ ogrenci.email }}</dd>
   <dt>Danışman</dt><dd>{{ ogrenci.danisman|default:"Atanmamış" }}</dd>
 </dl>
+{% if basvurular and user != ogrenci %}
+<h2>Başvurular</h2>
+<ul>{% for b in basvurular %}<li><a href="{% url 'inceleme' b.pk %}">{{ b.get_staj_no_display }}</a>: {{ b.get_asama_display }}</li>{% endfor %}</ul>
+{% endif %}
+{% if belgeler %}
+<h2>Yüklenen belgeler</h2>
+<div class="tablo"><table>
+  <thead><tr><th>Staj</th><th>Belge</th><th>Yükleme</th><th>Staja kalan gün</th></tr></thead>
+  <tbody>
+  {% for s in belgeler %}
+    <tr>
+      <td>{{ s.basvuru.get_staj_no_display }}</td>
+      <td><a href="{% url 'belge_ac' s.pk %}">{{ s.get_tur_display }}, {{ s.surum }}. sürüm</a></td>
+      <td>{{ s.yukleme|date:"d.m.Y H:i" }}</td>
+      <td>{{ s.kalan_gun }}{% if s.gec %} (son yükleme gününden sonra){% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
 {% endblock %}

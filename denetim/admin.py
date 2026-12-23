@@ -5,7 +5,7 @@ from .models import DenetimAyari, StajDonemi, Tatil
 
 @admin.register(DenetimAyari)
 class DenetimAyariAdmin(admin.ModelAdmin):
-    list_display = ["bolum", "staj_gunu", "en_az_gun_once"]
+    list_display = ["bolum", "staj_gunu", "en_az_gun_once", "buro_eposta"]
 
 
 @admin.register(StajDonemi)

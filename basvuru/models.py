@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from django.conf import settings
 from django.db import models
 
@@ -7,28 +9,49 @@ class StajNo(models.IntegerChoices):
     IKI = 2, "Staj II"
 
 
+class Donem(models.TextChoices):
+    YAZ = "yaz", "Yaz dönemi"
+    DONEM_ICI = "donem_ici", "Dönem içi"
+
+
 class Basvuru(models.Model):
-    """Bir yaz stajı başvurusu. Taslakta alanlar eksik olabilir; kurallar kontrol.py'dedir."""
+    """Bir staj başvurusu. Taslakta alanlar eksik olabilir; kurallar kontrol.py'dedir."""
 
     class Durum(models.TextChoices):
         TASLAK = "taslak", "Taslak"
         HAZIR = "hazir", "Form hazır"
 
+    class Asama(models.TextChoices):
+        """Komisyon süreci; yalnızca surec.py değiştirir. `durum` ise formun kendisidir."""
+        HAZIRLIK = "hazirlik", "Öğrenci hazırlıyor"
+        INCELEMEDE = "incelemede", "Komisyon incelemesinde"
+        DUZELTME = "duzeltme", "Düzeltme istendi"
+        ONAY = "onay", "Onaylandı"
+        RET = "ret", "Reddedildi"
+
     ogrenci = models.ForeignKey(
         settings.AUTH_USER_MODEL, models.PROTECT, related_name="basvurular", verbose_name="öğrenci")
     staj_no = models.PositiveSmallIntegerField("staj", choices=StajNo.choices)
     durum = models.CharField(max_length=10, choices=Durum.choices, default=Durum.TASLAK)
+    asama = models.CharField("aşama", max_length=10, choices=Asama.choices, default=Asama.HAZIRLIK)
     olusturma = models.DateTimeField(auto_now_add=True)
     guncelleme = models.DateTimeField(auto_now=True)
+
+    donem = models.CharField("staj dönemi", max_length=10, choices=Donem.choices, blank=True)
 
     tc = models.CharField("TC kimlik numarası", max_length=11, blank=True)
     uyruk = models.CharField("uyruk", max_length=40, blank=True, default="T.C.")
     dogum_tarihi = models.DateField("doğum tarihi", null=True, blank=True)
     telefon = models.CharField("cep telefonu", max_length=30, blank=True)
-    onceki_staj = models.CharField("daha önce kabul edilen staj", max_length=100, blank=True)
+    # Boşsa okul e-postası kullanılır; giriş her zaman okul e-postasıyladır.
+    eposta = models.CharField("iletişim e-postası", max_length=254, blank=True)
+    # Komisyonun daha önce kabul ettiği iş günleri; bir kısmı reddedilmiş olabilir.
+    onceki_gun_1 = models.PositiveSmallIntegerField("kabul edilen Staj I günü", null=True, blank=True)
+    onceki_gun_2 = models.PositiveSmallIntegerField("kabul edilen Staj II günü", null=True, blank=True)
 
     firma = models.CharField("firma adı", max_length=200, blank=True)
     faaliyet = models.CharField("faaliyet alanı", max_length=200, blank=True)
+    firma_sgk_no = models.CharField("işyeri SGK sicil no", max_length=40, blank=True)  # dönem içi formu ve EK-2 ister
     firma_adres = models.CharField("firma adresi", max_length=300, blank=True)
     firma_telefon = models.CharField("firma telefonu", max_length=60, blank=True)
     firma_faks = models.CharField("firma faksı", max_length=30, blank=True)
@@ -41,6 +64,9 @@ class Basvuru(models.Model):
     baslama = models.DateField("başlama tarihi", null=True, blank=True)
     bitis = models.DateField("bitiş tarihi", null=True, blank=True)
     cumartesi = models.BooleanField("cumartesi çalışılıyor", null=True, blank=True)
+    # Yalnızca dönem içi stajda: haftanın çalışılan günleri (0 pazartesi – 4 cuma).
+    calisma_gunleri = models.JSONField("çalışılacak günler", default=list, blank=True)
+    ders_cakismasi = models.BooleanField("o günlerde ders veya sınav var", null=True, blank=True)
     yaz_ogretimi = models.BooleanField("yaz öğretimi alıyor", null=True, blank=True)
 
     yetkili_ad = models.CharField("yetkilinin adı soyadı", max_length=120, blank=True)
@@ -54,12 +80,11 @@ class Basvuru(models.Model):
     ucret_tutari = models.DecimalField("toplam ücret (TL)", max_digits=10, decimal_places=2, null=True, blank=True)
     vergi_no = models.CharField("firma vergi numarası", max_length=11, blank=True)
     vergi_dairesi = models.CharField("vergi dairesi", max_length=80, blank=True)
-    firma_sgk_no = models.CharField("firma SGK numarası", max_length=40, blank=True)
     banka = models.CharField("firmanın bankası ve şubesi", max_length=120, blank=True)
     iban = models.CharField("firma IBAN", max_length=34, blank=True)
 
-    KISISEL_ALANLAR = ["tc", "uyruk", "dogum_tarihi", "telefon"]
-    KATKI_ALANLARI = ["ucret_tutari", "vergi_no", "vergi_dairesi", "firma_sgk_no", "banka", "iban"]
+    KISISEL_ALANLAR = ["tc", "uyruk", "dogum_tarihi", "telefon", "eposta"]
+    KATKI_ALANLARI = ["ucret_tutari", "vergi_no", "vergi_dairesi", "banka", "iban"]
 
     class Meta:
         verbose_name = "başvuru"
@@ -75,13 +100,219 @@ class Basvuru(models.Model):
         return self.durum == self.Durum.HAZIR
 
     @property
+    def duzenlenebilir(self):
+        """Komisyondayken ve onaylandıktan sonra form ve belgeler değişmez."""
+        return self.asama not in (self.Asama.INCELEMEDE, self.Asama.ONAY)
+
+    @property
+    def son_islem(self):
+        return next(iter(self.islemler.all()), None)
+
+    @property
+    def asama_islemi(self):
+        """Başvuruyu şimdiki aşamasına getiren işlem."""
+        return next((i for i in self.islemler.all() if i.tur != Islem.Tur.ILETIM), None)
+
+    @property
+    def onayli_belge(self):
+        """Komisyonun imzalayıp yüklediği belge; onay kalkıp yeniden verildiyse eskisi sayılmaz."""
+        if self.asama != self.Asama.ONAY:
+            return None
+        return next((s for s in self.belgeler.all()
+                     if s.tur == Belge.Tur.ONAYLI and s.yukleme >= self.asama_islemi.zaman), None)
+
+    @property
+    def buroya_gonderim(self):
+        """Şimdiki onayla büroya gönderildiyse zamanı."""
+        if self.asama != self.Asama.ONAY:
+            return None
+        return max((g.gonderim for g in self.buro_gonderimleri.all()
+                    if g.gonderim and g.zaman > self.asama_islemi.zaman), default=None)
+
+    @property
+    def son_ret(self):
+        """Retten önceki belgeler yeni başvuru için geçmez."""
+        return next((i.zaman for i in self.islemler.all() if i.tur == Islem.Tur.RET), None)
+
+    @property
+    def onceki_staj(self):
+        """Formdaki "daha önce kabul edilen staj gün sayıları ve türleri" kutusunun metni."""
+        gunler = ((StajNo.BIR, self.onceki_gun_1), (StajNo.IKI, self.onceki_gun_2))
+        return ", ".join(f"{no.label} / {gun} iş günü" for no, gun in gunler if gun)
+
+    def kalan_gun(self, staj_gunu):
+        """Bir kısmı kabul edilmiş stajda yalnızca eksik günler yapılır (Yönerge md. 7/1-g)."""
+        kabul = (self.onceki_gun_1 if self.staj_no == StajNo.BIR else self.onceki_gun_2) or 0
+        return staj_gunu - kabul if kabul < staj_gunu else staj_gunu
+
+    @property
+    def iletisim_eposta(self):
+        return self.eposta or self.ogrenci.email
+
+    @property
+    def donem_ici(self):
+        return self.donem == Donem.DONEM_ICI
+
+    @property
+    def gunler(self):
+        """Hafta içi çalışılan günler; yaz stajında hepsi."""
+        return tuple(self.calisma_gunleri) if self.donem_ici else (0, 1, 2, 3, 4)
+
+    @property
+    def sgk_no_gerekli(self):
+        return not self.yurt_disi and (self.donem_ici or bool(self.katki_istenebilir and self.devlet_katkisi))
+
+    @property
+    def belge_adi(self):
+        return ("Ara Dönem / Yaz Dönemi Zorunlu Staj Kabul Formu (KDYS.FR.0400)" if self.donem_ici
+                else "EK-1 Zorunlu Staj Kabul Formu (KDYS.FR.0296)")
+
+    @property
     def katki_istenebilir(self):
         return bool(self.ucret) and not self.yurt_disi
 
     def gereksizleri_temizle(self):
-        """Seçime göre gerekmeyen vergi ve banka bilgilerini saklamaz."""
+        """Seçime göre gerekmeyen bilgileri saklamaz."""
+        if self.donem_ici:
+            self.yaz_ogretimi = None
+        else:
+            self.calisma_gunleri, self.ders_cakismasi = [], None
         if not self.katki_istenebilir:
             self.devlet_katkisi = None
         if not self.devlet_katkisi:
             for alan in self.KATKI_ALANLARI:
                 setattr(self, alan, self._meta.get_field(alan).get_default())
+        if not self.sgk_no_gerekli:
+            self.firma_sgk_no = ""
+
+
+def _dosya_yolu(belge, ad):
+    return f"belgeler/{uuid4().hex}.pdf"  # öğrencinin verdiği dosya adı kullanılmaz
+
+
+class Belge(models.Model):
+    """Öğrencinin yüklediği imzalı belgenin bir sürümü. Yükleme kuralları belge.py'dedir."""
+
+    class Tur(models.TextChoices):
+        KABUL = "kabul", "Kabul formu"
+        EK2 = "ek2", "EK-2"
+        ONAYLI = "onayli", "Komisyon onaylı kabul formu"  # komisyon yükler
+
+    OGRENCI_TURLERI = (Tur.KABUL, Tur.EK2)
+
+    basvuru = models.ForeignKey(Basvuru, models.PROTECT, related_name="belgeler", verbose_name="başvuru")
+    tur = models.CharField("tür", max_length=10, choices=Tur.choices)
+    surum = models.PositiveSmallIntegerField("sürüm")
+    dosya = models.FileField(upload_to=_dosya_yolu)
+    ozet = models.CharField("SHA-256", max_length=64)
+    yukleme = models.DateTimeField("yükleme zamanı", auto_now_add=True)
+    # Yükleme anındaki durum: form ya da ayarlar sonradan değişse de aynı kalır.
+    baslama = models.DateField("başlama tarihi")
+    kalan_gun = models.PositiveSmallIntegerField("staja kalan gün", help_text="Resmî tatiller sayılmaz.")
+    gec = models.BooleanField("son yükleme gününden sonra", default=False)
+    bilgiler = models.JSONField("belgede yazması gerekenler")
+
+    class Meta:
+        verbose_name = "belge"
+        verbose_name_plural = "belgeler"
+        ordering = ["basvuru", "tur", "-surum"]
+        constraints = [models.UniqueConstraint(fields=["basvuru", "tur", "surum"], name="belge_surumu_tek")]
+
+    def __str__(self):
+        return f"{self.basvuru} · {self.get_tur_display()} · {self.surum}. sürüm"
+
+
+class Islem(models.Model):
+    """Başvurunun geçmişi: kim, ne zaman, ne yaptı, neden? Kayıtlar değiştirilmez."""
+
+    class Tur(models.TextChoices):
+        GONDERIM = "gonderim", "Komisyona gönderildi"
+        GERI_CEKME = "geri_cekme", "Öğrenci geri çekti"
+        DUZELTME = "duzeltme", "Düzeltme istendi"
+        ONAY = "onay", "Onaylandı"
+        RET = "ret", "Reddedildi"
+        ILETIM = "iletim", "Onaylı belge öğrenciye iletildi"
+
+    basvuru = models.ForeignKey(Basvuru, models.PROTECT, related_name="islemler", verbose_name="başvuru")
+    tur = models.CharField("işlem", max_length=10, choices=Tur.choices)
+    kisi = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="+", verbose_name="kişi")
+    zaman = models.DateTimeField(auto_now_add=True)
+    aciklama = models.TextField("gerekçe", max_length=2000, blank=True)
+
+    class Meta:
+        verbose_name = "işlem"
+        verbose_name_plural = "işlemler"
+        ordering = ["-pk"]
+
+    def __str__(self):
+        return f"{self.basvuru} · {self.get_tur_display()}"
+
+
+class Bildirim(models.Model):
+    """Bir işlem için bir kişiye giden e-posta. `gonderim` boşsa henüz gönderilememiştir."""
+
+    islem = models.ForeignKey(Islem, models.PROTECT, related_name="bildirimler", verbose_name="işlem")
+    alici = models.EmailField("alıcı")
+    konu = models.CharField(max_length=400)
+    govde = models.TextField("metin")
+    olusturma = models.DateTimeField("oluşturma", auto_now_add=True)
+    gonderim = models.DateTimeField("gönderim", null=True, blank=True)
+    hata = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        verbose_name = "bildirim"
+        verbose_name_plural = "bildirimler"
+        ordering = ["-pk"]
+
+    def __str__(self):
+        return f"{self.alici}: {self.konu}"
+
+
+def _liste_yolu(gonderim, ad):
+    return f"buro/{uuid4().hex}.xlsx"
+
+
+class BuroGonderimi(models.Model):
+    """Staj bürosuna e-postayla giden bir EK-3 listesi. `gonderim` boşsa e-posta henüz gitmemiştir."""
+
+    bolum = models.ForeignKey("hesaplar.Bolum", models.PROTECT, related_name="+", verbose_name="bölüm")
+    kisi = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="+", verbose_name="gönderen")
+    basvurular = models.ManyToManyField(Basvuru, related_name="buro_gonderimleri", verbose_name="başvurular")
+    sayi = models.PositiveSmallIntegerField("öğrenci sayısı")
+    alici = models.EmailField("alıcı")
+    dosya = models.FileField(upload_to=_liste_yolu)
+    zaman = models.DateTimeField(auto_now_add=True)
+    gonderim = models.DateTimeField("gönderim", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "büro gönderimi"
+        verbose_name_plural = "büro gönderimleri"
+        ordering = ["-pk"]
+
+    def __str__(self):
+        return f"{self.bolum}, {self.sayi} öğrenci"
+
+
+def _sablon_yolu(sablon, ad):
+    return f"sablonlar/{sablon.tur}-{uuid4().hex}{'.xlsx' if sablon.tur == Sablon.Tur.EK3 else '.pdf'}"
+
+
+class Sablon(models.Model):
+    """Yöneticinin yenilediği boş resmî form. Kayıt silinirse uygulamayla gelen şablona dönülür."""
+
+    class Tur(models.TextChoices):
+        EK1 = "ek1", "EK-1 kabul formu, yaz (KDYS.FR.0296)"
+        DONEM_ICI = "donem_ici", "Kabul formu, dönem içi (KDYS.FR.0400)"
+        EK2 = "ek2", "EK-2 (KDYS.FR.0298)"
+        EK3 = "ek3", "EK-3 listesi (Excel)"
+
+    tur = models.CharField("form", max_length=10, choices=Tur.choices, unique=True)
+    dosya = models.FileField(upload_to=_sablon_yolu, help_text="Boş form. EK-3 için Excel (.xlsx), diğerleri için PDF.")
+    guncelleme = models.DateTimeField("güncelleme", auto_now=True)
+
+    class Meta:
+        verbose_name = "şablon"
+        verbose_name_plural = "şablonlar"
+
+    def __str__(self):
+        return self.get_tur_display()

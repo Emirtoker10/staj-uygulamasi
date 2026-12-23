@@ -9,10 +9,10 @@
   <tbody>
   {% for b in basvurular %}
     <tr>
-      <td><a href="{% if b.hazir %}{% url 'basvuru_ozet' b.pk %}{% else %}{% url 'basvuru_duzenle' b.pk %}{% endif %}">{{ b.get_staj_no_display }}</a></td>
+      <td><a href="{% if b.hazir or not b.duzenlenebilir %}{% url 'basvuru_ozet' b.pk %}{% else %}{% url 'basvuru_duzenle' b.pk %}{% endif %}">{{ b.get_staj_no_display }}</a></td>
       <td>{{ b.firma|default:"—" }}</td>
       <td>{% if b.baslama and b.bitis %}{{ b.baslama|date:"d.m.Y" }} – {{ b.bitis|date:"d.m.Y" }}{% else %}—{% endif %}</td>
-      <td>{{ b.get_durum_display }}</td>
+      <td>{{ b.durum_metni }}</td>
     </tr>
   {% endfor %}
   </tbody>

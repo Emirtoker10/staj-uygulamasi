@@ -4,13 +4,15 @@
 {% block icerik %}
 <h1>{{ basvuru.get_staj_no_display }} başvurusu</h1>
 <p>Bilgileri yazdıkça denetlenir. Eksik bırakıp taslak olarak kaydedebilirsiniz.</p>
+{% include "basvuru/asama.html" %}
+{% if basvuru.belgeler.exists %}<p class="kutu">Bu başvuru için belge yüklediniz. Belgede yazan bir bilgiyi değiştirirseniz formu yeniden indirip imzalatmanız ve yüklemeniz gerekir. Eski sürüm saklanır.</p>{% endif %}
 <form id="basvuru" class="basvuru" method="post" novalidate data-denetle="{% url 'basvuru_denetle' basvuru.pk %}">
   {% csrf_token %}
   {% if form.errors %}<div class="kutu hatali" role="alert"><strong>Form tamamlanmadı.</strong> İşaretli alanları düzeltin.{{ form.non_field_errors }}</div>{% endif %}
   {% for baslik, alanlar in form.bolumler %}
   <section>
     <h2>{{ baslik }}</h2>
-    {% if forloop.first %}<p class="ikincil">{{ user.get_full_name }} · {{ user.ogrenci_no }} · {{ user.email }} (<a href="{% url 'profil' %}">adı düzelt</a>)</p>{% endif %}
+    {% if baslik == "Öğrenci" %}<p class="ikincil">{{ user.get_full_name }} · {{ user.ogrenci_no }} · {{ user.email }} (<a href="{% url 'profil' %}">adı düzelt</a>)</p>{% endif %}
     <div class="alanlar">
     {% for alan in alanlar %}
       {% if alan.use_fieldset %}

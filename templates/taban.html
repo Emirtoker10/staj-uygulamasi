@@ -8,13 +8,14 @@
   <link rel="stylesheet" href="{% static 'stil.css' %}">
 </head>
 <body>
+  {% if demo %}<p class="demo">Demo: bütün kişiler, firmalar ve belgeler uydurmadır.</p>{% endif %}
   <header class="ust">
     <div class="sarmal ust-ic">
       <a class="marka" href="{% url 'anasayfa' %}">Staj Uygulaması</a>
       {% if user.is_authenticated %}
       <nav aria-label="Ana menü">
         {% if user.rol == "ogrenci" %}<a href="{% url 'panel' %}">Stajım</a><a href="{% url 'profil' %}">Bilgilerim</a>
-        {% else %}<a href="{% url 'ogrenciler' %}">Öğrenciler</a>{% endif %}
+        {% else %}<a href="{% url 'basvurular' %}">Başvurular</a>{% if user.rol == "komisyon" %}<a href="{% url 'buro' %}">Staj bürosu</a>{% endif %}<a href="{% url 'ogrenciler' %}">Öğrenciler</a>{% endif %}
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Yönetim</a>{% endif %}
       </nav>
       <form class="cikis" method="post" action="{% url 'cikis' %}">{% csrf_token %}
@@ -24,7 +25,7 @@
       {% endif %}
     </div>
   </header>
-  <main class="sarmal">
+  <main class="sarmal{% block genislik %}{% endblock %}">
     {% for mesaj in messages %}<p class="mesaj" role="status">{{ mesaj }}</p>{% endfor %}
     {% block icerik %}{% endblock %}
   </main>

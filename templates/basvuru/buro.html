@@ -1,0 +1,37 @@
+{% extends "taban.html" %}
+{% block baslik %}Staj bürosu · {% endblock %}
+{% block icerik %}
+<h1>Staj bürosu</h1>
+<p>Onaylanan öğrenciler tek EK-3 listesiyle SGK girişi için büroya gönderilir. {% if alici %}Büronun adresi: <strong>{{ alici }}</strong>{% endif %}</p>
+{% if not alici %}<p class="kutu hatali">Büronun e-posta adresi tanımlı değil. Yönetici, yönetim panelindeki "Bölüm ayarları" sayfasından ekler. O zamana kadar listeyi yalnızca indirebilirsiniz.</p>{% endif %}
+<h2>Gönderilmeyi bekleyenler</h2>
+{% if bekleyenler %}
+<form method="post" action="{% url 'buro_excel' %}">{% csrf_token %}
+<div class="tablo"><table>
+  <thead><tr><th><input type="checkbox" checked aria-label="Hepsini seç" onclick="for (const k of this.form.elements.basvuru.forEach ? this.form.elements.basvuru : [this.form.elements.basvuru]) k.checked = this.checked"></th><th>Öğrenci</th><th>Staj</th><th>Firma</th><th>Tarihler</th></tr></thead>
+  <tbody>
+  {% for b in bekleyenler %}
+    <tr>
+      <td><input type="checkbox" name="basvuru" value="{{ b.pk }}" checked aria-label="{{ b.ogrenci }}, {{ b.get_staj_no_display }}"></td>
+      <td><a href="{% url 'inceleme' b.pk %}">{{ b.ogrenci }}</a><br><span class="ikincil">{{ b.ogrenci.ogrenci_no }}</span></td>
+      <td>{{ b.get_staj_no_display }}{% if b.degisen %}<br><strong>Bilgisi değişti</strong>{% endif %}</td>
+      <td>{{ b.firma }}</td>
+      <td>{{ b.baslama|date:"d.m.Y" }}<br>{{ b.bitis|date:"d.m.Y" }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<div class="islemler">
+  {% if alici %}<button class="dugme" formaction="{% url 'buro_gonder' %}" onclick="return confirm('Seçilen öğrencilerin kimlik, firma ve varsa banka bilgileri {{ alici|escapejs }} adresine gönderilecek. Emin misiniz?')">Büroya gönder</button>{% endif %}
+  <button class="duz">Excel'i indir</button>
+</div>
+</form>
+{% else %}<p>Bekleyen öğrenci yok. Onaylanan başvurular burada görünür; yurt dışı stajları büroya bildirilmez.</p>{% endif %}
+{% if gidenler %}
+<h2>Gönderilen listeler</h2>
+<div class="tablo"><table>
+  <thead><tr><th>Tarih</th><th>Öğrenci sayısı</th><th>Alıcı</th><th>Gönderen</th><th>Liste</th></tr></thead>
+  <tbody>{% for g in gidenler %}<tr><td>{{ g.gonderim|date:"d.m.Y H:i" }}</td><td>{{ g.sayi }}</td><td>{{ g.alici }}</td><td>{{ g.kisi }}</td><td><a href="{% url 'buro_dosyasi' g.pk %}">İndir</a></td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% endblock %}

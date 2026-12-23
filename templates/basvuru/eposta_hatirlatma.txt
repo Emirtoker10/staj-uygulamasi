@@ -1,0 +1,10 @@
+{% autoescape off %}Merhaba {{ b.ogrenci.first_name }},
+
+{{ b.firma }} stajınız {{ b.baslama|date:"d.m.Y" }} günü başlıyor. Başlamadan önce sigorta girişinizi kontrol edin:
+
+e-Devlet > 4A İşe Giriş Çıkış Bildirimi (Sosyal Güvenlik Kurumu)
+
+Belge yoksa hemen staj komisyonuna yazın. Sigorta girişi yapılmadan staja başlayamazsınız. Belgeniz oluştuysa staj bilgilerini OBS'ye de girin.
+
+Başvurunuz: {{ adres }}
+{% endautoescape %}

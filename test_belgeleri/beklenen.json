@@ -407,7 +407,7 @@
   {
     "belge": "B04.pdf",
     "aciklama": "Biçim hataları",
-    "yukleme_tarihi": "14.07.2026",
+    "yukleme_tarihi": "13.07.2026",
     "alanlar": {
       "tc": "10000001499 / T.C.",
       "ad": "Deniz Y.",
@@ -523,7 +523,7 @@
       },
       "21": {
         "sonuc": "dogru",
-        "gerekce": "Yükleme ile staj başlangıcı arası tam 20 gün; sınır değer doğru."
+        "gerekce": "15 Temmuz sayılmadan, yükleme ile staj başlangıcı arası tam 20 gün; sınır değer doğru."
       },
       "22": {
         "sonuc": "dogru",

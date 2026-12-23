@@ -7,7 +7,8 @@ from django.test import TestCase
 
 from denetim.ayar import ayari_yukle
 from denetim.models import DenetimAyari, StajDonemi
-from denetim.motor import Alanlar, Durum, denetle, iletisim_ayir, is_gunleri, tarih_oku, telefon_sadelestir
+from denetim.motor import (Alanlar, Durum, baslama_gunu_sorunu, denetle, en_erken_baslama, iletisim_ayir, is_gunleri,
+                           son_yukleme, tarih_oku, telefon_sadelestir)
 from hesaplar.models import Bolum
 
 DOGRU, YANLIS, EMIN_DEGIL = Durum.DOGRU, Durum.YANLIS, Durum.EMIN_DEGIL
@@ -124,8 +125,14 @@ class MaddeTestleri(MotorTesti):
         self.sina(18, DOGRU, "yetkili_telefon", ["10116"], firma_telefon="", firma_kasesi="Tel 0266 200 00 07")
 
     def test_21_teslim(self):
-        self.assertEqual(self.sonuc(21, date(2026, 7, 14)).durum, DOGRU)   # tam 20 gün
-        self.assertEqual(self.sonuc(21, date(2026, 7, 15)).durum, YANLIS)  # 19 gün
+        self.assertEqual(self.sonuc(21, date(2026, 7, 13)).durum, DOGRU)   # 15 Temmuz sayılmaz: tam 20 gün
+        self.assertEqual(self.sonuc(21, date(2026, 7, 14)).durum, YANLIS)  # 19 gün
+        self.assertEqual(self.sonuc(21, date(2026, 8, 3)).durum, YANLIS)
+        self.assertEqual(self.sonuc(21, date(2026, 8, 5)).durum, YANLIS)
+        self.assertEqual(son_yukleme(date(2026, 8, 3), self.ayar), date(2026, 7, 13))
+        self.assertEqual(son_yukleme(date(2027, 7, 5), self.ayar), date(2027, 6, 15))
+        self.assertEqual(en_erken_baslama(date(2026, 7, 13), self.ayar), date(2026, 8, 3))
+        self.assertEqual(en_erken_baslama(date(2026, 7, 14), self.ayar), date(2026, 8, 10))
         self.assertEqual(self.sonuc(21, date(2026, 7, 9)).durum, YANLIS)   # onay yüklemeden sonra
         self.assertEqual(self.sonuc(21, date(2026, 7, 10)).durum, DOGRU)
         self.assertEqual(self.sonuc(21, baslama="?").durum, EMIN_DEGIL)
@@ -225,14 +232,11 @@ class StajTarihiTestleri(MotorTesti):
         self.tarihler("03.08.2026", "01.09.2026", YANLIS)
         self.tarihler("03.08.2026", "27.08.2026", YANLIS)
 
-    def test_yarim_gun(self):
-        gunler = is_gunleri(date(2026, 10, 26), date(2026, 10, 30), False, self.ayar)
-        self.assertEqual(gunler, (3, 1))
+    def test_yarim_gun_is_gunudur(self):
+        # 28 Ekim yarım gün, 29 Ekim tatil.
+        self.assertEqual(is_gunleri(date(2026, 10, 26), date(2026, 10, 30), False, self.ayar), 4)
         # 05.06.2025 arife (perşembe), bayram 6–9 Haziran.
-        self.assertEqual(is_gunleri(date(2025, 6, 2), date(2025, 6, 10), False, self.ayar), (4, 1))
-        ayar = replace(self.ayar, yarim_gunler=frozenset({(2026, 8, 28)}))
-        self.tarihler("03.08.2026", "28.08.2026", EMIN_DEGIL, ayar=ayar)
-        self.tarihler("03.08.2026", "31.08.2026", EMIN_DEGIL, ayar=ayar)
+        self.assertEqual(is_gunleri(date(2025, 6, 2), date(2025, 6, 10), False, self.ayar), 5)
 
     def test_takvimi_belli_olmayan_donem(self):
         self.tarihler("09.08.2027", "06.09.2027", EMIN_DEGIL)  # 30 Ağustos pazartesi, 20 iş günü
@@ -246,8 +250,16 @@ class StajTarihiTestleri(MotorTesti):
         self.assertIn("yaz öğretimi", self.sonuc(26).uyarilar[0])
 
     def test_uyarilar_sonucu_degistirmez(self):
-        s = self.tarihler("04.08.2026", "31.08.2026", DOGRU, yaz_ogretimi_aliyor=False)
-        self.assertEqual(s.uyarilar, ["Staj pazartesi başlamıyor."])
+        s = self.tarihler("03.08.2026", "25.08.2026", DOGRU, cumartesi="E", yaz_ogretimi_aliyor=False)
+        self.assertEqual(s.uyarilar, ["Cumartesi stajı komisyon onayına bağlıdır."])
+
+    def test_pazartesi_baslar(self):
+        self.assertIn("pazartesi", self.tarihler("04.08.2026", "31.08.2026", YANLIS).gerekce)
+        self.tarihler("08.08.2026", "31.08.2026", YANLIS, cumartesi="E")
+        ayar = replace(self.ayar, tatiller=self.ayar.tatiller | {(2026, 8, 3)})  # pazartesi tatil
+        self.assertEqual(baslama_gunu_sorunu(date(2026, 8, 4), ayar), "")
+        self.assertTrue(baslama_gunu_sorunu(date(2026, 8, 3), ayar))
+        self.assertTrue(baslama_gunu_sorunu(date(2026, 8, 5), ayar))
 
     def test_yazan_gun_sayisi(self):
         self.sina(26, DOGRU, "tur", ["Staj-I / 20 iş günü", "20", "Staj 2 - 20 gün", "Staj II 20 GÜN", "yirmi gün"])
@@ -264,7 +276,7 @@ class AyarTestleri(MotorTesti):
         ayar = ayari_yukle(self.bolum)
         a = dict(baslama="20.07.2026", bitis="21.08.2026", tur="25 iş günü")
         self.assertEqual(self.sonuc(26, ayar=ayar, **a).durum, DOGRU)
-        self.assertEqual(self.sonuc(21, date(2026, 7, 10), ayar, **a).durum, DOGRU)
+        self.assertEqual(self.sonuc(21, date(2026, 7, 9), ayar, onay_tarihi="09.07.2026", **a).durum, DOGRU)
 
     def test_takvim_degisince_sonuc_degisir(self):
         StajDonemi.objects.filter(yil=2026).update(bitis=date(2026, 8, 20))

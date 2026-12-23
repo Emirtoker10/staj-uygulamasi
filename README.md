@@ -4,7 +4,7 @@ Balıkesir Üniversitesi Bilgisayar Mühendisliği için staj başvuru ve takip 
 
 ## Çalıştırma
 
-Python 3.10 veya üstü yeterli. İlk açılış, paketleri kurduğu için bir dakika kadar sürebilir.
+Python 3.10 veya üstü yeterli. İlk açılış, paketleri indirdiği için internet ister ve bağlantı hızına göre birkaç dakika sürebilir.
 
 ```powershell
 python baslat.py
@@ -14,8 +14,11 @@ Sonra tarayıcıda http://127.0.0.1:8000 açılır. Durdurmak için Ctrl+C.
 
 | Komut | İş |
 |---|---|
+| `python baslat.py demo` | Hazır uydurma verili demoyu ayrı klasörde açar; `demo sifirla` baştan kurar ([DEMO.md](DEMO.md)) |
+| `python baslat.py yedekle` | Veritabanını ve belgeleri `yedekler/` klasöründe tek zip yapar; kişisel veri içerir |
 | `python baslat.py test` | Testleri çalıştırır |
 | `python baslat.py ornek_veri` | Her rolden uydurma kullanıcı ekler ve adreslerini listeler |
+| `python baslat.py hatirlat` | Stajına 3 gün kalanlara sigorta kontrolünü hatırlatır; açılışta da çalışır |
 | `python baslat.py createsuperuser` | İlk yönetici hesabını açar |
 | `python baslat.py makemigrations` | Model değişikliğini migration'a çevirir |
 
@@ -23,7 +26,23 @@ Sonra tarayıcıda http://127.0.0.1:8000 açılır. Durdurmak için Ctrl+C.
 
 Kayıt ve parola yoktur. `/giris/` sayfasına e-posta adresi yazılır, gelen 6 haneli kodla girilir. Öğrencinin hesabı ilk girişte açılır; diğer rolleri yönetici `/yonetim/` sayfasından ekler.
 
-**Geliştirmede e-posta gönderilmez; kod, `baslat.py` komutunun çalıştığı terminalde görünür.**
+**E-posta sunucusu tanımlanmadıysa e-posta gönderilmez; kod, `baslat.py` komutunun çalıştığı terminalde görünür.**
+
+## E-posta
+
+Gerçek gönderim için uygulamayı açmadan önce aynı terminalde şu değişkenler tanımlanır. Bağlantı her zaman şifrelidir. Parola dosyaya ya da depoya yazılmaz.
+
+```powershell
+$env:STAJ_EPOSTA_SUNUCU = "smtp.example.com"
+$env:STAJ_EPOSTA_PORT = "587"
+$env:STAJ_EPOSTA_KULLANICI = "adres@example.com"
+$env:STAJ_EPOSTA_PAROLA = "parola"
+$env:STAJ_ADRES = "http://127.0.0.1:8000"
+```
+
+`python baslat.py sendtestemail kendi@adresiniz.com` deneme e-postası yollar. Örnek kullanıcıların adresleri uydurmadır; öğrenci numarası biçimindeki adreslere gerçek sunucuyla e-posta göndermeyin, başkasına ait olabilir.
+
+Gönderilemeyen bildirimler `/yonetim/` sayfasındaki "Bildirimler" listesinden yeniden gönderilir.
 
 ## Klasörler
 
@@ -31,13 +50,15 @@ Kayıt ve parola yoktur. `/giris/` sayfasına e-posta adresi yazılır, gelen 6 
 |---|---|
 | `config/` | Django ayarları ve adresler |
 | `hesaplar/` | Kullanıcılar, giriş, roller ve yetki |
-| `basvuru/` | Staj başvurusu formu, evrak listesi ve doldurulmuş EK-1 çıktısı |
+| `basvuru/` | Staj başvurusu formu, evrak listesi, doldurulmuş kabul formu, EK-2 ve EK-3 çıktıları, imzalı belge yükleme, komisyon incelemesi, kararları, bildirimler ve staj bürosuna gönderim |
 | `denetim/` | EK-1 kural motoru, akademik takvim ve tatiller |
 | `prompts/` | Alt ajanlara verilen görev metinleri |
 | `templates/`, `static/` | Sayfalar ve stil |
 | `tests/` | Testler |
 | `belgeler/` | Resmî şablonlar, yönerge, denetim kuralları |
 | `test_belgeleri/` | Sentetik EK-1 belgeleri ve beklenen sonuçlar |
+| `medya/` | Yüklenen belgeler ve büroya giden listeler; ilk yüklemede oluşur, depoya girmez |
+| `demo_verisi/`, `yedekler/` | Demo ortamı ve yedekler; depoya girmez |
 | `poc/` | Ertelenen yapay zekâ denemesi |
 
-Yol haritası [PLAN.md](PLAN.md) dosyasındadır. Depoya gerçek kişisel veri konmaz.
+Yol haritası [PLAN.md](PLAN.md), gerçek kullanım için gerekenler [belgeler/canliya_alma.md](belgeler/canliya_alma.md) dosyasındadır. Depoya gerçek kişisel veri konmaz.

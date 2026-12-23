@@ -1,17 +1,24 @@
 """Başvurunun alan alan denetimi. EK-1 kuralları denetim/motor.py'den gelir, burada tekrarlanmaz."""
 import re
 from collections import defaultdict
-from dataclasses import dataclass, field
-from datetime import date, timedelta
+from dataclasses import dataclass, field, replace
+from datetime import date
 
-from denetim.motor import Alanlar, Durum, bitis_oner, denetle, kucult
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 
-from .ek1 import yazma_sorunu
+from denetim.motor import (Alanlar, Durum, baslama_gunu_sorunu, bitis_oner, denetle, en_erken_baslama, kucult,
+                           son_yukleme, telefonlar)
+
+from . import ek2
+from .ek1 import DONEM_ICI_HUCRELER, HUCRELER, tur_metni, yazma_sorunu
+from .models import Basvuru, Belge
+from .telefon import telefon_sorunu, yurt_disi_telefonu_mu
 
 ZORUNLU = [
-    "tc", "uyruk", "dogum_tarihi", "telefon", "firma", "faaliyet", "firma_adres", "firma_telefon", "firma_eposta",
+    "donem", "tc", "uyruk", "dogum_tarihi", "telefon", "firma", "faaliyet", "firma_adres", "firma_telefon", "firma_eposta",
     "calisan_sayisi", "muhendis_sayisi", "muhendis_alanlari", "yurt_disi", "baslama", "bitis", "cumartesi",
-    "yaz_ogretimi", "yetkili_ad", "yetkili_unvan", "yetkili_eposta", "yetkili_telefon", "ucret",
+    "yetkili_ad", "yetkili_unvan", "yetkili_eposta", "yetkili_telefon", "ucret",
 ]
 # Kural motorunun maddesi -> formdaki alan. Madde 21 (teslim süresi) yükleme öncesinde ayrı hesaplanır.
 MADDE_ALANI = {
@@ -28,6 +35,7 @@ class Denetim:
     onerilen_bitis: date | None = None
     yukleme_ilk: date | None = None
     yukleme_son: date | None = None
+    gec_yukleme: bool = False  # son gün geçti ama düzeltilmiş belge yine de yüklenebilir
 
 
 def vergi_no_gecerli(no):
@@ -49,30 +57,44 @@ def iban_gecerli(iban):
     return int("".join(str(int(c, 36)) for c in iban[4:] + iban[:4])) % 97 == 1
 
 
+def _eposta_gecerli(metin):
+    try:
+        validate_email(metin)
+    except ValidationError:
+        return False
+    return True
+
+
 def _alanlar(b, ayar):
     eh = {True: "E", False: "H", None: ""}
     tarih = lambda t: f"{t:%d.%m.%Y}" if t else ""
     return Alanlar(
         ogrenci_no=b.ogrenci.ogrenci_no or "", ad=b.ogrenci.get_full_name(), tc=f"{b.tc} / {b.uyruk}",
+        # İletişim e-postası ayrı denetlenir; burada kalsa hatası telefon alanında görünürdü.
         eposta=b.ogrenci.email, telefon=b.telefon, firma=b.firma, faaliyet=b.faaliyet,
         firma_telefon=b.firma_telefon, firma_eposta=b.firma_eposta, yurt_disi=eh[b.yurt_disi],
         baslama=tarih(b.baslama), bitis=tarih(b.bitis), cumartesi=eh[b.cumartesi], ucret=eh[b.ucret],
-        tur=f"{b.get_staj_no_display()} / {ayar.staj_gunu} iş günü",
+        tur=tur_metni(b, ayar.staj_gunu),
         yetkili_ad=b.yetkili_ad, yetkili_unvan=b.yetkili_unvan, yetkili_eposta=b.yetkili_eposta,
         yetkili_telefon=b.yetkili_telefon, yaz_ogretimi_aliyor=b.yaz_ogretimi,
+        donem_ici=b.donem_ici, calisma_gunleri=b.gunler,
     )
 
 
 def denetle_basvuru(b, ayar, bugun):
+    tam_staj = ayar.staj_gunu
+    ayar = replace(ayar, staj_gunu=b.kalan_gun(tam_staj))  # bundan sonrası yapılacak güne göre denetlenir
     d = Denetim(staj_gunu=ayar.staj_gunu)
     hata = lambda alan, mesaj: d.hatalar[alan].append(mesaj)
 
-    zorunlu = list(ZORUNLU)
+    zorunlu = [*ZORUNLU, *(["calisma_gunleri", "ders_cakismasi"] if b.donem_ici else ["yaz_ogretimi"])]
+    if b.sgk_no_gerekli:
+        zorunlu.append("firma_sgk_no")
     if b.katki_istenebilir:
         zorunlu.append("devlet_katkisi")
         if b.devlet_katkisi:
             zorunlu += b.KATKI_ALANLARI
-    bos = {a for a in zorunlu if getattr(b, a) in (None, "")}
+    bos = {a for a in zorunlu if getattr(b, a) in (None, "", [])}
     for alan in zorunlu:
         if alan in bos:
             hata(alan, "Bu alan zorunlu.")
@@ -81,7 +103,14 @@ def denetle_basvuru(b, ayar, bugun):
     for madde in (1, 2):
         if sonuclar[madde].durum != Durum.DOGRU:
             hata("", sonuclar[madde].gerekce + " Bilgilerim sayfasından düzeltin.")
+    gun_sorunu = baslama_gunu_sorunu(b.baslama, ayar, b.gunler) if b.baslama and b.gunler else ""
+    if gun_sorunu:
+        hata("baslama", gun_sorunu)
     for madde, alan in MADDE_ALANI.items():
+        if madde == 26 and (gun_sorunu or not b.gunler):
+            continue  # başlangıç ya da günler değişince iş günü hesabı da değişecek
+        if madde in (7, 18) and b.yurt_disi and yurt_disi_telefonu_mu(getattr(b, alan)):
+            continue
         tarih_eksik = madde in (12, 26) and {"baslama", "bitis"} & bos
         if alan in bos or tarih_eksik or (madde == 26 and "bitis" in d.hatalar):
             continue
@@ -92,10 +121,33 @@ def denetle_basvuru(b, ayar, bugun):
             d.uyarilar[alan].append(s.gerekce)
         d.uyarilar[alan] += s.uyarilar
 
+    if b.eposta and not _eposta_gecerli(b.eposta):
+        hata("eposta", "İletişim e-postanız geçerli değil (ör. ad.soyad@gmail.com).")
+    for alan, ad in (("telefon", "Cep telefonu"), ("firma_telefon", "Firma telefonu"), ("yetkili_telefon", "Yetkilinin telefonu")):
+        metin = getattr(b, alan)
+        if alan in bos or alan in d.hatalar or (alan != "telefon" and b.yurt_disi and yurt_disi_telefonu_mu(metin)):
+            continue
+        if sorun := telefon_sorunu(metin, cep=alan == "telefon"):
+            hata(alan, f"{ad}: {sorun}")
+        elif alan != "telefon" and "telefon" not in d.hatalar and set(telefonlar(metin)) & set(telefonlar(b.telefon)):
+            hata(alan, "Burada kendi cep telefonunuz yazıyor; firmanın numarasını yazın.")
+    if b.donem_ici and b.ders_cakismasi:
+        hata("ders_cakismasi", "Dersinizin veya sınavınızın olduğu gün staj yapamazsınız (Staj Yönergesi md. 6). Başka günler seçin.")
+
     if b.tc.startswith("99") and re.sub(r"[^a-zçğıöşü]", "", kucult(b.uyruk)) in ("tc", "türk", "türkiye"):
         hata("uyruk", "99 ile başlayan yabancı kimlik numarası için kendi uyruğunuzu yazın.")
     if b.dogum_tarihi and b.dogum_tarihi.year > bugun.year - 15:
         hata("dogum_tarihi", "Doğum tarihini kontrol edin.")
+
+    for no in (1, 2):
+        gun = getattr(b, f"onceki_gun_{no}")
+        if gun and gun > tam_staj:
+            hata(f"onceki_gun_{no}", f"Bir staj {tam_staj} iş günüdür; kabul edilen gün bundan fazla olamaz.")
+        elif gun and gun < tam_staj and no == b.staj_no:
+            d.uyarilar[f"onceki_gun_{no}"].append(
+                f"{b.get_staj_no_display()} stajının {gun} günü kabul edilmiş; başvuru kalan {ayar.staj_gunu} iş günü için.")
+        elif gun == tam_staj and no == b.staj_no:
+            d.uyarilar[f"onceki_gun_{no}"].append(f"{b.get_staj_no_display()} stajının tamamı zaten kabul edilmiş görünüyor.")
 
     # Madde 9 ve 10: kâğıtta modelin okuduğu, formda ise kesin olan alanlar.
     if b.calisan_sayisi == 0:
@@ -107,25 +159,38 @@ def denetle_basvuru(b, ayar, bugun):
     if b.muhendis_alanlari and len(re.findall(r"[^\W\d_]", b.muhendis_alanlari)) < 3:
         hata("muhendis_alanlari", "Mühendislerin alanını yazın (ör. Bilgisayar, Elektronik).")
 
-    # EK-1 kutusuna yazılamayacak değer, çıktı alınırken değil burada söylenir.
+    # Belgedeki kutusuna yazılamayacak değer, çıktı alınırken değil burada söylenir.
     yazilacak = {a: getattr(b, a) for a in (
-        "onceki_staj", "firma", "faaliyet", "firma_telefon", "firma_faks", "firma_eposta",
+        "firma", "faaliyet", "firma_telefon", "firma_faks", "firma_eposta",
         "yetkili_ad", "yetkili_unvan", "yetkili_eposta", "yetkili_telefon")}
     yazilacak["tc"] = f"{b.tc} / {b.uyruk}"
-    yazilacak["iletisim"] = f"{b.ogrenci.email} / {b.telefon}"
+    yazilacak["iletisim"] = f"{b.iletisim_eposta} / {b.telefon}"
     yazilacak["ad"] = b.ogrenci.get_full_name()
     yazilacak["muhendis_alanlari"] = f"{b.muhendis_sayisi} ({b.muhendis_alanlari})"
-    for alan, metin in yazilacak.items():
-        if metin and (sorun := yazma_sorunu(alan, metin)):
-            alan = {"tc": "uyruk", "iletisim": "telefon", "ad": ""}.get(alan, alan)
+    if b.donem_ici:
+        yazilacak["firma_sgk_no"] = b.firma_sgk_no
+    hucreler = DONEM_ICI_HUCRELER if b.donem_ici else HUCRELER
+    kutular = [(alan, metin, hucreler[alan]) for alan, metin in yazilacak.items()]
+    # Adres EK-3'e her zaman yazılır; EK-2'deki kutuya sığan adres orada da sorun çıkarmaz.
+    ek2_alanlari = ["firma_adres"]
+    if b.katki_istenebilir and b.devlet_katkisi:
+        ek2_alanlari += ["telefon", "firma", "firma_sgk_no", "vergi_dairesi", "banka"]
+        kutular += [("iletisim", b.iletisim_eposta, ek2.HUCRELER["eposta"]),
+                    ("firma_faks", f"{b.firma_telefon} / {b.firma_faks}", ek2.HUCRELER["firma_telefon"])]
+        if b.ucret_tutari is not None:
+            kutular.append(("ucret_tutari", ek2.tutar_metni(b.ucret_tutari), ek2.HUCRELER["ucret_tutari"]))
+    kutular += [(a, getattr(b, a), ek2.HUCRELER[a]) for a in ek2_alanlari]
+    for alan, metin, kutu in kutular:
+        if metin and (sorun := yazma_sorunu(metin, kutu)):
+            alan = {"tc": "uyruk", "iletisim": "eposta" if b.eposta else "telefon", "ad": ""}.get(alan, alan)
             if alan not in d.hatalar:
                 hata(alan, sorun)
 
     if b.baslama:
         _teslim_suresi(b, ayar, bugun, d)
-        if b.cumartesi is not None:
-            d.onerilen_bitis = bitis_oner(b.baslama, b.cumartesi, ayar)
-        diger = b.ogrenci.basvurular.exclude(pk=b.pk).filter(baslama__isnull=False, bitis__isnull=False)
+        if b.cumartesi is not None and b.gunler:
+            d.onerilen_bitis = bitis_oner(b.baslama, b.cumartesi, ayar, b.gunler)
+        diger = b.ogrenci.basvurular.exclude(pk=b.pk).exclude(asama=Basvuru.Asama.RET).filter(baslama__isnull=False, bitis__isnull=False)
         for o in diger if b.bitis else ():
             if b.baslama <= o.bitis and o.baslama <= b.bitis:
                 hata("baslama", f"Tarihler {o.get_staj_no_display()} başvurunuzla ({o.baslama:%d.%m.%Y}–{o.bitis:%d.%m.%Y}) çakışıyor.")
@@ -143,32 +208,46 @@ def denetle_basvuru(b, ayar, bugun):
 def _teslim_suresi(b, ayar, bugun, d):
     """Belgenin hangi günler arasında yüklenebileceğini bulur; hiç yüklenemeyecekse hata verir."""
     n = ayar.en_az_gun_once
-    donem = ayar.donemler.get(b.baslama.year)
-    d.yukleme_son = b.baslama - timedelta(n)
+    gunler = b.gunler or (0, 1, 2, 3, 4)
+    # Başvuru dönemi (1 Haziran – 15 Temmuz) yalnızca yaz stajı içindir.
+    donem = None if b.donem_ici else ayar.donemler.get(b.baslama.year)
+    d.yukleme_son = son_yukleme(b.baslama, ayar)
     if donem:
         d.yukleme_ilk = donem.basvuru_ilk
         d.yukleme_son = min(d.yukleme_son, donem.basvuru_son or d.yukleme_son)
     if d.yukleme_ilk and d.yukleme_son < d.yukleme_ilk:
         d.hatalar["baslama"].append(
-            f"Başvurular {d.yukleme_ilk:%d.%m.%Y} günü açılıyor ve belge başlangıçtan en az {n} gün önce yükleniyor. "
-            f"Staj en erken {d.yukleme_ilk + timedelta(n):%d.%m.%Y} günü başlayabilir.")
+            f"Başvurular {d.yukleme_ilk:%d.%m.%Y} günü açılıyor ve belge resmî tatiller hariç başlangıçtan en az {n} gün önce yükleniyor. "
+            f"Staj en erken {en_erken_baslama(d.yukleme_ilk, ayar, gunler):%d.%m.%Y} günü başlayabilir.")
+    elif d.yukleme_son < bugun and _duzeltme_mi(b):
+        d.gec_yukleme = True
     elif d.yukleme_son < bugun:
         d.hatalar["baslama"].append(
             f"Bu staj için belge en geç {d.yukleme_son:%d.%m.%Y} günü yüklenmeliydi. " + (
                 "Bu dönemin başvuruları kapandı." if donem and donem.basvuru_son and donem.basvuru_son < bugun
-                else f"Bugün başvurursanız staj en erken {bugun + timedelta(n):%d.%m.%Y} günü başlayabilir."))
+                else f"Bugün başvurursanız staj en erken {en_erken_baslama(bugun, ayar, gunler):%d.%m.%Y} günü başlayabilir."))
+
+
+def _duzeltme_mi(b):
+    """Süresinde belge yüklenmişse düzeltilmişi sonradan da yüklenir; komisyon karar verir (karar 5).
+
+    Staj daha erkene alınırsa bu geçerli olmaz: yeni tarih için hiç zamanında belge verilmemiştir.
+    Reddedilen başvurunun belgeleri de sayılmaz.
+    """
+    belgeler = b.belgeler.filter(tur=Belge.Tur.KABUL, baslama__lte=b.baslama)
+    return (belgeler.filter(yukleme__gt=b.son_ret) if b.son_ret else belgeler).exists()
 
 
 def gerekli_evrak(b):
-    """[(ad, açıklama)]: başvurudaki seçimlere göre istenen belgeler."""
+    """[(ad, açıklama, indirme adresinin adı)]: başvurudaki seçimlere göre istenen belgeler."""
     liste = [
-        ("EK-1 Zorunlu Staj Kabul Formu", "İki nüsha. Firma yetkilisi kaşeleyip imzalar, siz de imzalarsınız."),
-        ("EK-3 bilgileri", "Bu formda alındı; ayrıca doldurmanız gerekmez."),
+        (b.belge_adi, "İki nüsha. Firma yetkilisi kaşeleyip imzalar, siz de imzalarsınız.", "basvuru_ek1"),
+        ("EK-3 listesi (Excel)", "Bilgilerinizle dolduruldu. İşletmenin vergi ve banka bilgileri yalnızca ücretli staj desteği istenecekse yazılır.", "basvuru_ek3"),
     ]
     if b.devlet_katkisi:
         liste.append(("EK-2 Staj Ücretlerine İşsizlik Fonu Katkısı Bilgi Formu",
-                      "Siz ve firma imzalar. Staj bitince ücret dekontlarıyla mfstaj@balikesir.edu.tr adresine gönderilir."))
+                      "Bilgilerinizle dolduruldu; siz ve firma imzalar, başvuruda istenir. Staj bitince ücret dekontları mfstaj@balikesir.edu.tr adresine gönderilir.", "basvuru_ek2"))
     if b.yurt_disi:
-        liste.append(("Yurt dışı sigortası", "Fakülte yurt dışı stajında sigorta yapmaz; kendiniz yaptırırsınız."))
-    liste.append(("Staj defteri ve kapalı zarfta staj sicil fişi", "Staj bitince teslim edilir."))
+        liste.append(("Yurt dışı sigortası", "Fakülte yurt dışı stajında sigorta yapmaz; kendiniz yaptırırsınız.", None))
+    liste.append(("Staj defteri ve kapalı zarfta staj sicil fişi", "Staj bitince teslim edilir.", None))
     return liste

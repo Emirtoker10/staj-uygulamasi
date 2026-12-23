@@ -12,12 +12,16 @@ class DenetimAyari(models.Model):
         help_text="EK-1'deki nota göre 20. Yönerge 10, el kitabı 15 diyor.",
     )
 
+    buro_eposta = models.EmailField(
+        "staj bürosunun e-postası", blank=True,
+        help_text="Onaylı öğrencilerin listesi (EK-3) kimlik ve banka bilgileriyle bu adrese gider. Boşsa gönderilemez.")
+
     class Meta:
-        verbose_name = "denetim ayarı"
-        verbose_name_plural = "denetim ayarları"
+        verbose_name = "bölüm ayarı"
+        verbose_name_plural = "bölüm ayarları"
 
     def __str__(self):
-        return f"{self.bolum} denetim ayarı"
+        return f"{self.bolum} ayarları"
 
 
 class StajDonemi(models.Model):
@@ -61,7 +65,7 @@ class Tatil(models.Model):
     gun = models.PositiveSmallIntegerField("gün")
     ay = models.PositiveSmallIntegerField()
     yil = models.PositiveSmallIntegerField("yıl", null=True, blank=True, help_text="Her yıl aynı gündeyse boş bırakın.")
-    yarim_gun = models.BooleanField("yarım gün", default=False, help_text="Arife ve 28 Ekim gibi.")
+    yarim_gun = models.BooleanField("yarım gün", default=False, help_text="Arife ve 28 Ekim gibi. İş günü sayılır.")
 
     class Meta:
         verbose_name = "tatil"

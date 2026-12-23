@@ -43,8 +43,7 @@ class Ayar:
     staj_gunu: int = 20
     en_az_gun_once: int = 20
     donemler: dict = field(default_factory=dict)  # yıl -> Donem
-    tatiller: frozenset = frozenset()             # (yıl ya da None, ay, gün)
-    yarim_gunler: frozenset = frozenset()
+    tatiller: frozenset = frozenset()             # (yıl ya da None, ay, gün); yarım günler iş günüdür, burada yer almaz
 
 
 @dataclass
@@ -73,7 +72,10 @@ class Alanlar:
     onay_tarihi: str = ""
     firma_kasesi: str = ""
     yetkili_kasesi: str = ""
-    yaz_ogretimi_aliyor: bool | None = None  # formda yok; başvuru ekranında sorulur
+    # Kâğıtta yok; başvuru ekranında sorulur.
+    yaz_ogretimi_aliyor: bool | None = None
+    donem_ici: bool = False
+    calisma_gunleri: tuple = (0, 1, 2, 3, 4)  # 0 pazartesi; cumartesi ayrı sorulur
 
 
 @dataclass
@@ -197,27 +199,58 @@ def tam_sozcukler(metin):
 
 # --- İş günü --------------------------------------------------------------
 
-def is_gunleri(baslama, bitis, cumartesi, ayar):
-    """(tam gün sayısı, yarım gün sayısı) döndürür; iki uç da dahildir."""
-    tam = yarim = 0
-    for i in range((bitis - baslama).days + 1):
-        gun = baslama + timedelta(i)
-        anahtarlar = {(gun.year, gun.month, gun.day), (None, gun.month, gun.day)}
-        if gun.weekday() < (6 if cumartesi else 5) and not anahtarlar & ayar.tatiller:
-            if anahtarlar & ayar.yarim_gunler:
-                yarim += 1
-            else:
-                tam += 1
-    return tam, yarim
+def _listede(gun, gunler):
+    return (gun.year, gun.month, gun.day) in gunler or (None, gun.month, gun.day) in gunler
 
 
-def bitis_oner(baslama, cumartesi, ayar):
-    """Stajın tam gün sayısına ulaştığı ilk gün. Aradaki yarım günler sayılmaz."""
+HAFTA_ICI = (0, 1, 2, 3, 4)
+
+
+def is_gunleri(baslama, bitis, cumartesi, ayar, gunler=HAFTA_ICI):
+    """İki uç dahil iş günü sayısı."""
+    calisilan = {*gunler, 5} if cumartesi else set(gunler)
+    aralik = (baslama + timedelta(i) for i in range((bitis - baslama).days + 1))
+    return sum(gun.weekday() in calisilan and not _listede(gun, ayar.tatiller) for gun in aralik)
+
+
+def bitis_oner(baslama, cumartesi, ayar, gunler=HAFTA_ICI):
+    """Stajın gün sayısına ulaştığı ilk gün."""
     for i in range(ayar.staj_gunu - 1, 366):
         gun = baslama + timedelta(i)
-        if is_gunleri(baslama, gun, cumartesi, ayar)[0] == ayar.staj_gunu:
+        if is_gunleri(baslama, gun, cumartesi, ayar, gunler) == ayar.staj_gunu:
             return gun
     return None
+
+
+def kalan_gun(yukleme, baslama, ayar):
+    """Yükleme ile başlangıç arasındaki gün sayısı. Hafta sonları sayılır, resmî tatiller sayılmaz."""
+    return sum(not _listede(yukleme + timedelta(i), ayar.tatiller) for i in range((baslama - yukleme).days))
+
+
+def son_yukleme(baslama, ayar):
+    """Belgenin yüklenebileceği son gün."""
+    gun = baslama - timedelta(ayar.en_az_gun_once)
+    while kalan_gun(gun, baslama, ayar) < ayar.en_az_gun_once:
+        gun -= timedelta(1)
+    return gun
+
+
+def baslama_gunu_sorunu(baslama, ayar, gunler=HAFTA_ICI):
+    """Staj pazartesi başlar. Pazartesi tatilse ya da dönem içinde o gün çalışılmıyorsa haftanın ilk iş günü başlar."""
+    haftanin_gunleri = (baslama + timedelta(g - baslama.weekday()) for g in sorted(gunler))
+    if baslama == next((g for g in haftanin_gunleri if not _listede(g, ayar.tatiller)), None):
+        return ""
+    if tuple(sorted(gunler)) != HAFTA_ICI:
+        return "Staj, haftanın seçtiğiniz ilk çalışma gününde başlamalı."
+    return "Staj pazartesi günü başlamalı; pazartesi resmî tatilse o haftanın ilk iş günü başlar."
+
+
+def en_erken_baslama(yukleme, ayar, gunler=HAFTA_ICI):
+    """Bu gün yüklenen belgeyle stajın başlayabileceği ilk gün."""
+    gun = yukleme + timedelta(ayar.en_az_gun_once)
+    while kalan_gun(yukleme, gun, ayar) < ayar.en_az_gun_once or baslama_gunu_sorunu(gun, ayar, gunler):
+        gun += timedelta(1)
+    return gun
 
 
 # --- Maddeler -------------------------------------------------------------
@@ -303,6 +336,11 @@ def _eposta_ya_da_kase(alan, kase, ad):
     return madde
 
 
+def _ters_tarih(bas, bit, ayar):
+    """Tek gün kalmış stajda başlama ve bitiş aynı gün olabilir."""
+    return bas > bit or (bas == bit and ayar.staj_gunu > 1)
+
+
 def madde_12(a, ayar, yukleme):
     hatalar = []
     for deger, ad in ((a.baslama, "başlama"), (a.bitis, "bitiş")):
@@ -310,7 +348,7 @@ def madde_12(a, ayar, yukleme):
             hatalar.append(f"Staj {ad} tarihi yazılmamış.")
         elif tarih_oku(deger) is None:
             hatalar.append(f"Staj {ad} tarihi gün, ay, yıl sırasında gerçek bir tarih olmalı (ör. 03.08.2026).")
-    if not hatalar and tarih_oku(a.baslama) >= tarih_oku(a.bitis):
+    if not hatalar and _ters_tarih(tarih_oku(a.baslama), tarih_oku(a.bitis), ayar):
         hatalar.append("Başlama tarihi bitiş tarihinden önce olmalı.")
     return _yanlis(" ".join(hatalar)) if hatalar else _dogru()
 
@@ -354,10 +392,10 @@ def madde_21(a, ayar, yukleme):
         hatalar.append("Öğrenci onayının tarihi geçerli biçimde değil.")
     elif onay > yukleme:
         hatalar.append("Onay tarihi, belgenin yüklendiği tarihten sonra.")
-    if baslama and (baslama - yukleme).days < ayar.en_az_gun_once:
-        kalan = (baslama - yukleme).days
+    if baslama and kalan_gun(yukleme, baslama, ayar) < ayar.en_az_gun_once:
+        kalan = kalan_gun(yukleme, baslama, ayar) or (baslama - yukleme).days
         ne_zaman = f"başlangıçtan {kalan} gün önce" if kalan > 0 else "staj başladıktan sonra" if kalan < 0 else "stajın başladığı gün"
-        hatalar.append(f"Belge {ne_zaman} yüklendi; en az {ayar.en_az_gun_once} gün önce yüklenmeliydi.")
+        hatalar.append(f"Belge {ne_zaman} yüklendi; resmî tatiller hariç en az {ayar.en_az_gun_once} gün önce yüklenmeliydi.")
     if hatalar:
         return _yanlis(" ".join(hatalar))
     return _dogru() if baslama else _emin_degil("Staj başlama tarihi okunamadığı için teslim süresi hesaplanamadı.")
@@ -375,16 +413,14 @@ def _yazan_gun(metin):
     return int(sayilar[-1]) if sayilar else None
 
 
-def _sure_denetle(baslama, bitis, cumartesi, ayar):
-    tam, yarim = is_gunleri(baslama, bitis, cumartesi, ayar)
+def _sure_denetle(baslama, bitis, cumartesi, ayar, gunler):
+    sayi = is_gunleri(baslama, bitis, cumartesi, ayar, gunler)
     hedef = ayar.staj_gunu
-    if yarim and tam <= hedef <= tam + yarim:
-        return Durum.EMIN_DEGIL, f"Tarihler arasında {tam} tam ve {yarim} yarım iş günü var; yarım günün sayılıp sayılmayacağına komisyon karar verir."
-    if tam == hedef:
+    if sayi == hedef:
         return Durum.DOGRU, ""
-    if tam == hedef + 1 and not yarim:
-        return Durum.EMIN_DEGIL, f"Tarihler arasında {tam} iş günü var, bir gün fazla; komisyon karar verir."
-    return Durum.YANLIS, f"Tarihler arasında {tam} iş günü var{f' ({yarim} yarım gün hariç)' if yarim else ''}; {hedef} olmalı."
+    if sayi == hedef + 1:
+        return Durum.EMIN_DEGIL, f"Tarihler arasında {sayi} iş günü var, bir gün fazla; komisyon karar verir."
+    return Durum.YANLIS, f"Tarihler arasında {sayi} iş günü var; {hedef} olmalı."
 
 
 def madde_26(a, ayar, yukleme):
@@ -394,23 +430,31 @@ def madde_26(a, ayar, yukleme):
         bulgular.append((Durum.YANLIS, f"Staj türü ve gün sayısı alanında {ayar.staj_gunu} gün yazmalı."))
 
     bas, bit = tarih_oku(a.baslama), tarih_oku(a.bitis)
-    if not bas or not bit or bas >= bit or (bit - bas).days > 366:
+    if not bas or not bit or _ters_tarih(bas, bit, ayar) or (bit - bas).days > 366:
         bulgular.append((Durum.YANLIS, "Staj tarihleri geçerli olmadığı için iş günü hesaplanamıyor."))
     else:
         cumartesi = evet_mi(a.cumartesi)
+        gunler = a.calisma_gunleri if a.donem_ici else HAFTA_ICI
         if cumartesi is None:
-            secenek = {_sure_denetle(bas, bit, c, ayar)[0] for c in (True, False)}
-            bulgular.append(_sure_denetle(bas, bit, False, ayar) if len(secenek) == 1 else (
+            secenek = {_sure_denetle(bas, bit, c, ayar, gunler)[0] for c in (True, False)}
+            bulgular.append(_sure_denetle(bas, bit, False, ayar, gunler) if len(secenek) == 1 else (
                 Durum.EMIN_DEGIL, "Cumartesi çalışılıp çalışılmadığı belli olmadığı için iş günü sayısı kesin değil."))
         else:
-            bulgular.append(_sure_denetle(bas, bit, cumartesi, ayar))
+            bulgular.append(_sure_denetle(bas, bit, cumartesi, ayar, gunler))
         if cumartesi:
             uyarilar.append("Cumartesi stajı komisyon onayına bağlıdır.")
-        if bas.weekday() != 0:
-            uyarilar.append("Staj pazartesi başlamıyor.")
+        if sorun := baslama_gunu_sorunu(bas, ayar, gunler):
+            bulgular.append((Durum.YANLIS, sorun))
 
         donem = ayar.donemler.get(bas.year)
-        if donem is None:
+        if a.donem_ici:
+            # Yönerge md. 6/1-c, ç
+            if len(gunler) + bool(cumartesi) < 3:
+                bulgular.append((Durum.YANLIS, "Dönem içi staj haftada en az üç gün olmalı."))
+            if donem and donem.baslangic <= bas <= donem.bitis:
+                bulgular.append((Durum.YANLIS, "Başlama tarihi yaz dönemine denk geliyor; staj dönemini yaz olarak seçin."))
+            uyarilar.append("Dönem içi staj, ders ve sınav günlerine denk gelemez; ders programına komisyon bakar.")
+        elif donem is None:
             bulgular.append((Durum.EMIN_DEGIL, f"{bas.year} yaz dönemi takvimi sisteme girilmemiş."))
         else:
             if bas < donem.baslangic:

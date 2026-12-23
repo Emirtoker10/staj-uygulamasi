@@ -1,0 +1,69 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ b.ogrenci }}, {{ b.get_staj_no_display }} · {% endblock %}
+{% block genislik %} genis{% endblock %}
+{% block icerik %}
+<p><a href="{% url 'basvurular' %}">Başvurular</a></p>
+<h1>{{ b.ogrenci }}, {{ b.get_staj_no_display }}</h1>
+<p>{{ b.ogrenci.ogrenci_no }} · {{ b.firma }} · {{ b.baslama|date:"d.m.Y" }} – {{ b.bitis|date:"d.m.Y" }} · <strong>{{ b.get_asama_display }}</strong></p>
+<div class="yan-yana">
+  <section class="belge-bak" aria-label="Belge">
+    <p class="belge-secim">{% for s in belgeler %}{% if s == secilen %}<strong>{{ s.get_tur_display }}, {{ s.surum }}. sürüm</strong>{% else %}<a href="{% url 'inceleme' b.pk %}?belge={{ s.pk }}">{{ s.get_tur_display }}, {{ s.surum }}. sürüm</a>{% endif %}{% endfor %}</p>
+    <iframe src="{% url 'belge_ac' secilen.pk %}" title="{{ secilen.get_tur_display }}, {{ secilen.surum }}. sürüm"></iframe>
+    <p class="ikincil">{{ secilen.yukleme|date:"d.m.Y H:i" }} yüklendi. <a href="{% url 'belge_ac' secilen.pk %}" target="_blank">Yeni sekmede aç</a></p>
+  </section>
+  <div>
+  {% if i %}
+    {% if i.kararlar %}<div class="kutu hatali"><strong>Kararınız gerekiyor</strong><ul>{% for m in i.kararlar %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
+    {% if i.notlar %}<div class="kutu"><strong>Bakmanız gerekenler</strong><ul>{% for m in i.notlar %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
+    <h2>Belgede bakılacak maddeler</h2>
+    <div class="tablo"><table><tbody>
+    {% for s in i.bakilacak %}<tr><th scope="row">{{ s.no }}. {{ s.ad }}</th><td>{% if s.durum == "hatali" %}<strong class="hata">Hatalı.</strong> {% endif %}{% if s.deger %}{{ s.deger }}<br>{% endif %}{% for m in s.mesajlar %}{{ m }} {% endfor %}</td></tr>{% endfor %}
+    </tbody></table></div>
+    <h2>Kurala uygun maddeler</h2>
+    <p class="ikincil">Sistemdeki bilgiler kurallara uygun. Belgede yazanlar henüz otomatik okunmuyor; aynı olup olmadığına bakın.</p>
+    <div class="tablo"><table><tbody>
+    {% for s in i.uygun %}<tr><th scope="row">{{ s.no }}. {{ s.ad }}</th><td>{{ s.deger }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="kutu">Başvuru şu an öğrencide. Kontrol sonuçları, öğrenci yeniden gönderince görünür.</p>{% endif %}
+    <h2>Diğer bilgiler</h2>
+    <dl>
+      <dt>Firma adresi</dt><dd>{{ b.firma_adres }}</dd>
+      <dt>Devlet katkısı</dt><dd>{{ b.devlet_katkisi|yesno:"İstenecek,İstenmeyecek,İstenmeyecek" }}</dd>
+      <dt>Önceki staj</dt><dd>{{ b.onceki_staj|default:"Yok" }}</dd>
+      <dt>Danışman</dt><dd>{{ b.ogrenci.danisman|default:"Atanmamış" }}</dd>
+    </dl>
+    {% if b.asama == "onay" %}
+    <h2>Onaylı belge</h2>
+    {% if b.onayli_belge %}<p>{{ b.onayli_belge.yukleme|date:"d.m.Y H:i" }} günü yüklendi ve öğrenciye bildirildi. <a href="{% url 'belge_ac' b.onayli_belge.pk %}" target="_blank">Aç</a></p>
+    {% else %}<p>Komisyonun imzaladığı kabul formu henüz yüklenmedi.</p>{% endif %}
+    {% if user.rol == "komisyon" %}<form method="post" enctype="multipart/form-data" action="{% url 'onayli_belge' b.pk %}">{% csrf_token %}
+      <label for="onayli">{% if b.onayli_belge %}Yeni sürüm (PDF){% else %}İmzalı kabul formu (PDF){% endif %}</label>
+      <input type="file" id="onayli" name="dosya" accept="application/pdf,.pdf" required>
+      <div class="islemler"><button class="duz">Yükle ve öğrenciye bildir</button></div>
+    </form>{% endif %}
+    {% if b.yurt_disi %}<p>Yurt dışı stajı staj bürosuna bildirilmez.</p>
+    {% elif b.buroya_gonderim %}<p class="kutu">{{ b.buroya_gonderim|date:"d.m.Y H:i" }} günü staj bürosuna gönderildi. Düzeltme ister ya da reddederseniz büroya da e-posta gider.</p>
+    {% else %}<p>Staj bürosuna henüz gönderilmedi.</p>{% endif %}
+    {% endif %}
+    {% if kararlar or hata %}
+    <h2 id="karar">Karar</h2>
+    {% if hata %}<p class="errorlist" role="alert">{{ hata }}</p>{% endif %}
+    {% if kararlar %}
+    <form method="post" action="{% url 'karar_ver' b.pk %}#karar">{% csrf_token %}
+      <input type="hidden" name="son_islem" value="{{ b.son_islem.pk }}">
+      <label for="aciklama">Gerekçe</label>
+      <textarea id="aciklama" name="aciklama" rows="4" maxlength="2000" aria-describedby="aciklama-bilgi">{{ aciklama }}</textarea>
+      <div class="helptext" id="aciklama-bilgi">Öğrenci bu metni görür. {% if i.kararlar %}Bu başvuruda onay için de gerekçe gerekir.{% else %}Onayda boş bırakılabilir.{% endif %}</div>
+      <div class="islemler">
+        {% if "onay" in kararlar %}<button class="dugme" name="karar" value="onay">Onayla</button>{% endif %}
+        <button class="duz" name="karar" value="duzeltme">Düzeltme iste</button>
+        <button class="duz" name="karar" value="ret" onclick="return confirm('Başvuru reddedilecek ve öğrencinin yeni belge hazırlaması gerekecek. Emin misiniz?')">Reddet</button>
+      </div>
+    </form>
+    {% endif %}
+    {% endif %}
+    <h2>Geçmiş</h2>
+    <ul class="evrak">{% for g in b.islemler.all %}<li><strong>{{ g.get_tur_display }}</strong> · {{ g.zaman|date:"d.m.Y H:i" }} · {{ g.kisi }}{% if g.aciklama %}<div class="gerekce">{{ g.aciklama|linebreaks }}</div>{% endif %}</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}

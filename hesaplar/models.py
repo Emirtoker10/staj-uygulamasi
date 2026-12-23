@@ -41,6 +41,8 @@ def numaradan_bolum(ogrenci_no):
 
 class KullaniciYoneticisi(UserManager):
     def create_superuser(self, username, email=None, password=None, **alanlar):
+        if not email:
+            raise ValueError("Yönetici de kodla girer; e-posta adresi yazın.")
         alanlar["rol"] = Kullanici.Rol.YONETICI
         return super().create_superuser(username, email, password, **alanlar)
 
@@ -114,26 +116,31 @@ class GirisKodu(models.Model):
     GECERLILIK = timedelta(minutes=10)
     EN_COK_DENEME = 5
     SAATLIK_SINIR = 5
+    AG_SINIRI = 60  # aynı ağdan saatte; kampüste çok öğrenci tek adresten çıktığı için geniş tutuldu
 
     eposta = models.EmailField(db_index=True)
     ozet = models.CharField(max_length=64)
     olusturma = models.DateTimeField(default=timezone.now)
     deneme = models.PositiveSmallIntegerField(default=0)
     kullanildi = models.BooleanField(default=False)
+    ag = models.CharField(max_length=64, blank=True, db_index=True)  # IP adresinin özeti; kendisi saklanmaz
 
     @staticmethod
     def _ozetle(eposta, kod):
         return salted_hmac("hesaplar.giris_kodu", f"{eposta}:{kod}", algorithm="sha256").hexdigest()
 
     @classmethod
-    def olustur(cls, eposta):
-        """(kayıt, kod) döndürür; adres saatlik sınırı aştıysa (None, None)."""
+    def olustur(cls, eposta, ip=""):
+        """(kayıt, kod) döndürür; adres ya da ağ saatlik sınırı aştıysa (None, None)."""
         simdi = timezone.now()
         cls.objects.filter(olusturma__lt=simdi - timedelta(days=1)).delete()
-        if cls.objects.filter(eposta=eposta, olusturma__gt=simdi - timedelta(hours=1)).count() >= cls.SAATLIK_SINIR:
+        son_saat = cls.objects.filter(olusturma__gt=simdi - timedelta(hours=1))
+        ag = salted_hmac("hesaplar.ag", ip, algorithm="sha256").hexdigest() if ip else ""
+        if son_saat.filter(eposta=eposta).count() >= cls.SAATLIK_SINIR or (
+                ag and son_saat.filter(ag=ag).count() >= cls.AG_SINIRI):
             return None, None
         kod = f"{secrets.randbelow(10**6):06d}"
-        return cls.objects.create(eposta=eposta, ozet=cls._ozetle(eposta, kod)), kod
+        return cls.objects.create(eposta=eposta, ozet=cls._ozetle(eposta, kod), ag=ag), kod
 
     def dene(self, kod):
         """Kodu bir kez dener. Deneme hakkı, karşılaştırmadan önce veritabanında düşülür."""

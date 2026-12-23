@@ -1,0 +1,31 @@
+{% extends "taban.html" %}
+{% block baslik %}Başvurular · {% endblock %}
+{% block icerik %}
+<h1>Başvurular</h1>
+<form class="filtre" method="get">
+  <div><label for="f-ara">Öğrenci, no ya da firma</label><input id="f-ara" name="ara" value="{{ f.ara }}"></div>
+  <div><label for="f-asama">Aşama</label><select id="f-asama" name="asama"><option value="">Hepsi</option>{% for k, ad in asamalar %}<option value="{{ k }}"{% if k == f.asama %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select></div>
+  <div><label for="f-sonuc">Kontrol</label><select id="f-sonuc" name="sonuc"><option value="">Hepsi</option>{% for k, ad in sonuclar %}<option value="{{ k }}"{% if k == f.sonuc %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select></div>
+  <div><label for="f-staj">Staj</label><select id="f-staj" name="staj"><option value="">Hepsi</option>{% for k, ad in stajlar %}<option value="{{ k }}"{% if k == f.staj %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select></div>
+  <div><label for="f-donem">Dönem</label><select id="f-donem" name="donem"><option value="">Hepsi</option>{% for k, ad in donemler %}<option value="{{ k }}"{% if k == f.donem %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select></div>
+  <button class="duz">Filtrele</button>
+</form>
+{% if satirlar %}
+<p class="ikincil">{{ satirlar|length }} başvuru. Stajı en erken başlayan üstte.</p>
+<div class="tablo"><table>
+  <thead><tr><th>Öğrenci</th><th>Staj</th><th>Firma</th><th>Tarihler</th><th>Son işlem</th><th>Kontrol</th></tr></thead>
+  <tbody>
+  {% for b in satirlar %}
+    <tr>
+      <td><a href="{% url 'inceleme' b.pk %}">{{ b.ogrenci }}</a><br><span class="ikincil">{{ b.ogrenci.ogrenci_no }}</span></td>
+      <td>{{ b.get_staj_no_display }}<br><span class="ikincil">{{ b.get_donem_display }}</span></td>
+      <td>{{ b.firma|default:"—" }}</td>
+      <td>{{ b.baslama|date:"d.m.Y"|default:"—" }}<br>{{ b.bitis|date:"d.m.Y" }}</td>
+      <td>{{ b.son_islem.get_tur_display }}<br><span class="ikincil">{{ b.son_islem.zaman|date:"d.m.Y H:i" }}</span></td>
+      <td>{% if not b.inceleme %}—{% elif b.inceleme.sonuc == "karar" %}<strong class="hata">Karar gerekiyor</strong>{% elif b.inceleme.sonuc == "bak" %}<strong>Komisyon baksın</strong>{% else %}Sorunsuz{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p>Bu filtrelere uyan başvuru yok.</p>{% endif %}
+{% endblock %}

@@ -1,7 +1,13 @@
 from functools import wraps
 
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+
+
+def demo_mu(istek):
+    """Şablonlara, sayfanın demo ortamında olup olmadığını söyler."""
+    return {"demo": settings.DEMO}
 
 
 def rol_gerekli(*roller):

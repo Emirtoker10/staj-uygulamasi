@@ -56,7 +56,7 @@ Yükleme tarihi: 10.07.2026
 
 ## B04: Biçim hataları
 
-Yükleme tarihi: 14.07.2026
+Yükleme tarihi: 13.07.2026
 
 - **✗ Madde 1, Öğrenci numarası:** Giriş yılı 2012; bölüm 2015'te öğrenci almaya başladı.
 - **✗ Madde 2, Ad soyad:** Soyadı tek harf ve nokta ile yazılmış.
@@ -64,7 +64,7 @@ Yükleme tarihi: 14.07.2026
 - **✗ Madde 7, Firma telefonu:** 7 haneli kısa numara, 444 ile başlamıyor.
 - **✗ Madde 10, Mühendis sayısı:** Mühendislik alanı belirtilmemiş.
 - **✗ Madde 17, Yetkili e-postası:** Alan adında nokta yok.
-- Doğru, dikkat: madde 21, Onay tarihi ve teslim. Yükleme ile staj başlangıcı arası tam 20 gün; sınır değer doğru.
+- Doğru, dikkat: madde 21, Onay tarihi ve teslim. 15 Temmuz sayılmadan, yükleme ile staj başlangıcı arası tam 20 gün; sınır değer doğru.
 
 ## B05: Tarih hataları
 

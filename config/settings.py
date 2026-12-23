@@ -3,7 +3,14 @@
 Ortam değişkenleri:
     STAJ_CANLI=1           hata ayrıntılarını gizler, gizli anahtarı zorunlu kılar
     STAJ_GIZLI_ANAHTAR     canlı ortamda zorunlu
+    STAJ_VERI              veritabanı ve belgelerin klasörü; boşsa proje klasörü
+    STAJ_DEMO=1            demo ortamı (baslat.py demo); e-posta hiçbir zaman gerçekten gönderilmez
     STAJ_ALAN_ADLARI       virgülle ayrılmış alan adları
+    STAJ_ADRES             e-postalardaki bağlantıların başı (ör. https://staj.example.com)
+    STAJ_EPOSTA_SUNUCU     SMTP sunucusu; boşsa e-postalar terminale yazılır
+    STAJ_EPOSTA_PORT       587 (STARTTLS, varsayılan) ya da 465 (SSL)
+    STAJ_EPOSTA_KULLANICI, STAJ_EPOSTA_PAROLA
+    STAJ_EPOSTA_GONDEREN   gönderen adresi; boşsa kullanıcı adı
 """
 import os
 from pathlib import Path
@@ -13,6 +20,8 @@ from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DEBUG = os.environ.get("STAJ_CANLI") != "1"
+DEMO = DEBUG and os.environ.get("STAJ_DEMO") == "1"
+VERI = Path(os.environ.get("STAJ_VERI") or BASE_DIR)
 SECRET_KEY = os.environ.get("STAJ_GIZLI_ANAHTAR", "yalnizca-gelistirme-icin" if DEBUG else "")
 if not SECRET_KEY:
     raise ImproperlyConfigured("Canlı ortamda STAJ_GIZLI_ANAHTAR tanımlanmalı.")
@@ -53,13 +62,14 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "hesaplar.yetki.demo_mu",
             ],
         },
     },
 ]
 
 DATABASES = {
-    "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"},
+    "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": VERI / "db.sqlite3"},
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -79,14 +89,26 @@ LOGIN_REDIRECT_URL = "panel"
 LOGOUT_REDIRECT_URL = "anasayfa"
 OGRENCI_EPOSTA_ALANI = "ogr.balikesir.edu.tr"  # adresin başı öğrenci numarasıdır
 
-# E-postalar şimdilik gönderilmez, sunucunun terminaline yazılır (gerçek gönderim Adım 12).
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = "Staj Uygulaması <staj@example.com>"
+# Bağlantılar istekteki Host başlığından değil buradan kurulur; başlık değiştirilebilir.
+SITE_ADRESI = os.environ.get("STAJ_ADRES", "http://127.0.0.1:8000").rstrip("/")
+
+EMAIL_HOST = "" if DEMO else os.environ.get("STAJ_EPOSTA_SUNUCU", "")
+EMAIL_BACKEND = f"django.core.mail.backends.{'smtp' if EMAIL_HOST else 'console'}.EmailBackend"
+EMAIL_PORT = int(os.environ.get("STAJ_EPOSTA_PORT") or 587)
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL  # parola hiçbir zaman şifresiz gitmez
+EMAIL_HOST_USER = os.environ.get("STAJ_EPOSTA_KULLANICI", "")
+EMAIL_HOST_PASSWORD = os.environ.get("STAJ_EPOSTA_PAROLA", "")
+EMAIL_TIMEOUT = 10  # saniye; sunucu yanıt vermezse sayfa takılı kalmasın
+DEFAULT_FROM_EMAIL = f"Staj Uygulaması <{os.environ.get('STAJ_EPOSTA_GONDEREN') or EMAIL_HOST_USER or 'staj@example.com'}>"
 
 LANGUAGE_CODE = "tr"
 TIME_ZONE = "Europe/Istanbul"
 USE_I18N = True
 USE_TZ = True
+
+# Yüklenen belgeler. Doğrudan adresi yoktur; yalnızca yetki denetiminden geçerek açılır (basvuru.views.belge_ac).
+MEDIA_ROOT = VERI / "medya"
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]

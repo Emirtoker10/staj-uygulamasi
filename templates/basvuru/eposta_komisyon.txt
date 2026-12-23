@@ -1,0 +1,10 @@
+{% autoescape off %}{% if islem.tur == "gonderim" %}{{ b.ogrenci }} ({{ b.ogrenci.ogrenci_no }}), {{ b.get_staj_no_display }} başvurusunu komisyona gönderdi.{% else %}{{ b.ogrenci }} ({{ b.ogrenci.ogrenci_no }}), {{ b.get_staj_no_display }} başvurusunu geri çekti. Yeniden gönderene kadar yapmanız gereken bir şey yok.{% endif %}
+
+Firma: {{ b.firma }}
+Tarihler: {{ b.baslama|date:"d.m.Y" }} – {{ b.bitis|date:"d.m.Y" }}
+{% if kararlar %}
+Kararınız gerekiyor:
+{% for k in kararlar %}- {{ k }}
+{% endfor %}{% endif %}
+Başvuru: {{ adres }}
+{% endautoescape %}

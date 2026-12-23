@@ -79,7 +79,7 @@ BELGELER = [
                    11: "Alan boş.", 14: "Yalnızca '—' yazılmış, boş sayılır.",
                    18: "Alan boş, kaşede telefon yok."}),
 
-    _belge(4, "Biçim hataları", yukleme="14.07.2026",
+    _belge(4, "Biçim hataları", yukleme="13.07.2026",
            alanlar={"ogrno": "201213709045", "ad": "Deniz Y.", "tc": "10000001499 / T.C.",
                     "ftel": "612 1400", "muhendis": "18", "yeposta": "kerem@ornekyazilim",
                     "onay_tarihi": "13.07.2026"},
@@ -87,7 +87,7 @@ BELGELER = [
                    2: "Soyadı tek harf ve nokta ile yazılmış.", 3: "Kontrol haneleri tutmuyor.",
                    7: "7 haneli kısa numara, 444 ile başlamıyor.", 10: "Mühendislik alanı belirtilmemiş.",
                    17: "Alan adında nokta yok."},
-           **{"not": {21: "Yükleme ile staj başlangıcı arası tam 20 gün; sınır değer doğru."}}),
+           **{"not": {21: "15 Temmuz sayılmadan, yükleme ile staj başlangıcı arası tam 20 gün; sınır değer doğru."}}),
 
     _belge(5, "Tarih hataları", yukleme="10.07.2026",
            alanlar={"bas": "20.07.2026", "bit": "21.08.2026", "onay_tarihi": "09.07.2026"},

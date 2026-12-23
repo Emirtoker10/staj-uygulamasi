@@ -1,12 +1,26 @@
 from django.urls import path
 
-from . import views
+from . import komisyon, views
 
 urlpatterns = [
+    path("liste/", komisyon.liste, name="basvurular"),
+    path("buro/", komisyon.buro_sayfasi, name="buro"),
+    path("buro/excel/", komisyon.buro_excel, name="buro_excel"),
+    path("buro/gonder/", komisyon.buro_gonder, name="buro_gonder"),
+    path("buro/<int:pk>/", komisyon.buro_dosyasi, name="buro_dosyasi"),
+    path("<int:pk>/onayli-belge/", komisyon.onayli_belge, name="onayli_belge"),
+    path("<int:pk>/inceleme/", komisyon.inceleme, name="inceleme"),
+    path("<int:pk>/karar/", komisyon.karar, name="karar_ver"),
+    path("<int:pk>/gonder/", views.gonder, name="basvuru_gonder"),
+    path("<int:pk>/geri-cek/", views.geri_cek, name="basvuru_geri_cek"),
     path("yeni/<int:staj_no>/", views.baslat, name="basvuru_baslat"),
     path("<int:pk>/", views.ozet, name="basvuru_ozet"),
     path("<int:pk>/duzenle/", views.duzenle, name="basvuru_duzenle"),
     path("<int:pk>/denetle/", views.denetle, name="basvuru_denetle"),
     path("<int:pk>/ek-1/", views.ek1, name="basvuru_ek1"),
+    path("<int:pk>/ek-2/", views.ek2, name="basvuru_ek2"),
+    path("<int:pk>/ek-3/", views.ek3, name="basvuru_ek3"),
+    path("<int:pk>/yukle/<str:tur>/", views.belge_yukle, name="belge_yukle"),
+    path("belge/<int:pk>/", views.belge_ac, name="belge_ac"),
     path("<int:pk>/sil/", views.sil, name="basvuru_sil"),
 ]

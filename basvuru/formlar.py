@@ -2,16 +2,19 @@ import re
 
 from django import forms
 
-from .models import Basvuru
+from .models import Basvuru, Donem
 
-EVET_HAYIR = ["yurt_disi", "cumartesi", "yaz_ogretimi", "ucret", "devlet_katkisi"]
+EVET_HAYIR = ["yurt_disi", "cumartesi", "ders_cakismasi", "yaz_ogretimi", "ucret", "devlet_katkisi"]
+
+GUNLER = list(enumerate(["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma"]))
 
 BOLUMLER = [
-    ("Öğrenci", ["tc", "uyruk", "dogum_tarihi", "telefon", "onceki_staj"]),
+    ("Staj dönemi", ["donem"]),
+    ("Öğrenci", ["tc", "uyruk", "dogum_tarihi", "telefon", "eposta", "onceki_gun_1", "onceki_gun_2"]),
     ("Staj yapılacak yer", [
         "firma", "faaliyet", "firma_adres", "firma_telefon", "firma_faks", "firma_eposta",
-        "calisan_sayisi", "muhendis_sayisi", "muhendis_alanlari", "yurt_disi"]),
-    ("Tarihler", ["cumartesi", "yaz_ogretimi", "baslama", "bitis"]),
+        "calisan_sayisi", "muhendis_sayisi", "muhendis_alanlari", "yurt_disi", "firma_sgk_no"]),
+    ("Tarihler", ["calisma_gunleri", "ders_cakismasi", "cumartesi", "yaz_ogretimi", "baslama", "bitis"]),
     ("Firma yetkilisi", ["yetkili_ad", "yetkili_unvan", "yetkili_eposta", "yetkili_telefon"]),
     ("Ücret", ["ucret", "devlet_katkisi", *Basvuru.KATKI_ALANLARI]),
 ]
@@ -24,8 +27,12 @@ class BasvuruFormu(forms.ModelForm):
         model = Basvuru
         fields = [a for _, alanlar in BOLUMLER for a in alanlar]
         labels = {
+            "donem": "Stajınızı ne zaman yapacaksınız?", "calisma_gunleri": "Haftanın hangi günleri çalışacaksınız?",
+            "ders_cakismasi": "Seçtiğiniz günlerde dersiniz veya sınavınız var mı?",
             "tc": "TC kimlik numarası", "uyruk": "Uyruk", "dogum_tarihi": "Doğum tarihi", "telefon": "Cep telefonunuz",
-            "onceki_staj": "Daha önce kabul edilen stajınız (varsa)", "firma": "Firma adı", "faaliyet": "Faaliyet alanı",
+            "eposta": "İletişim e-postanız",
+            "onceki_gun_1": "Daha önce kabul edilen Staj I günü (varsa)",
+            "onceki_gun_2": "Daha önce kabul edilen Staj II günü (varsa)", "firma": "Firma adı", "faaliyet": "Faaliyet alanı",
             "firma_adres": "Adres", "firma_telefon": "Telefon", "firma_faks": "Faks (varsa)", "firma_eposta": "E-posta",
             "calisan_sayisi": "Çalışan sayısı", "muhendis_sayisi": "Mühendis sayısı",
             "muhendis_alanlari": "Mühendislerin alanları", "yurt_disi": "Staj yurt dışında mı?",
@@ -35,31 +42,43 @@ class BasvuruFormu(forms.ModelForm):
             "ucret": "Firmadan ücret alacak mısınız?",
             "devlet_katkisi": "Firma, ücretin bir kısmını devletten isteyecek mi?",
             "ucret_tutari": "Toplam ücret (TL)", "vergi_no": "Firmanın vergi numarası", "vergi_dairesi": "Vergi dairesi",
-            "firma_sgk_no": "Firmanın SGK numarası", "banka": "Firmanın bankası ve şubesi", "iban": "Firmanın IBAN'ı",
+            "firma_sgk_no": "İşyeri SGK sicil numarası", "banka": "Firmanın bankası ve şubesi", "iban": "Firmanın IBAN'ı",
         }
         help_texts = {
             "tc": "Yabancı öğrenciler 99 ile başlayan numarayı yazar.",
-            "onceki_staj": "Ör. Staj I / 20 iş günü",
-            "firma_telefon": "Alan koduyla yazın.",
+            "eposta": "Kabul formuna bu adres yazılır; güncel kullandığınız adres olabilir. Boş bırakırsanız okul e-postanız yazılır.",
+            "onceki_gun_1": "Komisyonun kabul ettiği iş günü sayısı (ör. 20). Yoksa boş bırakın.",
+            "onceki_gun_2": "Yoksa boş bırakın.",
+            "donem": "Kabul formunuz bu seçime göre hazırlanır.",
+            "calisma_gunleri": "Cumartesi dahil haftada en az üç gün.",
+            "firma_telefon": "Alan koduyla yazın. Yurt dışındaysa ülke koduyla (+49 …).",
             "muhendis_alanlari": "Ör. 2 Bilgisayar, 1 Elektronik",
             "cumartesi": "Cumartesi stajı komisyon onayına bağlıdır.",
             "yaz_ogretimi": "Yaz öğretimi alan öğrenci, ders ve sınavlar sürerken staj yapamaz.",
-            "yetkili_telefon": "Firmanın dahili numarası da olabilir.",
+            "yetkili_telefon": "Tam numara yazın; dahili varsa sonuna ekleyin (ör. 0266 … dahili 101).",
             "devlet_katkisi": "Kamu kurumları isteyemez. Bilmiyorsanız firmaya sorun.",
         }
         widgets = {
             **{a: forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}) for a in ("dogum_tarihi", "baslama", "bitis")},
             "tc": forms.TextInput(attrs={"inputmode": "numeric", "autocomplete": "off"}),
             "telefon": forms.TextInput(attrs={"type": "tel", "autocomplete": "tel"}),
+            "eposta": forms.TextInput(attrs={"type": "email", "autocomplete": "email"}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["eposta"].widget.attrs["placeholder"] = self.instance.ogrenci.email
         for ad in EVET_HAYIR:
             eski = self.fields[ad]
             self.fields[ad] = forms.TypedChoiceField(
                 label=eski.label, help_text=eski.help_text, required=False, empty_value=None,
                 choices=[("True", "Evet"), ("False", "Hayır")], coerce=lambda v: v == "True", widget=forms.RadioSelect)
+        self.fields["donem"] = forms.ChoiceField(
+            label=self.fields["donem"].label, help_text=self.fields["donem"].help_text, required=False,
+            choices=Donem.choices, widget=forms.RadioSelect)
+        self.fields["calisma_gunleri"] = forms.TypedMultipleChoiceField(
+            label=self.fields["calisma_gunleri"].label, help_text=self.fields["calisma_gunleri"].help_text,
+            required=False, choices=GUNLER, coerce=int, empty_value=[], widget=forms.CheckboxSelectMultiple)
         # Boşluklu yazılan numaralar da sığsın; boşluklar aşağıda atılır.
         for ad in ("tc", "vergi_no", "iban"):
             self.fields[ad] = forms.CharField(

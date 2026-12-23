@@ -1,0 +1,10 @@
+{% autoescape off %}Merhaba,
+
+{{ bolum }} staj komisyonunun onayladığı {{ basvurular|length }} öğrencinin zorunlu staj listesi (EK-3) ektedir. SGK işe giriş işlemlerinin yapılmasını rica ederiz. En erken başlayan staj: {{ basvurular.0.baslama|date:"d.m.Y" }}.
+{% if degisenler %}
+Şu öğrenciler daha önce gönderilen bir listede vardı, bilgileri değişti. Bu listedeki bilgileri esas alın:
+{% for b in degisenler %}- {{ b.ogrenci }} ({{ b.ogrenci.ogrenci_no }}), {{ b.get_staj_no_display }}
+{% endfor %}{% endif %}
+{{ kisi }}
+{{ bolum }} Staj Komisyonu
+{% endautoescape %}

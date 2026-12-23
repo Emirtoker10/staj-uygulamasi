@@ -1,17 +1,22 @@
 // Formu doldururken sunucudaki kuralları çağırır ve sonucu alanın altında gösterir.
 (() => {
   const form = document.getElementById("basvuru");
-  const katki = ["ucret_tutari", "vergi_no", "vergi_dairesi", "firma_sgk_no", "banka", "iban"];
+  const katki = ["ucret_tutari", "vergi_no", "vergi_dairesi", "banka", "iban"];
   const kutu = ad => form.querySelector(`[data-alan="${ad}"]`);
   const secili = ad => form.elements[ad].value;
-  const dolu = ad => Boolean(form.elements[ad]?.value);
+  const dolu = ad => [...form.querySelectorAll(`[name="${ad}"]`)].some(g => /radio|checkbox/.test(g.type) ? g.checked : g.value);
   const bakilan = new Set();  // Henüz gelinmemiş boş alana "zorunlu" denmez.
   let istek, bekleyen;
 
   function gorunurluk() {
+    const donemIci = secili("donem") === "donem_ici";
+    for (const ad of ["calisma_gunleri", "ders_cakismasi"]) kutu(ad).hidden = !donemIci;
+    kutu("yaz_ogretimi").hidden = donemIci;
     const katkiSorulur = secili("ucret") === "True" && secili("yurt_disi") !== "True";
     kutu("devlet_katkisi").hidden = !katkiSorulur;
     for (const ad of katki) kutu(ad).hidden = !(katkiSorulur && secili("devlet_katkisi") === "True");
+    kutu("firma_sgk_no").hidden = secili("yurt_disi") === "True" ||
+      !(donemIci || (katkiSorulur && secili("devlet_katkisi") === "True"));
   }
 
   function yaz(ad, hatalar, uyarilar, bilgi) {

@@ -10,7 +10,7 @@ Son güncelleme: 23.12.2026
 - Nihai karar her zaman komisyonundur.
 - Geliştirmede yalnızca sentetik ya da anonimleştirilmiş belge kullanılır.
 
-**Kapsam:** Ders projesi, tek geliştirici. Hedef, sentetik verilerle uçtan uca çalışan bir uygulamadır; gerçek öğrenciyle pilot ve üniversite sunucusuna kurulum kapsam dışıdır. Dersin teslim tarihi henüz belli değil.
+**Kapsam:** Ders projesi, tek geliştirici. Hedef, sentetik verilerle uçtan uca çalışan bir uygulamadır; gerçek öğrenciyle pilot ve üniversite sunucusuna kurulum kapsam dışıdır. **Dersin teslim tarihi 3 Ocak 2027.**
 
 **Örnek senaryo:** 2027 yaz dönemi 03.07.2027 Cumartesi açılıyor, stajlar pazartesi başladığı için ilk başlangıç 05.07.2027. 20 gün kuralıyla son yükleme tarihi 15.06.2027.
 
@@ -31,10 +31,10 @@ Son güncelleme: 23.12.2026
 
 ## Aşama 0: Hazırlık
 
-### [ ] Adım 1. Açık kararları netleştir
-- Aşağıdaki "Açık kararlar" tablosunu hocayla doldur.
+### [x] Adım 1. Açık kararları netleştir (23.12.2026)
+- [x] "Kararlar" tablosundaki soruların hepsi yanıtlandı (23.12.2026).
 - [x] Bölüm sayfasındaki şablonları `belgeler/` klasörüne indir (22.12.2026).
-- EK-3 listesinin büroya gönderilen Excel olup olmadığını hocayla doğrula.
+- [x] EK-3'ü öğrenci doldurur (karar, 23.12.2026).
 
 **Bitti sayılır:** Şablonlar klasörde; Adım 4 ve 6'dan önce gereken kararlar yanıtlanmış ya da varsayımı onaylanmış.
 
@@ -65,7 +65,7 @@ Son güncelleme: 23.12.2026
 - Roller: öğrenci, komisyon üyesi, danışman, yönetici. Kayıtlar bölüme bağlı.
 - **Giriş:** Kayıt ve parola yok. Öğrenci `ogrencinumarasi@ogr.balikesir.edu.tr` adresini yazar, gelen tek kullanımlık kodla girer; hesap ilk girişte açılır, numara ve bölüm adresten bulunur.
 - Komisyon üyesi ve danışmanı yönetici ekler; onlar da kodla girer.
-- Kodlar şimdilik sunucunun terminaline yazılır. Gerçek gönderim Adım 12'de.
+- Kodlar şimdilik sunucunun terminaline yazılır. Gerçek gönderim, SMTP hesabı tanımlanınca (Adım 12).
 - Öğrenci adresleri Microsoft 365'te. Bilgi işlem izin verirse ileride "Microsoft ile giriş" eklenebilir.
 
 **Bitti sayılır:** Her rol yalnızca kendi ekranını ve verisini görüyor; bunu denetleyen testler var.
@@ -73,8 +73,8 @@ Son güncelleme: 23.12.2026
 ### [x] Adım 6. Kural motoru (23.12.2026)
 - Kodla karar verilen 18 madde (1–8, 11–18, 21, 26): `denetim/motor.py`.
 - Takvim, tatiller, 20 iş günü ve 20 gün önce yükleme değerleri yönetim panelinden değişir.
-- Her sonuç gerekçesiyle döner: doğru, yanlış veya emin değil. Uyarılar (ör. pazartesi başlamama) sonucu değiştirmez.
-- Açık kararlar 1–6 için aşağıdaki tablodaki varsayımlar uygulandı.
+- Her sonuç gerekçesiyle döner: doğru, yanlış veya emin değil. Uyarılar (ör. cumartesi stajı) sonucu değiştirmez.
+- Aşağıdaki tablodaki 1–6. kararlar uygulandı; 5. kararın yeniden yükleme kısmı Adım 9'da eklendi.
 - 2027-28 takvimi yayımlanınca 2027 döneminin son günü panelden güncellenmeli; o zamana kadar 31.08.2027'yi aşan stajlar "hoca baksın" olur.
 
 - Bağımsız kontrol ajanının (`prompts/adim-06-kontrol.md`) bulguları düzeltildi ve teste eklendi.
@@ -88,16 +88,18 @@ Son güncelleme: 23.12.2026
 - Madde 9 ve 10 burada kodla denetlenir. Madde 21 yerine belgenin yüklenebileceği tarih aralığı hesaplanır.
 - Başvuru dönemi (1 Haziran – 15 Temmuz) yönetim panelinden yıl yıl değişir. Bölüm sayfası yıl belirtmediği için her yıla aynı tarihler girildi.
 - "Emin değil" sonuçları ve uyarılar formu engellemez; özet sayfasında "Komisyon bunlara bakacak" diye çıkar.
-- Firma vergi, SGK ve banka bilgileri yalnızca firma devlet katkısı isteyecekse sorulur; vazgeçilirse silinir.
-- Açık kararlar 7–9 için aşağıdaki varsayımlar uygulandı.
+- Firma vergi, SGK ve banka bilgileri yalnızca firma devlet katkısı isteyecekse sorulur; vazgeçilirse silinir. SGK sicil no, dönem içi stajda da sorulur.
+- **Staj dönemi ilk soru:** yaz ya da dönem içi. Dönem içinde çalışılan günler sorulur; haftada en az üç gün olmalı ve ders ya da sınav gününe denk gelmemeli (Yönerge md. 6). Yazın başvuru dönemi dönem içi stajda aranmaz. 2028 ve sonrası Ramazan Bayramı yönetim panelinden girilmeli.
+- **Telefonlar** alan kodu ve operatör aralığına göre denetlenir (`basvuru/telefon.py`); dahili numara tek başına kabul edilmez. Kural motorundaki madde 18, kâğıt için dahiliyi kabul etmeye devam eder. Hattın açık olduğu buradan anlaşılamaz.
+- Aşağıdaki tablodaki 7–9. kararlar uygulandı.
 
 **Bitti sayılır:** Öğrenci hatalı bilgiyi düzeltmeden formu tamamlayamıyor, geçerli başvuruyu kaydedebiliyor.
 
-### [ ] Adım 8. Doldurulmuş EK-1 PDF'i (23.12.2026'da yazıldı, hoca onayı bekleniyor)
-- Sistem, başvurudaki bilgileri boş resmî formun (KDYS.FR.0296, revizyon 01) üzerine yazar; şablona dokunmaz: `basvuru/ek1.py`.
+### [x] Adım 8. Doldurulmuş EK-1 PDF'i (23.12.2026'da onaylandı)
+- Sistem, başvurudaki bilgileri boş resmî formun üzerine yazar (yaz: KDYS.FR.0296 rev. 01, dönem içi: KDYS.FR.0400 rev. 00); şablona dokunmaz: `basvuru/ek1.py`.
 - Kaşe, imzalar ve onay tarihi boş kalır. Hazır olmayan ya da süresi geçmiş başvuruya EK-1 verilmez.
 - EK-1'deki kutuya sığmayan değer başvuru formunda hata olarak gösterilir.
-- Hocaya gösterilecek örnek: `belgeler/ornek_doldurulmus_EK-1.pdf` (uydurma veri).
+- Onaylanan örnekler: `belgeler/ornek_doldurulmus_EK-1.pdf` ve `belgeler/ornek_doldurulmus_KDYS.FR.0400.pdf` (uydurma veri).
 - Form yenilenirse `basvuru/sablonlar/` içindeki PDF ve `ek1.py` içindeki hücre konumları birlikte güncellenir.
 - Hoca hazır doldurulmuş formu kabul etmezse çıktı kaldırılır ve Adım 10'un kapsamı bütün alanların okunmasına genişler.
 
@@ -107,16 +109,24 @@ Son güncelleme: 23.12.2026
 
 ## Aşama 2: Belge denetimi
 
-### [ ] Adım 9. Belge yükleme ve sürümler
+### [x] Adım 9. Belge yükleme ve sürümler (23.12.2026, `basvuru/belge.py`)
 - PDF yükleme, dosya türü ve boyut kontrolü, sürüm geçmişi, yükleme tarihi.
 - Dosyalar yalnızca yetkili kullanıcıya açılır.
+- 20 gün kuralı son yükleme tarihine göre hesaplanır. Düzeltilip yeniden yüklenen belgede süre 20 günün altına düşmüşse yükleme engellenmez; kaç gün kaldığı kaydedilir ve hocaya bildirilir (karar 5; e-posta bildirimi Adım 12'de).
+- İmzalı kabul formu, devlet katkısı istenecekse imzalı EK-2 de yüklenir. EK-3 yüklenmez; bilgileri sistemdedir.
+- Yalnızca açılabilen, parolasız PDF kabul edilir: en çok 10 MB ve 10 sayfa. Belgenin içeriğine Adım 10'da bakılır.
+- İlk yükleme yükleme tarihleri dışında yapılamaz. Süresinde belge verilmişse düzeltme, başvuru dönemi kapansa da yüklenebilir; staj daha erkene alınırsa bu hak geçmez (bizim yorumumuz).
+- Her sürümle, belgede o gün yazması gereken bilgiler de saklanır. Sonradan belgedeki bir bilgi değişirse öğrenciden yeni belge istenir. Adım 10'daki karşılaştırma bu kayda göre yapılabilir.
+- Belgesi olan başvuru silinemez. Komisyon, danışman ve yönetici belgeleri öğrencinin sayfasından açar.
+- Dosyalar proje klasöründeki `medya/` içinde durur; depoya girmez ama OneDrive ile eşitlenir. Bu yüzden yalnızca uydurma belge yüklenmeli.
+- Demo için: 2027 yaz başvurusu 1 Haziran'da açıldığından yaz stajı belgesi şimdi yüklenemez. Yönetim panelinden "başvuru ilk gün" öne alınmalı ya da dönem içi staj gösterilmeli.
 
 **Bitti sayılır:** Öğrenci belgeyi yeniden yükleyebiliyor, eski sürüm kaybolmuyor.
 
 ### [ ] Adım 10. Otomatik ön inceleme
 - Önce ertelenen Adım 3 tamamlanır.
 - İnceleme arka planda, kuyrukta çalışır.
-- Modelin baktığı maddeler: belge türü (0), başlık kutusu (25), kaşe ve imzalar (19, 20, 22).
+- Modelin baktığı maddeler: belge türü (0; yaz ve dönem içi formu ayrı), başlık kutusu (25), kaşe ve imzalar (19, 20, 22).
 - Belgedeki bilgiler sistemdeki başvuruyla karşılaştırılır.
 - Emin olunmayan madde "hoca baksın" olur.
 - Öğrenci uyarıya rağmen gönderebilir; bu, komisyona açıkça gösterilir.
@@ -127,31 +137,56 @@ Son güncelleme: 23.12.2026
 
 ## Aşama 3: Komisyon ve büro
 
-### [ ] Adım 11. Komisyon paneli
+### [x] Adım 11. Komisyon paneli (23.12.2026)
 - Başvuru listesi, filtreler; sorunlu ve sorunsuz başvuruların ayrılması.
+- Hocanın karar vermesi gereken başvurular (kararlar 2 ve 5) listede işaretlenir.
 - Belge ile madde sonuçları yan yana; onayla, reddet, düzeltme iste.
 - Her karar kim, ne zaman, neden bilgisiyle kaydedilir.
+- Öğrenci, belgeleri tamamlanınca başvuruyu "Komisyona gönder" ile gönderir. Karar verilene kadar ve onaydan sonra form ile belgeler değişmez; öğrenci karar verilmeden başvuruyu geri çekebilir. Aşamalar: `basvuru/surec.py`.
+- Kararı yalnızca bölümün komisyon üyesi verir; danışman (kendi öğrencileri) ve yönetici sayfaları görür. Onaylanan başvuru için sonradan düzeltme istenebilir ya da ret verilebilir.
+- Düzeltme ve rette gerekçe zorunludur. Staj bir gün fazlaysa (karar 2), belge geç yüklendiyse (karar 5) ya da belge süresinde yüklenip başvuru geç gönderildiyse onay için de gerekçe istenir.
+- **Ret (bizim yorumumuz):** Öğrenci aynı staj için yeniden başvurabilir, ama yeni imzalı belge gerekir ve geç yükleme hakkı sıfırlanır.
+- Sonuçlar üçe ayrılır: karar gerekiyor, komisyon baksın, sorunsuz (`basvuru/inceleme.py`). Belge türü, kaşe, imzalar, onay tarihi ve başlık kutusu Adım 10'a kadar her başvuruda "belgede bakın" olarak çıkar; belgede yazanların sistemdekiyle aynı olup olmadığına da komisyon bakar.
 
 **Bitti sayılır:** Bir başvuru gönderim, düzeltme ve onay döngüsünü tamamlıyor.
 
-### [ ] Adım 12. Durum takibi ve e-posta
-- E-posta sunucusunu bağla (giriş kodları da buradan gider).
+### [x] Adım 12. Durum takibi ve e-posta (23.12.2026, `basvuru/bildirim.py`)
+- E-posta sunucusunu bağla (giriş kodları da buradan gider). Kod hazır ve yerel bir deneme sunucusuyla sınandı; **gerçek SMTP hesabı henüz tanımlanmadı** (README, "E-posta"). O zamana kadar e-postalar terminale yazılır.
 - Öğrenci başvurusunun aşamasını görür.
+- Hocaya bildirim gider: staj bir iş günü fazlaysa (karar 2) ya da yeniden yüklenen belgede 20 günden az kalmışsa (karar 5). Kararı hoca verir.
 - Durum değişince e-posta gider. Telegram ve WhatsApp sonraya kalır.
+- Gönderim ve geri çekme bölümün bütün komisyon üyelerine, kararlar öğrenciye gider. Karar 2 ve 5'e giren başvuruda konu "Kararınız gerekiyor" diye başlar.
+- Öğrenciye yalnızca okul adresinden yazılır; elle yazdığı iletişim adresi doğrulanmadığı için kullanılmaz.
+- Gönderilemeyen e-posta işlemi bozmaz; yönetim panelinde "Bildirimler" listesinde hatasıyla görünür ve oradan yeniden gönderilir.
 
 **Bitti sayılır:** Her durum değişikliğinde doğru kişiye doğru e-posta gidiyor.
 
-### [ ] Adım 13. Staj bürosu ve ayarlar
-- Onaylı öğrencileri toplu seçme, EK-3 düzeninde Excel üretme, büroya e-posta ile gönderme.
+### [x] Adım 13. Staj bürosu ve ayarlar (23.12.2026, `basvuru/buro.py`)
+- Onaylı öğrencileri toplu seçme, öğrencilerin doldurduğu EK-3'leri tek Excel'de toplama, büroya e-posta ile gönderme.
 - İmzalı kabul belgesini yükleyip öğrenciye iletme; e-Devlet işe giriş bildirgesi hatırlatması.
 - Yönetici takvimi, tatilleri, büro adresini ve şablonları koda dokunmadan değiştirir.
+- Komisyon, "Staj bürosu" sayfasında onaylı öğrencileri seçer; tek EK-3 indirilir ya da büroya gönderilir. Giden her liste saklanır. E-posta gitmezse öğrenciler listede kalır. Yurt dışı stajları SGK girişi istenmediği için listeye girmez.
+- Büroya giden bir stajın onayı kalkarsa büroya kendiliğinden e-posta gider; yeniden onaylanınca "Bilgisi değişti" diye yeniden listelenir.
+- **Büro adresi bilerek boş bırakıldı.** Liste kimlik ve banka bilgisi içerir; adres tanımlanana kadar gönderilemez. Yönetim paneli, "Bölüm ayarları".
+- Komisyonun imzaladığı kabul formu inceleme sayfasından yüklenir, öğrenciye e-posta gider.
+- Sigorta hatırlatması: onay e-postasında, öğrencinin sayfasında ve staja en çok 3 gün kala e-postayla (Staj El Kitabı). `python baslat.py hatirlat` gönderir; uygulama her açıldığında da çalışır, aynı hatırlatma iki kez gitmez.
+- Şablonlar panelden yenilenir. Yerleşimi değişmiş ya da doldurulmuş form reddedilir; böyle bir formda koddaki hücre konumları da güncellenmelidir.
+- 21 iş günlük staj onaylanırsa EK-3'teki "Staj Gün Sayısı", imzalı formdaki gibi 20 yazar; büroya nasıl bildirileceği hocaya sorulmalı.
+- Excel'in düzeni Microsoft Excel'de üç uydurma öğrenciyle kontrol edildi; staj bürosu henüz görmedi.
 
 **Bitti sayılır:** Büro, üretilen Excel'i düzeltmeden kullanabiliyor.
 
-### [ ] Adım 14. Güvenlik kontrolü ve demo
+### [x] Adım 14. Güvenlik kontrolü ve demo (23.12.2026, [DEMO.md](DEMO.md))
 - Yetki ve dosya erişimi kontrolü, aynı ağdan gelen giriş istekleri için sınır, yedek alma.
 - Sentetik öğrenci, firma ve başvurularla hazır demo verisi, sunum senaryosu.
 - Gerçek kullanım için gerekecek KVKK ve sunucu işleri yalnızca belgelenir.
+- Bütün sayfaların girişsiz açılmadığı ve başka siteden gelen istekleri reddettiği testle denetlenir; yeni eklenen sayfa da kendiliğinden kapsama girer (`tests/test_guvenlik.py`).
+- Aynı ağdan saatte en çok 60 giriş kodu istenir (`GirisKodu.AG_SINIRI`). Kampüste çok öğrenci tek adresten çıkabileceği için geniş tutuldu. IP adresinin kendisi değil özeti saklanır.
+- Yönetim paneline parolayla giriş kapatıldı; yönetici de e-posta koduyla girer. Bu yüzden yönetici hesabında e-posta zorunludur.
+- `python baslat.py yedekle`: veritabanı ve belgeler tek zip. Yedek şifrelenmez.
+- `python baslat.py demo`: ayrı klasörde dokuz uydurma başvuru. Tarihler kurulduğu güne göre hesaplanır; yaz başvurusu yalnızca demo takviminde erken açılır.
+- KVKK ve sunucu işleri: [belgeler/canliya_alma.md](belgeler/canliya_alma.md).
+- Senaryo, sıfırdan kurulan bir kopyada tarayıcıda baştan sona denendi.
 
 **Bitti sayılır:** Demo senaryosu temiz bir kurulumda baştan sona hatasız çalışıyor.
 
@@ -162,6 +197,7 @@ Son güncelleme: 23.12.2026
 Aşama 4 ve 5, teslim tarihine zaman kalırsa yapılır.
 
 ### [ ] Adım 15. Staj defteri
+- Defter, yarıyılın ilk 30 günü içinde sisteme yüklenir (karar 10).
 - Yükleme, sayfa bazlı inceleme, yalnızca sorunlu sayfayı yeniden isteme.
 - Her staj günü için en az bir sayfa ve son sayfada vlog bağlantısı (en az 10 dakikalık video) kontrol edilir.
 
@@ -201,25 +237,28 @@ Aşama 4 ve 5, teslim tarihine zaman kalırsa yapılır.
 
 e-Devlet ve OBS entegrasyonu, firma girişi, mobil uygulama, WhatsApp/Telegram, çok üniversiteli kullanım ve 100.000 kullanıcı ölçeği.
 
-## Açık kararlar
+## Kararlar
 
-| # | Soru | Şimdilik varsayım | Ne zaman gerekli |
+| # | Soru | Karar | Durum |
 |---|---|---|---|
-| 1 | Belge kaç gün önce verilmeli? Kaynaklar çelişiyor: yönerge 10, el kitabı 15–30, EK-1 formu ve denetim kuralları 20 gün | 20 gün, ayarlardan değişir | Adım 6'dan önce |
-| 2 | Staj tam 20 iş günü mü olmalı? Denetim kuralları "tam 20" diyor, el kitabı bir gün fazlaya izin veriyor | Tam 20 doğru, 21 "hoca baksın" | Adım 6'dan önce |
-| 3 | Pazartesi başlama zorunlu mu? El kitabında var, denetim kurallarında yok | Uyarı verilir, engellenmez | Adım 6'dan önce |
-| 4 | Arife ve 28 Ekim gibi yarım günler iş günü sayılır mı? | "Hoca baksın" | Adım 6'dan önce |
-| 5 | Yeniden yüklemede 20 gün hangi tarihe göre sayılır? | Son yükleme tarihi | Adım 6'dan önce |
-| 6 | "Emin değil" sonucu kabul mü? | Evet, hoca bakar | Adım 6'dan önce |
-| 7 | Sistem EK-1'i doldurup verebilir mi? | Evet | Adım 7'den önce |
-| 8 | EK-2 başvuruda mı, staj bitiminde mi istenir? EK-1'deki nota göre yalnızca firma devlet katkısı isteyecekse doldurulur ve staj bitiminde dekontla gönderilir; süreç sayfası başvuru belgesi sayıyor. EK-3'ü öğrenci mi doldurur? | EK-2 yalnızca devlet katkısı istenirse; EK-3'ü sistem üretir; yalnızca EK-1 denetlenir | Adım 7'den önce |
-| 9 | Form listesinde ayrıca KDYS.FR.0400 (Ara Dönem / Yaz Dönemi Zorunlu Staj Kabul Formu) var. Kabul edilecek mi? | Hayır, yalnızca KDYS.FR.0296 | Adım 7'den önce |
-| 10 | Defter teslim süresi ve yeri? Yönerge: yarıyılın ilk 30 günü; el kitabı: 2 ay; bölüm sayfası: Teams'e PDF, bu yıl 30 Ekim; süreç sayfası: elden | Yönergedeki süre, sisteme yükleme | Adım 15'ten önce |
-| 11 | Dersin teslim tarihi ne? | Belli değil | Adım 4'ten önce |
+| 1 | Belge kaç gün önce verilmeli? Kaynaklar çelişiyor: yönerge 10, el kitabı 15–30, EK-1 formu ve denetim kuralları 20 gün | 20 gün. Resmî tatiller sayılmaz, hafta sonları sayılır | **Karar (23.12.2026)** |
+| 2 | Staj tam 20 iş günü mü olmalı? Denetim kuralları "tam 20" diyor, el kitabı bir gün fazlaya izin veriyor | Tam 20 doğru. 21 ise hocaya bildirim gider, hoca karar verir | **Karar (23.12.2026)** |
+| 3 | Pazartesi başlama zorunlu mu? El kitabında var, denetim kurallarında yok | Zorunlu. Pazartesi resmî tatilse o haftanın ilk iş günü | **Karar (23.12.2026)**; tatil istisnası bizim yorumumuz |
+| 4 | Arife ve 28 Ekim gibi yarım günler iş günü sayılır mı? | Sayılır | **Karar (23.12.2026)** |
+| 5 | Yeniden yüklemede 20 gün hangi tarihe göre sayılır? | Son yükleme tarihi. 20 günden az kalmışsa hocaya bildirim gider, hoca karar verir | **Karar (23.12.2026)** |
+| 6 | "Emin değil" sonucu kabul mü? | Evet, hoca bakar | **Karar (23.12.2026)** |
+| 7 | Sistem EK-1'i doldurup verebilir mi? | Evet | **Karar (23.12.2026)** |
+| 8 | EK-2 başvuruda mı, staj bitiminde mi istenir? EK-1'deki nota göre yalnızca firma devlet katkısı isteyecekse doldurulur ve staj bitiminde dekontla gönderilir; süreç sayfası başvuru belgesi sayıyor. EK-3'ü öğrenci mi doldurur? | EK-2 başvuruda istenir, yalnızca devlet katkısı alınacaksa. EK-3'ü öğrenci doldurur | **Karar (23.12.2026)** |
+| 9 | Form listesinde ayrıca KDYS.FR.0400 (Ara Dönem / Yaz Dönemi Zorunlu Staj Kabul Formu) var. Kabul edilecek mi? | İkisi de: yaz stajında 0296, dönem içinde 0400 | **Karar (23.12.2026)** |
+| 10 | Defter teslim süresi ve yeri? Yönerge: yarıyılın ilk 30 günü; el kitabı: 2 ay; bölüm sayfası: Teams'e PDF, bu yıl 30 Ekim; süreç sayfası: elden | Yarıyılın ilk 30 günü içinde, sisteme yüklenir | **Karar (23.12.2026)** |
+| 11 | Dersin teslim tarihi ne? | 3 Ocak 2027 | **Karar (23.12.2026)** |
 
 ## Netleşenler
 
 - **Proje:** Ders projesi, tek geliştirici.
+- **EK-2 ve EK-3:** Başvurudaki bilgilerle otomatik doldurulur; EK-2 PDF, EK-3 tek satırlık Excel'dir (23.12.2026). EK-2 yalnızca firma devlet katkısı isteyecekse verilir. Ücretsiz stajda EK-3'e firma adı, adresi, çalışan sayısı ve yetkili telefonu yine yazılır; vergi ve banka bilgileri boş kalır (karar, 23.12.2026).
+- **Daha önce kabul edilen staj:** Öğrenci, Staj I ve Staj II için kabul edilen iş günü sayısını ayrı ayrı yazar (23.12.2026). Başvurduğu stajın bir kısmı kabul edilmişse yalnızca kalan günler istenir (ör. 10 gün kabul edilmişse 10 gün); belgelere de bu sayı yazılır, komisyona not düşer.
+- **İletişim e-postası:** Kabul formuna öğrencinin güncel kullandığı adres yazılabilir; boş bırakırsa okul e-postası yazılır. Giriş yine yalnızca okul e-postasıyladır.
 - **Giriş:** Öğrenciler okul e-postalarıyla girer.
 - **Bölüm:** Bilgisayar Mühendisliği. Bölüm sayfası Hüseyin Güneş'i staj sorumlusu olarak gösteriyor; tanım metnindeki "Su Ürünleri" hatalı.
 - **Süre:** 20'şer iş günlük iki staj, toplam 40 iş günü.

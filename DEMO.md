@@ -1,0 +1,73 @@
+# Sunum senaryosu
+
+Demo, uydurma kişi ve firmalarla ayrı bir klasörde (`demo_verisi/`) çalışır. Asıl veritabanına dokunmaz ve hiçbir zaman gerçek e-posta göndermez.
+
+## Hazırlık
+
+```powershell
+python baslat.py demo sifirla
+```
+
+- Tarayıcıda http://127.0.0.1:8000 açılır. `sifirla`, demoyu ilk hâline getirir; kaldığı yerden açmak için yalnızca `python baslat.py demo` yazılır.
+- **Demoyu sunum günü sıfırlayın.** Tarihler kurulduğu güne göre hesaplanır.
+- Bilgisayarda paketler hiç kurulmadıysa ilk açılış internet ister ve yavaş bağlantıda birkaç dakika sürebilir. Sunumdan önce en az bir kez açın.
+- Öğrenci ve komisyon için iki ayrı pencere kullanın: biri normal, biri gizli pencere.
+- Giriş kodu ve e-postalar komutun çalıştığı terminalde görünür; terminali de ekranda tutun.
+
+| Rol | Giriş adresi |
+|---|---|
+| Öğrenci Deniz | `202313709901@ogr.balikesir.edu.tr` |
+| Öğrenci Selin (yedek) | `202313709905@ogr.balikesir.edu.tr` |
+| Komisyon üyesi | `komisyon@example.com` |
+| Yönetici | `yonetici@example.com` |
+
+Yüklenecek hazır belgeler `demo_verisi/belgeler/` klasöründedir.
+
+## Akış
+
+**1. Öğrenci hatasını form doldururken görür (Deniz)**
+- Deniz olarak girin, "Staj I" taslağını açın.
+- TC kimlik numarasının geçersiz olduğu, sayfa açılınca alanın altında yazar. Numarayı `10000000146` yapın; uyarı kaybolur.
+- İsterseniz bitiş tarihini bir gün geri alın: 20 iş günü kuralı hemen uyarır. Eski tarihi geri yazın.
+- "Formu tamamla"ya basın.
+
+**2. Belge**
+- "Kabul formunu indir" ile resmî formun doldurulmuş hâlini gösterin.
+- İmzalı belge yerine `deniz_imzali.pdf` dosyasını yükleyin ve "Komisyona gönder"e basın.
+- Terminalde komisyona giden e-postayı gösterin.
+
+**3. Komisyon (gizli pencere)**
+- Komisyon üyesi olarak girin. Listede beş başvuru vardır: Ege ve Deniz sorunsuz, Naz "komisyon baksın" (cumartesi), Lina ile Mert "karar gerekiyor".
+- Lina'yı açın: staj 21 iş günü. Gerekçesiz onaylamayı deneyin; sistem gerekçe ister.
+- Mert'i açın: düzeltilmiş belge geç yüklenmiş. Belgenin eski ve yeni sürümünü, geçmişi gösterin.
+- Deniz'i açın, "Düzeltme iste"ye gerekçesiz basın, sonra başvuruyu onaylayın.
+
+**4. Staj bürosu**
+- "Staj bürosu" sayfasında onaylanmış iki öğrenci bekler: Deniz ve Kaan. "Excel'i indir" ile EK-3 listesini açın, sonra "Büroya gönder"e basın.
+- Deniz'in inceleme sayfasından `deniz_komisyon_onayli.pdf` dosyasını yükleyin.
+
+**5. Öğrenci sonucu görür**
+- Deniz'in penceresini yenileyin: bütün adımlar tamamlanmış, onaylı form ve e-Devlet hatırlatması görünür.
+
+**6. Yönetici (isteğe bağlı)**
+- Yönetim panelinde takvimi, "Bölüm ayarları"nı, "Şablonlar"ı ve "Bildirimler"i gösterin.
+
+## Hazır başvurular
+
+| Öğrenci | Durum | Neyi gösterir |
+|---|---|---|
+| Deniz | Taslak, TC hatalı | Canlı başvuru |
+| Ege | İncelemede | Sorunsuz başvuru |
+| Naz | İncelemede | Cumartesi stajı komisyon onayına bağlı |
+| Lina | İncelemede | 21 iş günü, hoca karar verir |
+| Mert | İncelemede | Geç yüklenen düzeltme, dönem içi staj |
+| Selin | Düzeltme istendi | Eksik kaşe; `selin_duzeltilmis.pdf` ile yeniden gönderilebilir |
+| Kaan | Onaylı | Devlet katkısı, EK-2, büroya gönderilmeyi bekliyor |
+| Zeynep | Onaylı | Bütün yol tamamlanmış |
+| Arda | Reddedildi | Uygun olmayan işyeri |
+
+## Sorulursa
+
+- **Yaz başvurusu neden aralıkta açık?** Gerçekte 1 Haziran'da açılır. Demo kendi takviminde tarihi öne alır; yönetici de panelden aynısını yapabilir.
+- **Kaşe ve imzayı sistem denetliyor mu?** Henüz hayır; komisyon belgede bakar. Yapay zekâ ön incelemesi (Adım 10) yapılmadı.
+- **Gerçek kullanıma hazır mı?** Hayır. Gerekenler: [belgeler/canliya_alma.md](belgeler/canliya_alma.md).
