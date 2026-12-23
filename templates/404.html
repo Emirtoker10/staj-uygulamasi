@@ -1,0 +1,7 @@
+{% extends "taban.html" %}
+{% block baslik %}Sayfa bulunamadı · {% endblock %}
+{% block icerik %}
+<h1>Sayfa bulunamadı</h1>
+<p>Aradığınız sayfa yok ya da size açık değil.</p>
+<p><a href="{% url 'anasayfa' %}">Ana sayfaya dön</a></p>
+{% endblock %}

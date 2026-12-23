@@ -1,0 +1,42 @@
+{% extends "taban.html" %}
+{% load static %}
+{% block baslik %}{{ basvuru.get_staj_no_display }} başvurusu · {% endblock %}
+{% block icerik %}
+<h1>{{ basvuru.get_staj_no_display }} başvurusu</h1>
+<p>Bilgileri yazdıkça denetlenir. Eksik bırakıp taslak olarak kaydedebilirsiniz.</p>
+<form id="basvuru" class="basvuru" method="post" novalidate data-denetle="{% url 'basvuru_denetle' basvuru.pk %}">
+  {% csrf_token %}
+  {% if form.errors %}<div class="kutu hatali" role="alert"><strong>Form tamamlanmadı.</strong> İşaretli alanları düzeltin.{{ form.non_field_errors }}</div>{% endif %}
+  {% for baslik, alanlar in form.bolumler %}
+  <section>
+    <h2>{{ baslik }}</h2>
+    {% if forloop.first %}<p class="ikincil">{{ user.get_full_name }} · {{ user.ogrenci_no }} · {{ user.email }} (<a href="{% url 'profil' %}">adı düzelt</a>)</p>{% endif %}
+    <div class="alanlar">
+    {% for alan in alanlar %}
+      {% if alan.use_fieldset %}
+      <fieldset class="alan secim" data-alan="{{ alan.name }}">
+        <legend>{{ alan.label }}</legend>
+      {% else %}
+      <div class="alan" data-alan="{{ alan.name }}">
+        <label for="{{ alan.id_for_label }}">{{ alan.label }}</label>
+      {% endif %}
+        {{ alan }}
+        {% if alan.help_text %}<div class="helptext" id="{{ alan.auto_id }}_helptext">{{ alan.help_text }}</div>{% endif %}
+        <div class="bildirim" aria-live="polite">{{ alan.errors }}</div>
+      {% if alan.use_fieldset %}</fieldset>{% else %}</div>{% endif %}
+    {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  <div class="islemler">
+    <button class="dugme" name="tamamla" value="1">Formu tamamla</button>
+    <button class="duz" name="taslak" value="1">Taslak kaydet</button>
+  </div>
+</form>
+{% if not basvuru.hazir %}
+<form method="post" action="{% url 'basvuru_sil' basvuru.pk %}" class="sil">{% csrf_token %}
+  <button class="duz" onclick="return confirm('Taslak kalıcı olarak silinecek. Emin misiniz?')">Taslağı sil</button>
+</form>
+{% endif %}
+<script src="{% static 'basvuru.js' %}" defer></script>
+{% endblock %}

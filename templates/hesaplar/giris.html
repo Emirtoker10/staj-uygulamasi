@@ -1,0 +1,9 @@
+{% extends "taban.html" %}
+{% block baslik %}Giriş · {% endblock %}
+{% block icerik %}
+<div class="dar">
+  <h1>Giriş</h1>
+  <p>Okul e-posta adresinize tek kullanımlık bir kod göndereceğiz. Kayıt olmanıza veya parolaya gerek yok.</p>
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button class="dugme">Kod gönder</button></form>
+</div>
+{% endblock %}

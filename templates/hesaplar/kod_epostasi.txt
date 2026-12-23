@@ -1,0 +1,4 @@
+Staj Uygulaması giriş kodunuz: {{ kod }}
+
+Kod 10 dakika geçerli ve tek kullanımlıktır. Kimseyle paylaşmayın.
+Girişi siz istemediyseniz bu e-postayı dikkate almayın.

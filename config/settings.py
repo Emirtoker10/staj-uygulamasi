@@ -26,6 +26,8 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "hesaplar",
+    "denetim",
+    "basvuru",
 ]
 
 MIDDLEWARE = [
@@ -71,6 +73,15 @@ AUTH_PASSWORD_VALIDATORS = [
         "NumericPasswordValidator",
     )
 ]
+
+LOGIN_URL = "giris"
+LOGIN_REDIRECT_URL = "panel"
+LOGOUT_REDIRECT_URL = "anasayfa"
+OGRENCI_EPOSTA_ALANI = "ogr.balikesir.edu.tr"  # adresin başı öğrenci numarasıdır
+
+# E-postalar şimdilik gönderilmez, sunucunun terminaline yazılır (gerçek gönderim Adım 12).
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = "Staj Uygulaması <staj@example.com>"
 
 LANGUAGE_CODE = "tr"
 TIME_ZONE = "Europe/Istanbul"

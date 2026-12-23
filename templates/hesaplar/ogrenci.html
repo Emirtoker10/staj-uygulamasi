@@ -1,0 +1,11 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ ogrenci }} · {% endblock %}
+{% block icerik %}
+<h1>{{ ogrenci }}</h1>
+<dl>
+  <dt>Öğrenci numarası</dt><dd>{{ ogrenci.ogrenci_no }}</dd>
+  <dt>Bölüm</dt><dd>{{ ogrenci.bolum }}</dd>
+  <dt>E-posta</dt><dd>{{ ogrenci.email }}</dd>
+  <dt>Danışman</dt><dd>{{ ogrenci.danisman|default:"Atanmamış" }}</dd>
+</dl>
+{% endblock %}

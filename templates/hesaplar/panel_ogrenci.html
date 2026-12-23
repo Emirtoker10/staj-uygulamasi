@@ -1,0 +1,28 @@
+{% extends "taban.html" %}
+{% block baslik %}Stajım · {% endblock %}
+{% block icerik %}
+<h1>Merhaba {{ user.first_name }}</h1>
+<p>Zorunlu staj toplam 40 iş günüdür: 20'şer iş günlük iki staj. Her biri için ayrı başvuru yapılır.</p>
+{% if basvurular %}
+<div class="tablo"><table>
+  <thead><tr><th>Staj</th><th>Firma</th><th>Tarihler</th><th>Durum</th></tr></thead>
+  <tbody>
+  {% for b in basvurular %}
+    <tr>
+      <td><a href="{% if b.hazir %}{% url 'basvuru_ozet' b.pk %}{% else %}{% url 'basvuru_duzenle' b.pk %}{% endif %}">{{ b.get_staj_no_display }}</a></td>
+      <td>{{ b.firma|default:"—" }}</td>
+      <td>{% if b.baslama and b.bitis %}{{ b.baslama|date:"d.m.Y" }} – {{ b.bitis|date:"d.m.Y" }}{% else %}—{% endif %}</td>
+      <td>{{ b.get_durum_display }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% if baslatilabilir %}
+<div class="islemler">
+{% for s in baslatilabilir %}
+  <form method="post" action="{% url 'basvuru_baslat' s.value %}">{% csrf_token %}<button class="{% if basvurular or not forloop.first %}duz{% else %}dugme{% endif %}">{{ s.label }} başvurusu başlat</button></form>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

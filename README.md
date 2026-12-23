@@ -15,15 +15,25 @@ Sonra tarayıcıda http://127.0.0.1:8000 açılır. Durdurmak için Ctrl+C.
 | Komut | İş |
 |---|---|
 | `python baslat.py test` | Testleri çalıştırır |
-| `python baslat.py createsuperuser` | `/yonetim/` için yönetici hesabı açar |
+| `python baslat.py ornek_veri` | Her rolden uydurma kullanıcı ekler ve adreslerini listeler |
+| `python baslat.py createsuperuser` | İlk yönetici hesabını açar |
 | `python baslat.py makemigrations` | Model değişikliğini migration'a çevirir |
+
+## Giriş
+
+Kayıt ve parola yoktur. `/giris/` sayfasına e-posta adresi yazılır, gelen 6 haneli kodla girilir. Öğrencinin hesabı ilk girişte açılır; diğer rolleri yönetici `/yonetim/` sayfasından ekler.
+
+**Geliştirmede e-posta gönderilmez; kod, `baslat.py` komutunun çalıştığı terminalde görünür.**
 
 ## Klasörler
 
 | Klasör | İçerik |
 |---|---|
 | `config/` | Django ayarları ve adresler |
-| `hesaplar/` | Kullanıcılar |
+| `hesaplar/` | Kullanıcılar, giriş, roller ve yetki |
+| `basvuru/` | Staj başvurusu formu, evrak listesi ve doldurulmuş EK-1 çıktısı |
+| `denetim/` | EK-1 kural motoru, akademik takvim ve tatiller |
+| `prompts/` | Alt ajanlara verilen görev metinleri |
 | `templates/`, `static/` | Sayfalar ve stil |
 | `tests/` | Testler |
 | `belgeler/` | Resmî şablonlar, yönerge, denetim kuralları |

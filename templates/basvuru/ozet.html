@@ -1,0 +1,33 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ basvuru.get_staj_no_display }} · {% endblock %}
+{% block icerik %}
+<h1>{{ basvuru.get_staj_no_display }}: form hazır</h1>
+{% if hatalar %}<div class="kutu hatali" role="alert"><strong>Bu form artık geçerli değil.</strong>
+  <ul>{% for m in hatalar %}<li>{{ m }}</li>{% endfor %}</ul></div>
+{% else %}
+<p>Bilgileriniz kurallara uygun. EK-1 formunuz bu bilgilerle dolduruldu.</p>
+<p><a class="dugme" href="{% url 'basvuru_ek1' basvuru.pk %}">EK-1'i indir (PDF)</a></p>
+<ol>
+  <li>Formu iki nüsha yazdırın.</li>
+  <li>Firma yetkilisi kaşeleyip imzalasın.</li>
+  <li>"Öğrencinin Onayı" bölümüne o günün tarihini yazıp imzalayın.</li>
+</ol>
+<p>Kaşe ve imzalar ıslak olmalı; resim olarak eklenenler kabul edilmez. Bilgi değişirse formu burada düzeltip yeniden indirin. İmzalı belgeyi
+  <strong>{% if denetim.yukleme_ilk %}{{ denetim.yukleme_ilk|date:"d.m.Y" }} – {% else %}en geç {% endif %}{{ denetim.yukleme_son|date:"d.m.Y" }}</strong>
+  {% if denetim.yukleme_ilk %}arasında{% else %}günü{% endif %} yüklemeniz gerekecek.</p>{% endif %}
+{% if uyarilar %}<div class="kutu"><strong>Komisyon bunlara bakacak</strong>
+  <ul>{% for m in uyarilar %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
+
+<h2>Gerekli evrak</h2>
+<ul class="evrak">{% for ad, aciklama in evrak %}<li><strong>{{ ad }}</strong><br>{{ aciklama }}</li>{% endfor %}</ul>
+
+<h2>Başvuru</h2>
+<dl>
+  <dt>Firma</dt><dd>{{ basvuru.firma }}</dd>
+  <dt>Tarihler</dt><dd>{{ basvuru.baslama|date:"d.m.Y" }} – {{ basvuru.bitis|date:"d.m.Y" }}</dd>
+  <dt>Firma yetkilisi</dt><dd>{{ basvuru.yetkili_ad }}, {{ basvuru.yetkili_unvan }}</dd>
+  <dt>Cumartesi çalışma</dt><dd>{{ basvuru.cumartesi|yesno:"Evet,Hayır" }}</dd>
+  <dt>Ücret</dt><dd>{{ basvuru.ucret|yesno:"Evet,Hayır" }}{% if basvuru.devlet_katkisi %}, firma devlet katkısı isteyecek{% endif %}</dd>
+</dl>
+<p><a href="{% url 'basvuru_duzenle' basvuru.pk %}">Bilgileri düzenle</a></p>
+{% endblock %}

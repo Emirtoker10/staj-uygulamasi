@@ -3,13 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block baslik %}Staj Uygulaması{% endblock %}</title>
+  <title>{% block baslik %}{% endblock %}Staj Uygulaması</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="{% static 'stil.css' %}">
 </head>
 <body>
   <header class="ust">
-    <div class="sarmal"><a class="marka" href="{% url 'anasayfa' %}">Staj Uygulaması</a></div>
+    <div class="sarmal ust-ic">
+      <a class="marka" href="{% url 'anasayfa' %}">Staj Uygulaması</a>
+      {% if user.is_authenticated %}
+      <nav aria-label="Ana menü">
+        {% if user.rol == "ogrenci" %}<a href="{% url 'panel' %}">Stajım</a><a href="{% url 'profil' %}">Bilgilerim</a>
+        {% else %}<a href="{% url 'ogrenciler' %}">Öğrenciler</a>{% endif %}
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Yönetim</a>{% endif %}
+      </nav>
+      <form class="cikis" method="post" action="{% url 'cikis' %}">{% csrf_token %}
+        <span>{{ user }} · {{ user.get_rol_display }}</span>
+        <button class="duz">Çıkış</button>
+      </form>
+      {% endif %}
+    </div>
   </header>
   <main class="sarmal">
     {% for mesaj in messages %}<p class="mesaj" role="status">{{ mesaj }}</p>{% endfor %}

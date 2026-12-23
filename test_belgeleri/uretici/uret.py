@@ -252,6 +252,8 @@ def beklenen_yaz():
         veri.append({
             "belge": f"{b['kod']}.pdf", "aciklama": b["baslik"], "yukleme_tarihi": b["yukleme"],
             "alanlar": b["alanlar"],
+            "firma_kasesi": "\n".join(b["firma_kasesi"] or []),
+            "yetkili_kasesi": "\n".join(b["kase"]) if b["kase_tur"] else "",
             "maddeler": {str(m): {"sonuc": "yanlis" if m in b["yanlis"] else "dogru",
                                   "gerekce": b["yanlis"].get(m) or b["not"].get(m, "")} for m in MADDELER},
         })

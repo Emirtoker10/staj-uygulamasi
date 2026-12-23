@@ -1,0 +1,16 @@
+{% extends "taban.html" %}
+{% block baslik %}Öğrenciler · {% endblock %}
+{% block icerik %}
+<h1>Öğrenciler</h1>
+{% if ogrenciler %}
+<div class="tablo"><table>
+  <thead><tr><th>Öğrenci no</th><th>Ad soyad</th><th>Danışman</th></tr></thead>
+  <tbody>
+  {% for o in ogrenciler %}
+    <tr><td><a href="{% url 'ogrenci' o.pk %}">{{ o.ogrenci_no }}</a></td><td>{{ o.get_full_name|default:"(henüz yazmadı)" }}</td><td>{{ o.danisman|default:"—" }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% elif user.rol == "danisman" %}<p>Size atanmış öğrenci yok. Danışman atamasını yönetici yapar.</p>
+{% else %}<p>Henüz giriş yapan öğrenci yok. Öğrenciler ilk girişlerinde listeye eklenir.</p>{% endif %}
+{% endblock %}

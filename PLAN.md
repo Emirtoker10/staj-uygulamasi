@@ -1,6 +1,6 @@
 # Staj Uygulaması: Geliştirme Planı
 
-Son güncelleme: 22.12.2026
+Son güncelleme: 23.12.2026
 
 ## Nasıl ilerleyeceğiz
 
@@ -61,33 +61,45 @@ Son güncelleme: 22.12.2026
 
 **Bitti sayılır:** Uygulama tek komutla açılıyor, örnek test geçiyor.
 
-### [ ] Adım 5. Kullanıcılar ve roller
-- Öğrenci, komisyon üyesi, danışman, yönetici.
-- Kayıtlar baştan bölüme bağlı tutulur; ileride başka bölüm eklenebilir.
+### [x] Adım 5. Kullanıcılar ve roller (23.12.2026)
+- Roller: öğrenci, komisyon üyesi, danışman, yönetici. Kayıtlar bölüme bağlı.
+- **Giriş:** Kayıt ve parola yok. Öğrenci `ogrencinumarasi@ogr.balikesir.edu.tr` adresini yazar, gelen tek kullanımlık kodla girer; hesap ilk girişte açılır, numara ve bölüm adresten bulunur.
+- Komisyon üyesi ve danışmanı yönetici ekler; onlar da kodla girer.
+- Kodlar şimdilik sunucunun terminaline yazılır. Gerçek gönderim Adım 12'de.
+- Öğrenci adresleri Microsoft 365'te. Bilgi işlem izin verirse ileride "Microsoft ile giriş" eklenebilir.
 
 **Bitti sayılır:** Her rol yalnızca kendi ekranını ve verisini görüyor; bunu denetleyen testler var.
 
-### [ ] Adım 6. Kural motoru
-- Kodla karar verilen 18 madde: 1–8, 11–18, 21, 26.
-- Akademik takvim, tatiller ve 20 gün gibi değerler ayarlardan okunur.
-- Her sonuç gerekçesiyle döner: doğru, yanlış veya emin değil.
+### [x] Adım 6. Kural motoru (23.12.2026)
+- Kodla karar verilen 18 madde (1–8, 11–18, 21, 26): `denetim/motor.py`.
+- Takvim, tatiller, 20 iş günü ve 20 gün önce yükleme değerleri yönetim panelinden değişir.
+- Her sonuç gerekçesiyle döner: doğru, yanlış veya emin değil. Uyarılar (ör. pazartesi başlamama) sonucu değiştirmez.
+- Açık kararlar 1–6 için aşağıdaki tablodaki varsayımlar uygulandı.
+- 2027-28 takvimi yayımlanınca 2027 döneminin son günü panelden güncellenmeli; o zamana kadar 31.08.2027'yi aşan stajlar "hoca baksın" olur.
 
-**Bitti sayılır:** Kural dosyasındaki ilgili örnekler test olarak geçiyor (ör. 03.08–28.08.2026 = 20 iş günü, 20.07–21.08.2026 = 25 iş günü).
+- Bağımsız kontrol ajanının (`prompts/adim-06-kontrol.md`) bulguları düzeltildi ve teste eklendi.
+- Kural metninin açık bırakıp bizim karar verdiklerimiz: kaşede yalnızca faks varsa telefon sayılmaz; `+90 0266 …` kabul edilir; tarihte uzun tire, gün adı ve Türkçe harfsiz ay adı kabul edilir.
 
-### [ ] Adım 7. Başvuru formu
-- Öğrenci, firma, yetkili ve tarih bilgileri; taslak kaydetme.
-- Bir öğrencinin iki ayrı 20 günlük stajı olabilir (toplam 40 iş günü).
-- Başvuru dönemi (1 Haziran – 15 Temmuz), pazartesi başlangıç ve yaz öğretimi alınıp alınmadığı kontrol edilir.
-- Kural motoru hataları alanın yanında anında gösterir.
-- Çalışan sayısı ile mühendis sayısı ve alanı (madde 9, 10) ayrı alanlar olduğu için burada kodla denetlenir.
-- EK-3 için gereken doğum tarihi, işletme adresi ve ücretli stajda vergi ve banka bilgileri de alınır.
-- Ücret ve devlet katkısı seçimine göre gerekli evrak listesi çıkar.
+**Bitti sayılır:** Kural dosyasındaki ilgili örnekler ve 12 test belgesinin beklenen sonuçları test olarak geçiyor.
 
-**Bitti sayılır:** Öğrenci hatalı bilgiyi düzeltmeden EK-1 oluşturamıyor, geçerli başvuruyu kaydedebiliyor.
+### [x] Adım 7. Başvuru formu (23.12.2026, `basvuru/`)
+- Öğrenci, firma, tarih, yetkili ve ücret bilgileri tek formda; taslak kaydedilebilir. Staj I ve Staj II ayrı başvurudur, tarihleri çakışamaz.
+- Kural motoru form doldurulurken alanın altında sonuç gösterir; 20 iş gününün dolduğu günü önerir. Kurallar yalnızca sunucudadır.
+- Madde 9 ve 10 burada kodla denetlenir. Madde 21 yerine belgenin yüklenebileceği tarih aralığı hesaplanır.
+- Başvuru dönemi (1 Haziran – 15 Temmuz) yönetim panelinden yıl yıl değişir. Bölüm sayfası yıl belirtmediği için her yıla aynı tarihler girildi.
+- "Emin değil" sonuçları ve uyarılar formu engellemez; özet sayfasında "Komisyon bunlara bakacak" diye çıkar.
+- Firma vergi, SGK ve banka bilgileri yalnızca firma devlet katkısı isteyecekse sorulur; vazgeçilirse silinir.
+- Açık kararlar 7–9 için aşağıdaki varsayımlar uygulandı.
 
-### [ ] Adım 8. Doldurulmuş EK-1 PDF'i
-- Sistem formdaki bilgilerle EK-1'i üretir; öğrenci imza ve kaşe için çıktı alır.
-- Hoca hazır doldurulmuş formu kabul etmezse bu adım atlanır ve Adım 10'un kapsamı bütün alanların okunmasına genişler.
+**Bitti sayılır:** Öğrenci hatalı bilgiyi düzeltmeden formu tamamlayamıyor, geçerli başvuruyu kaydedebiliyor.
+
+### [ ] Adım 8. Doldurulmuş EK-1 PDF'i (23.12.2026'da yazıldı, hoca onayı bekleniyor)
+- Sistem, başvurudaki bilgileri boş resmî formun (KDYS.FR.0296, revizyon 01) üzerine yazar; şablona dokunmaz: `basvuru/ek1.py`.
+- Kaşe, imzalar ve onay tarihi boş kalır. Hazır olmayan ya da süresi geçmiş başvuruya EK-1 verilmez.
+- EK-1'deki kutuya sığmayan değer başvuru formunda hata olarak gösterilir.
+- Hocaya gösterilecek örnek: `belgeler/ornek_doldurulmus_EK-1.pdf` (uydurma veri).
+- Form yenilenirse `basvuru/sablonlar/` içindeki PDF ve `ek1.py` içindeki hücre konumları birlikte güncellenir.
+- Hoca hazır doldurulmuş formu kabul etmezse çıktı kaldırılır ve Adım 10'un kapsamı bütün alanların okunmasına genişler.
 
 **Bitti sayılır:** Üretilen PDF resmî şablonla aynı ve hoca onayladı.
 
@@ -123,6 +135,7 @@ Son güncelleme: 22.12.2026
 **Bitti sayılır:** Bir başvuru gönderim, düzeltme ve onay döngüsünü tamamlıyor.
 
 ### [ ] Adım 12. Durum takibi ve e-posta
+- E-posta sunucusunu bağla (giriş kodları da buradan gider).
 - Öğrenci başvurusunun aşamasını görür.
 - Durum değişince e-posta gider. Telegram ve WhatsApp sonraya kalır.
 
@@ -136,7 +149,7 @@ Son güncelleme: 22.12.2026
 **Bitti sayılır:** Büro, üretilen Excel'i düzeltmeden kullanabiliyor.
 
 ### [ ] Adım 14. Güvenlik kontrolü ve demo
-- Yetki ve dosya erişimi kontrolü, giriş denemesi sınırı, yedek alma.
+- Yetki ve dosya erişimi kontrolü, aynı ağdan gelen giriş istekleri için sınır, yedek alma.
 - Sentetik öğrenci, firma ve başvurularla hazır demo verisi, sunum senaryosu.
 - Gerçek kullanım için gerekecek KVKK ve sunucu işleri yalnızca belgelenir.
 
@@ -207,6 +220,7 @@ e-Devlet ve OBS entegrasyonu, firma girişi, mobil uygulama, WhatsApp/Telegram, 
 ## Netleşenler
 
 - **Proje:** Ders projesi, tek geliştirici.
+- **Giriş:** Öğrenciler okul e-postalarıyla girer.
 - **Bölüm:** Bilgisayar Mühendisliği. Bölüm sayfası Hüseyin Güneş'i staj sorumlusu olarak gösteriyor; tanım metnindeki "Su Ürünleri" hatalı.
 - **Süre:** 20'şer iş günlük iki staj, toplam 40 iş günü.
 - **Yaz öğretimi:** Yaz okuluna katılan öğrenci ders ve sınav döneminde staj yapamaz (Yönerge md. 6).

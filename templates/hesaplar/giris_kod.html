@@ -1,0 +1,10 @@
+{% extends "taban.html" %}
+{% block baslik %}Giriş kodu · {% endblock %}
+{% block icerik %}
+<div class="dar">
+  <h1>Kodu girin</h1>
+  <p><strong>{{ eposta }}</strong> adresinin sistemde yetkisi varsa 6 haneli bir kod gönderdik. Kod 10 dakika geçerli.</p>
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button class="dugme">Gir</button></form>
+  <p class="ikincil">Kod gelmedi mi? İstenmeyen klasörüne bakın ya da <a href="{% url 'giris' %}">yeniden kod isteyin</a>.</p>
+</div>
+{% endblock %}

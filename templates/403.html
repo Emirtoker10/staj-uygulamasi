@@ -1,0 +1,7 @@
+{% extends "taban.html" %}
+{% block baslik %}Bu sayfaya yetkiniz yok · {% endblock %}
+{% block icerik %}
+<h1>Bu sayfaya yetkiniz yok</h1>
+<p>Hesabınızın rolü bu sayfayı açmaya yetmiyor.</p>
+<p><a href="{% url 'anasayfa' %}">Ana sayfaya dön</a></p>
+{% endblock %}

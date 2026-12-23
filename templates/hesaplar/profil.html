@@ -1,0 +1,14 @@
+{% extends "taban.html" %}
+{% block baslik %}Bilgilerim · {% endblock %}
+{% block icerik %}
+<div class="dar">
+  <h1>Bilgilerim</h1>
+  <p>Adınızı kimliğinizde yazdığı gibi girin; staj formunda bu ad kullanılacak.</p>
+  <dl>
+    <dt>Öğrenci numarası</dt><dd>{{ user.ogrenci_no }}</dd>
+    <dt>Bölüm</dt><dd>{{ user.bolum }}</dd>
+    <dt>E-posta</dt><dd>{{ user.email }}</dd>
+  </dl>
+  <form method="post">{% csrf_token %}{{ form.as_div }}<button class="dugme">Kaydet</button></form>
+</div>
+{% endblock %}

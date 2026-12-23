@@ -21,7 +21,7 @@ DAMGA = ORTAM / "kurulan.txt"
 
 
 def calistir(*arguman):
-    return subprocess.run([str(PYTHON), *arguman], cwd=KOK).returncode
+    return subprocess.run([str(PYTHON), *arguman], cwd=KOK, env={**os.environ, "PYTHONUTF8": "1"}).returncode
 
 
 def ortami_hazirla():
