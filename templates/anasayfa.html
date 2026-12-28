@@ -3,5 +3,6 @@
 <h1>Staj başvurusu</h1>
 <p class="giris">Balıkesir Üniversitesi Bilgisayar Mühendisliği Bölümü öğrencileri için staj başvuru ve takip uygulaması.</p>
 {% if user.is_authenticated %}<p><a class="dugme" href="{% url 'panel' %}">Panele git</a></p>
+{% elif demo %}<p><a class="dugme" href="{% url 'demo_giris' %}">Demoyu gez</a></p>
 {% else %}<p><a class="dugme" href="{% url 'giris' %}">Okul e-postasıyla gir</a></p>{% endif %}
 {% endblock %}

@@ -24,6 +24,19 @@ python baslat.py demo sifirla
 
 Yüklenecek hazır belgeler `demo_verisi/belgeler/` klasöründedir.
 
+## İnternetteki demo
+
+Hoca siteye kendi bilgisayarından bakar. Giriş için e-posta kodu gerekmez: erişim kodlu bağlantıyı açar, rolünü seçer, yüklenecek belgeleri aynı sayfadan indirir.
+
+PythonAnywhere'e kurmak için:
+
+1. `python yayin/kur.py paket` ile `staj_yayin.zip` dosyasını hazırlayın, "Files" sekmesinden yükleyin.
+2. "Web" sekmesinde "Manual configuration" ile bir web uygulaması açın.
+3. Bash konsolunda: `unzip -o staj_yayin.zip && python3 staj/yayin/kur.py`
+4. Komutun yazdığı `/static/` satırını "Web" sekmesindeki "Static files" bölümüne ekleyip "Reload"a basın.
+
+Komut, hocaya gönderilecek bağlantıyı yazar. Demoyu ilk hâline döndürmek için: `python3 staj/yayin/kur.py sifirla`, sonra "Reload". Güncellemek için 1., 3. adım ve "Reload" yeterlidir. Ücretsiz hesapta site bir ay sonra kapanır; "Web" sekmesinden uzatılır.
+
 ## Akış
 
 **1. Öğrenci hatasını form doldururken görür (Deniz)**

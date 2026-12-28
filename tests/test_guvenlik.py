@@ -12,7 +12,7 @@ import basvuru.urls
 import hesaplar.urls
 from hesaplar.models import Bolum, GirisKodu, Kullanici
 
-HERKESE_ACIK = {"giris", "giris_kod", "cikis"}
+HERKESE_ACIK = {"giris", "giris_kod", "cikis", "demo_giris", "demo_belge"}  # demo adresleri tests/test_yayin.py'de denetlenir
 ORNEK = {"int": 1, "str": "kabul"}
 
 

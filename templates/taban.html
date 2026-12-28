@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="{% static 'stil.css' %}">
 </head>
 <body>
-  {% if demo %}<p class="demo">Demo: bütün kişiler, firmalar ve belgeler uydurmadır.</p>{% endif %}
+  {% if demo %}<p class="demo">Demo: bütün kişiler, firmalar ve belgeler uydurmadır.{% if user.is_authenticated %} <a href="{% url 'demo_giris' %}">Rol değiştir</a>{% endif %}</p>{% endif %}
   <header class="ust">
     <div class="sarmal ust-ic">
       <a class="marka" href="{% url 'anasayfa' %}">Staj Uygulaması</a>

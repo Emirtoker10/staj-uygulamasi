@@ -5,6 +5,7 @@ Ortam değişkenleri:
     STAJ_GIZLI_ANAHTAR     canlı ortamda zorunlu
     STAJ_VERI              veritabanı ve belgelerin klasörü; boşsa proje klasörü
     STAJ_DEMO=1            demo ortamı (baslat.py demo); e-posta hiçbir zaman gerçekten gönderilmez
+    STAJ_DEMO_KODU         yayındaki demonun erişim kodu (yayin/kur.py üretir)
     STAJ_ALAN_ADLARI       virgülle ayrılmış alan adları
     STAJ_ADRES             e-postalardaki bağlantıların başı (ör. https://staj.example.com)
     STAJ_EPOSTA_SUNUCU     SMTP sunucusu; boşsa e-postalar terminale yazılır
@@ -20,11 +21,16 @@ from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 DEBUG = os.environ.get("STAJ_CANLI") != "1"
-DEMO = DEBUG and os.environ.get("STAJ_DEMO") == "1"
+DEMO = os.environ.get("STAJ_DEMO") == "1"
+DEMO_KODU = os.environ.get("STAJ_DEMO_KODU", "")
+DEMO_SURESI = 60 * 60 * 24 * 30  # erişim kodunun hatırlandığı süre, saniye
 VERI = Path(os.environ.get("STAJ_VERI") or BASE_DIR)
 SECRET_KEY = os.environ.get("STAJ_GIZLI_ANAHTAR", "yalnizca-gelistirme-icin" if DEBUG else "")
 if not SECRET_KEY:
     raise ImproperlyConfigured("Canlı ortamda STAJ_GIZLI_ANAHTAR tanımlanmalı.")
+if DEMO and not DEBUG and not (DEMO_KODU and os.environ.get("STAJ_VERI")):
+    # Demoda parolasız girilir; kodsuz ya da asıl verinin üstünde yayınlanmasın.
+    raise ImproperlyConfigured("Yayındaki demoda STAJ_DEMO_KODU ve STAJ_VERI tanımlanmalı.")
 ALLOWED_HOSTS = [a for a in os.environ.get("STAJ_ALAN_ADLARI", "").split(",") if a]
 
 INSTALLED_APPS = [
@@ -118,3 +124,4 @@ STATIC_ROOT = BASE_DIR / "toplanan_static"
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    CSRF_TRUSTED_ORIGINS = [SITE_ADRESI]  # HTTPS'i öndeki web sunucusu sağlar

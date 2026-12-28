@@ -1,0 +1,14 @@
+{% extends "taban.html" %}
+{% block baslik %}Giriş · {% endblock %}
+{% block icerik %}
+<div class="dar">
+  <h1>Demoya giriş</h1>
+  <p>Siteyi gezmek için size iletilen erişim kodunu yazın.</p>
+  <form method="post">{% csrf_token %}
+    <div><label for="kod">Erişim kodu</label>
+      {% if hatali %}<ul class="errorlist"><li>Kod yanlış.</li></ul>{% endif %}
+      <input type="text" name="kod" id="kod" autocomplete="off" required autofocus></div>
+    <button class="dugme">Devam et</button>
+  </form>
+</div>
+{% endblock %}

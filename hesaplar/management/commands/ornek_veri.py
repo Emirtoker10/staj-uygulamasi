@@ -10,7 +10,7 @@ class Command(BaseCommand):
     help = "Her rolden uydurma kullanıcı ekler (yalnızca geliştirmede)."
 
     def handle(self, *args, **secenekler):
-        if not settings.DEBUG:
+        if not (settings.DEBUG or settings.DEMO):
             raise CommandError("Örnek veri canlı ortamda yüklenmez.")
         bolum = Bolum.objects.get(ogrenci_no_kodu="13709")
         self.ekle("yonetici", "Yönetici", "Örnek", rol=Rol.YONETICI)

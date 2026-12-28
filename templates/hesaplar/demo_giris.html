@@ -1,0 +1,25 @@
+{% extends "taban.html" %}
+{% block baslik %}Demo girişi · {% endblock %}
+{% block icerik %}
+<h1>Hangi rolle gezmek istersiniz?</h1>
+<p>Gerçekte girişte okul e-postasına tek kullanımlık kod gider. Demoda rol seçmek yeterli. Rolü istediğiniz an üstteki "Rol değiştir" bağlantısından değiştirebilirsiniz.</p>
+<form method="post">{% csrf_token %}
+  <table>
+    {% for ad, baslik, aciklama in roller %}
+    <tr><td><strong>{{ baslik }}</strong><br>{{ aciklama }}</td>
+      <td><button class="dugme" name="rol" value="{{ ad }}" aria-label="{{ baslik }} olarak gir">Gir</button></td></tr>
+    {% endfor %}
+  </table>
+</form>
+<h2>Önerilen sıra</h2>
+<ol>
+  <li><strong>Deniz:</strong> Staj I taslağını açın. TC kimlik numarası hatalıdır; <code>10000000146</code> yazıp formu tamamlayın, imzalı formu yükleyip komisyona gönderin.</li>
+  <li><strong>Komisyon üyesi:</strong> Başvurular listesinden Deniz'i açıp onaylayın. Lina ve Mert'te komisyonun karar vermesi gereken durumlar vardır.</li>
+  <li><strong>Komisyon üyesi:</strong> "Defterler"den Ceren'in defterini açın. 8. sayfada işyeri kaşesi eksiktir; düzeltme isteyin.</li>
+  <li><strong>Ceren:</strong> Yalnızca 8. sayfayı yeniden yükleyip gönderin.</li>
+  <li><strong>Komisyon üyesi:</strong> Defteri kabul edin, "Sonuçlar"dan sicil fişini yükleyip stajı sonuçlandırın.</li>
+</ol>
+<h2>Yüklenecek hazır belgeler</h2>
+<ul>{% for ad, aciklama in belgeler %}<li><a href="{% url 'demo_belge' ad %}">{{ aciklama }}</a></li>{% endfor %}</ul>
+<p class="ikincil">Lütfen gerçek kişisel bilgi ya da belge yüklemeyin.</p>
+{% endblock %}

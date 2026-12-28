@@ -93,6 +93,7 @@ select:focus-visible, textarea:focus-visible { outline: 2px solid var(--vurgu); 
 .adimlar .simdi { border-color: var(--yazi); color: var(--yazi); font-weight: 600; }
 td input[type=checkbox], th input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--vurgu); }
 .demo { max-width: none; margin: 0; padding: 4px 20px; text-align: center; font-size: 14px; background: var(--vurgu); color: var(--zemin); }
+.demo a { color: inherit; font-weight: 600; }
 .sayfalar { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px; list-style: none; padding: 0; }
 .sayfalar img { display: block; width: 130px; height: 184px; object-fit: contain; background: #fff; border: 1px solid var(--cizgi); }
 .sayfa-no { display: flex; flex-wrap: wrap; gap: 6px; }

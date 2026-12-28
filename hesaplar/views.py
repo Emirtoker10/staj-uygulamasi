@@ -1,6 +1,7 @@
 import logging
 from smtplib import SMTPException
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -57,6 +58,8 @@ def _kod_gonder(eposta, kod):
 def giris(istek):
     if istek.user.is_authenticated:
         return redirect("panel")
+    if settings.DEMO and not settings.DEBUG:
+        return redirect("demo_giris")  # yayındaki demoda e-posta gitmez, kod kimseye ulaşmaz
     form = EpostaFormu(istek.POST or None)
     if form.is_valid():
         eposta = form.cleaned_data["eposta"]
