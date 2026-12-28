@@ -5,11 +5,12 @@
 <h1>Staj bilgileri</h1>
 <p class="ikincil">{{ bolum }}{% if guncelleme %} · Son güncelleme {{ guncelleme|date:"d.m.Y" }}{% endif %}{% if user.rol == "komisyon" %} · <a href="{% url 'bilgi_duzenle' %}">İçeriği düzenle</a>{% endif %}</p>
 {% if bolumler %}<p>{% for b in bolumler %}<a href="?bolum={{ b.pk }}"{% if b == bolum %} aria-current="page"{% endif %}>{{ b }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+{% if bot_acik %}<p>Aradığınızı bulamadınız mı? <a href="{% url 'bilgi_sor' %}">Soru sorun</a>, cevabı bu sayfadaki kaynaklardan bulalım.</p>{% endif %}
 <nav class="icindekiler" aria-label="Bu sayfada">{% if rehber %}<a href="#rehber">Adım adım rehber</a>{% endif %}<a href="#takvim">Takvim</a>{% if belgeler %}<a href="#belgeler">Belgeler</a>{% endif %}{% if sorular %}<a href="#sorular">Sık sorulan sorular</a>{% endif %}</nav>
 {% if not rehber and not belgeler and not sorular %}<p class="kutu">Komisyon henüz içerik eklemedi.</p>{% endif %}
 {% if rehber %}
 <h2 id="rehber">Adım adım rehber</h2>
-<ol class="rehber">{% for i in rehber %}<li><h3>{{ i.baslik }}</h3>{{ i.metin|bicimle }}{% if i.kaynak %}<p class="ikincil">Kaynak: {{ i.kaynak }}</p>{% endif %}</li>{% endfor %}</ol>
+<ol class="rehber">{% for i in rehber %}<li id="bilgi-{{ i.pk }}"><h3>{{ i.baslik }}</h3>{{ i.metin|bicimle }}{% if i.kaynak %}<p class="ikincil">Kaynak: {{ i.kaynak }}</p>{% endif %}</li>{% endfor %}</ol>
 {% endif %}
 <h2 id="takvim">Takvim</h2>
 <dl>
@@ -24,11 +25,11 @@
 {% if tatiller %}<details><summary>Önümüzdeki resmî tatiller</summary><ul>{% for gun, t in tatiller %}<li>{{ gun|date:"d.m.Y l" }}: {{ t.ad }}{% if t.yarim_gun %} (yarım gün, iş günü sayılır){% endif %}</li>{% endfor %}</ul></details>{% endif %}
 {% if belgeler %}
 <h2 id="belgeler">Belgeler</h2>
-<ul class="evrak">{% for i in belgeler %}<li>{% if i.dosya %}<a href="{% url 'bilgi_dosya' i.pk %}"{% if i.uzanti == "PDF" %} target="_blank"{% endif %}>{{ i.baslik }}</a> ({{ i.uzanti }}){% else %}<a href="{{ i.baglanti }}" target="_blank" rel="noopener noreferrer">{{ i.baslik }}</a>{% endif %}{% if i.metin %}{{ i.metin|bicimle }}{% endif %}</li>{% endfor %}</ul>
+<ul class="evrak">{% for i in belgeler %}<li id="bilgi-{{ i.pk }}">{% if i.dosya %}<a href="{% url 'bilgi_dosya' i.pk %}"{% if i.uzanti == "PDF" %} target="_blank"{% endif %}>{{ i.baslik }}</a> ({{ i.uzanti }}){% else %}<a href="{{ i.baglanti }}" target="_blank" rel="noopener noreferrer">{{ i.baslik }}</a>{% endif %}{% if i.metin %}{{ i.metin|bicimle }}{% endif %}</li>{% endfor %}</ul>
 <p class="ikincil">Kabul formunu, EK-2'yi ve EK-3'ü ayrıca indirmeniz gerekmez; başvurunuzda doldurulmuş olarak verilir.</p>
 {% endif %}
 {% if sorular %}
 <h2 id="sorular">Sık sorulan sorular</h2>
-{% for i in sorular %}<details><summary>{{ i.baslik }}</summary>{{ i.metin|bicimle }}{% if i.kaynak %}<p class="ikincil">Kaynak: {{ i.kaynak }}</p>{% endif %}</details>{% endfor %}
+{% for i in sorular %}<details><summary>{{ i.baslik }}</summary><div id="bilgi-{{ i.pk }}">{{ i.metin|bicimle }}{% if i.kaynak %}<p class="ikincil">Kaynak: {{ i.kaynak }}</p>{% endif %}</div></details>{% endfor %}
 {% endif %}
 {% endblock %}

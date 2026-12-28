@@ -10,6 +10,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_POST
 
+from config import gemini
 from denetim.ayar import ayari_yukle
 from hesaplar.models import Kullanici
 from hesaplar.yetki import rol_gerekli
@@ -110,7 +111,7 @@ def _ozet_sayfasi(istek, basvuru, denetim, hatali_tur=None, belge_hatasi=None):
     belgeler = belge_durumu(basvuru, denetim.staj_gunu)
     kabul = next((d["surumler"][0] for d in belgeler if d["tur"] == Belge.Tur.KABUL and d["surumler"]), None)
     return render(istek, "basvuru/ozet.html", {
-        "on": kabul and onkontrol.sonuc(kabul), "on_belge": kabul if onkontrol.acik() else None,
+        "on": kabul and onkontrol.sonuc(kabul), "on_belge": kabul if gemini.acik() else None,
         "adimlar": adimlar(basvuru, belgeler),
         "basvuru": basvuru, "denetim": denetim, "evrak": gerekli_evrak(basvuru),
         "belgeler": belgeler, "hatali_tur": hatali_tur, "belge_hatasi": belge_hatasi,
@@ -213,11 +214,11 @@ def on_kontrol(istek, pk):
     belge = get_object_or_404(
         Belge.objects.select_related("basvuru"), pk=pk, tur=Belge.Tur.KABUL,
         basvuru__ogrenci__in=Kullanici.objects.gorebilecegi_ogrenciler(istek.user))
-    if not onkontrol.acik() or istek.user.rol not in (Kullanici.Rol.OGRENCI, Kullanici.Rol.KOMISYON):
+    if not gemini.acik() or istek.user.rol not in (Kullanici.Rol.OGRENCI, Kullanici.Rol.KOMISYON):
         raise Http404
     try:
         onkontrol.calistir(belge)
-    except onkontrol.OnKontrolHatasi as hata:
+    except gemini.GeminiHatasi as hata:
         messages.error(istek, str(hata))
     if istek.user.rol == Kullanici.Rol.OGRENCI:
         return redirect(reverse("basvuru_ozet", args=[belge.basvuru_id]) + "#belgeler")

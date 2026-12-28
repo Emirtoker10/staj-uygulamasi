@@ -116,3 +116,8 @@ summary { cursor: pointer; font-weight: 600; }
 summary:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
 .dar input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--vurgu); }
 a.duz { display: inline-block; text-decoration: none; }
+.soru, .cevap { max-width: 640px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--cizgi); border-radius: 6px; overflow-wrap: anywhere; }
+.soru { width: fit-content; margin-left: auto; border-color: var(--vurgu); scroll-margin-top: 16px; }
+.cevap p { margin: 0 0 8px; white-space: pre-line; }
+.cevap > :last-child { margin-bottom: 0; }
+.ornekler { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }

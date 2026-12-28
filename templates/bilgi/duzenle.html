@@ -5,6 +5,12 @@
 <h1>Bilgi sayfasını düzenle</h1>
 <p>Değişiklikler kaydedince öğrencilere hemen görünür. Takvim buradan değişmez; başvuruları denetleyen tarihlerle aynıdır ve yönetici, yönetim panelinden günceller.</p>
 {% if bos %}<form class="kutu" method="post" action="{% url 'bilgi_baslangic' %}">{% csrf_token %}<p>Sayfa boş. Yönerge ve Staj El Kitabı'ndan hazırlanmış rehber, sorular ve belgelerle başlayabilirsiniz.</p><button class="dugme">Hazır içeriği ekle</button></form>{% endif %}
+{% if cevapsizlar %}
+<h2>Cevapsız sorular</h2>
+<p>Sohbet botu bu soruların cevabını sayfada bulamadı. Cevaplarsanız sorulara eklenir ve bot da kullanır.</p>
+<ul class="evrak">{% for s in cevapsizlar %}<li>{{ s.soru }} <span class="ikincil">{{ s.zaman|date:"d.m.Y" }}</span>
+  <form class="islemler" method="post" action="{% url 'bilgi_soru_sil' s.pk %}">{% csrf_token %}<a class="duz" href="{% url 'bilgi_ekle' 'sss' %}?soru={{ s.pk }}">Cevapla</a><button class="duz">Kaldır</button></form></li>{% endfor %}</ul>
+{% endif %}
 {% for tur, ad, kayitlar in gruplar %}
 <h2>{{ ad }}</h2>
 {% if kayitlar %}<div class="tablo"><table>

@@ -250,7 +250,9 @@ Aşama 4 ve 5, teslim tarihine zaman kalırsa yapılır.
 
 **Bitti sayılır:** İçeriği hoca kendisi güncelleyebiliyor.
 
-### [ ] Adım 19. Chatbot ve hoca denetimi
+### [x] Adım 19. Chatbot ve hoca denetimi (28.12.2026, `bilgi/bot.py`)
+Gemini API ile. Bilgi sayfasındaki yayınlanmış içeriğe dayanır, kaynak göstermediği cevap gösterilmez. Tarihleri kural motoru hesaplar. Cevapsız sorular "İçeriği düzenle" sayfasında komisyona görünür; cevaplanınca bota da girer. Soru kümesi: `python poc/bot_dene.py`.
+
 - Yalnızca onaylı kaynaklardan ve kaynağını göstererek cevap verir.
 - Tarih sorularını kural motoru hesaplar.
 - Cevabı bilmiyorsa hocaya yönlendirir; hocanın cevabı bilgi tabanına eklenir.

@@ -41,3 +41,19 @@ class Icerik(models.Model):
     @property
     def uzanti(self):
         return Path(self.dosya.name).suffix[1:].upper() if self.dosya else ""
+
+
+class CevapsizSoru(models.Model):
+    """Sohbet botunun kaynaklarda cevabını bulamadığı soru. Komisyon cevaplayınca sayfaya eklenir ve buradan silinir."""
+
+    bolum = models.ForeignKey("hesaplar.Bolum", models.CASCADE, related_name="+", verbose_name="bölüm")
+    soru = models.CharField(max_length=600)
+    zaman = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "cevapsız soru"
+        verbose_name_plural = "cevapsız sorular"
+        ordering = ["-zaman", "-pk"]
+
+    def __str__(self):
+        return self.soru

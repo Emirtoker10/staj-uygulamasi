@@ -6,8 +6,8 @@ from django.core.exceptions import PermissionDenied
 
 
 def demo_mu(istek):
-    """Şablonlara, sayfanın demo ortamında olup olmadığını söyler."""
-    return {"demo": settings.DEMO}
+    """Şablonlara, sayfanın demo ortamında olup olmadığını ve sohbet botunun açık olup olmadığını söyler."""
+    return {"demo": settings.DEMO, "bot_acik": bool(settings.GEMINI_ANAHTARI)}
 
 
 def rol_gerekli(*roller):

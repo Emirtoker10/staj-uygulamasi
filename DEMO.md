@@ -79,7 +79,11 @@ Komut, hocaya gönderilecek bağlantıyı yazar. Demoyu ilk hâline döndürmek 
 - Öğrenci penceresinde "Staj bilgileri"ni açın: rehber, takvim, belgeler ve sorular.
 - Komisyon penceresinde aynı sayfada "İçeriği düzenle"ye basıp bir soru ekleyin. Öğrenci penceresini yenileyince görünür.
 
-**9. Yönetici (isteğe bağlı)**
+**9. Sohbet botu (Gemini anahtarı tanımlıysa)**
+- "Soru sor" sayfasında "5 Temmuz 2027'de başlarsam stajım ne zaman biter?" diye sorun: tarihi kural motoru hesaplar, cevabın kaynağı altındadır.
+- "Staj komisyonunun telefon numarası kaç?" diye sorun: kaynaklarda olmadığı için uydurmaz. Komisyon penceresinde "İçeriği düzenle" sayfasında bu soru görünür, "Cevapla" ile sayfaya eklenir.
+
+**10. Yönetici (isteğe bağlı)**
 - Yönetim panelinde takvimi, "Yarıyıllar"ı, "Bölüm ayarları"nı, "Şablonlar"ı ve "Bildirimler"i gösterin.
 
 ## Hazır başvurular

@@ -1,0 +1,27 @@
+{% extends "taban.html" %}
+{% load static %}
+{% block baslik %}Soru sor · {% endblock %}
+{% block icerik %}
+<h1>Staj hakkında soru sorun</h1>
+<p>Yapay zekâ, <a href="{% url 'bilgi' %}">staj bilgilerindeki</a> kaynaklara bakarak cevaplar. Yanlış anlayabilir; önemli konularda kaynağı okuyun ya da komisyona yazın.</p>
+<section id="sohbet" aria-label="Konuşma" aria-live="polite">
+{% for g in gecmis %}
+  <div class="soru"><span class="gizli">Siz: </span>{{ g.soru }}</div>
+  <div class="cevap"><span class="gizli">Cevap: </span><p>{{ g.cevap }}</p>
+    {% if g.hesap %}<ul>{% for s in g.hesap %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+    {% if g.kaynaklar %}<p class="ikincil">Kaynak: {% for ad, adres in g.kaynaklar %}<a href="{{ adres }}">{{ ad }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  </div>
+{% empty %}
+  <p class="ikincil">Örnek sorular:</p>
+  <div class="ornekler">{% for s in ornekler %}<button type="button" class="duz">{{ s }}</button>{% endfor %}</div>
+{% endfor %}
+{% if hata %}<p class="errorlist" role="alert">{{ hata }}</p>{% endif %}
+</section>
+<form method="post" id="soru-formu">{% csrf_token %}
+  <label for="soru">Sorunuz</label>
+  <textarea id="soru" name="soru" rows="2" maxlength="{{ en_uzun }}" required aria-describedby="soru-bilgi">{{ soru }}</textarea>
+  <div class="helptext" id="soru-bilgi">Soru Google Gemini'ye gönderilir; ad, numara gibi kişisel bilgi yazmayın.</div>
+  <div class="islemler"><button class="dugme">Sor</button>{% if gecmis %}<button class="duz" name="temizle" value="1" formnovalidate>Konuşmayı temizle</button>{% endif %}</div>
+</form>
+<script src="{% static 'sohbet.js' %}" defer></script>
+{% endblock %}

@@ -19,6 +19,7 @@ django.setup()
 from django.conf import settings  # noqa: E402
 
 from basvuru import onkontrol as ok  # noqa: E402
+from config import gemini  # noqa: E402
 
 ARALIK = 5  # saniye; hafif modelin dakikalık sınırına takılmasın
 ADLAR = {"tc": "tc", "ad": "ad", "ogrno": "ogrenci_no", "iletisim": "iletisim", "firma": "firma", "faaliyet": "faaliyet",
@@ -31,7 +32,7 @@ ADLAR = {"tc": "tc", "ad": "ad", "ogrno": "ogrenci_no", "iletisim": "iletisim", 
 def main():
     model = next((a for a in sys.argv[1:] if a.startswith("gemini")), settings.GEMINI_MODELLERI[0])
     secili = [a for a in sys.argv[1:] if a.startswith("B")]
-    if not ok.acik():
+    if not gemini.acik():
         sys.exit("Önce proje klasöründeki gemini_anahtari.txt dosyasına anahtarı koyun.")
     veri = [b for b in json.loads((KOK / "test_belgeleri/beklenen.json").read_text(encoding="utf-8"))
             if not secili or b["belge"][:3] in secili]
@@ -47,7 +48,7 @@ def main():
         pdf = (KOK / "test_belgeleri/pdf" / b["belge"]).read_bytes()
         try:
             okunan, _ = ok.oku(pdf, [model], (5, 10, 15, 20))
-        except ok.OnKontrolHatasi as hata:
+        except gemini.GeminiHatasi as hata:
             print(b["belge"], hata)
             break
         okunan["resim_eklenmis"] = ok.yapistirilan_resim(pdf)

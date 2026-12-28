@@ -44,11 +44,14 @@ $env:STAJ_ADRES = "http://127.0.0.1:8000"
 
 Gönderilemeyen bildirimler `/yonetim/` sayfasındaki "Bildirimler" listesinden yeniden gönderilir.
 
-## Yapay zekâ ön incelemesi
+## Yapay zekâ
 
-Yüklenen kabul formunu Gemini'ye okutur, sistemdeki bilgilerle karşılaştırır. Açmak için Google AI Studio'dan alınan API anahtarını proje klasöründeki `gemini_anahtari.txt` dosyasına yazın ve uygulamayı yeniden başlatın. Dosya yoksa özellik görünmez. Dosya depoya ve yayın paketine girmez.
+- **Ön inceleme:** Yüklenen kabul formunu Gemini'ye okutur, sistemdeki bilgilerle karşılaştırır.
+- **Sohbet botu:** "Soru sor" sayfasında staj sorularını, bilgi sayfasındaki kaynaklara dayanarak cevaplar.
 
-Belge Google'a gönderilir; gerçek öğrenci belgesiyle kullanmayın.
+Açmak için Google AI Studio'dan alınan API anahtarını proje klasöründeki `gemini_anahtari.txt` dosyasına yazın ve uygulamayı yeniden başlatın. Dosya yoksa ikisi de görünmez. Dosya depoya ve yayın paketine girmez.
+
+Belgeler ve sorular Google'a gönderilir; gerçek öğrenci verisiyle kullanmayın.
 
 ## Klasörler
 
