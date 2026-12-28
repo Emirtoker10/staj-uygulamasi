@@ -249,5 +249,6 @@ def gerekli_evrak(b):
                       "Bilgilerinizle dolduruldu; siz ve firma imzalar, başvuruda istenir. Staj bitince ücret dekontları mfstaj@balikesir.edu.tr adresine gönderilir.", "basvuru_ek2"))
     if b.yurt_disi:
         liste.append(("Yurt dışı sigortası", "Fakülte yurt dışı stajında sigorta yapmaz; kendiniz yaptırırsınız.", None))
-    liste.append(("Staj defteri ve kapalı zarfta staj sicil fişi", "Staj bitince teslim edilir.", None))
+    liste.append(("Staj defteri", "Staj bitince taranıp bu sisteme yüklenir.", None))
+    liste.append(("Staj sicil fişi", "Firma doldurur; staj bitince kapalı zarfta teslim edilir.", None))
     return liste

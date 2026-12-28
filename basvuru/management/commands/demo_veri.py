@@ -7,6 +7,7 @@ from datetime import datetime, time, timedelta
 from io import StringIO
 from pathlib import Path
 
+import pymupdf
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.management import call_command
@@ -14,22 +15,24 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from basvuru import buro, surec
+from basvuru import buro, defter, surec
 from basvuru.belge import yukle
-from basvuru.demo_belge import imzala
+from basvuru.demo_belge import defter_sayfasi, imzala
 from basvuru.ek1 import ek1_uret
 from basvuru.ek2 import ek2_uret
 from basvuru.kontrol import denetle_basvuru
-from basvuru.models import Basvuru, Belge, Bildirim, BuroGonderimi, Donem, Islem
+from basvuru.models import (Basvuru, Belge, Bildirim, BuroGonderimi, Defter, DefterDosyasi, DefterSayfasi, Donem,
+                            Islem)
 from denetim.ayar import ayari_yukle
 from denetim.models import DenetimAyari, StajDonemi
-from denetim.motor import baslama_gunu_sorunu, bitis_oner, son_yukleme
+from denetim.motor import baslama_gunu_sorunu, bitis_oner, is_gunleri, son_yukleme
 from hesaplar.models import Bolum, Kullanici
 
 Tur = Islem.Tur
 OGRENCILER = [("202313709901", "Deniz", "Örnek"), ("202313709902", "Ege", "Çağlı"), ("202413709903", "Lina", "Örnek"),
               ("202313709904", "Mert", "Deneme"), ("202313709905", "Selin", "Deneme"), ("202313709906", "Kaan", "Örnek"),
-              ("202313709907", "Zeynep", "Deneme"), ("202313709908", "Arda", "Örnek"), ("202313709909", "Naz", "Deneme")]
+              ("202313709907", "Zeynep", "Deneme"), ("202313709908", "Arda", "Örnek"), ("202313709909", "Naz", "Deneme"),
+              ("202313709910", "Ceren", "Örnek")]
 KATKI = {"ucret": True, "devlet_katkisi": True, "ucret_tutari": 15000, "vergi_no": "1234567890", "vergi_dairesi": "Karesi",
          "banka": "Örnek Bank", "iban": "TR330006100519786457841326", "firma_sgk_no": "2 6201 01 01 1234567 010 01-23"}
 
@@ -171,6 +174,8 @@ class Command(BaseCommand):
         self.belge(selin, 6, kase=False)
         self.gonder(selin, 6)
         self.karar(selin, Tur.DUZELTME, 5, "İşyeri kaşesi eksik. Kaşeletip yeniden yükleyin.")
+        self.ceren()
+
         self.dosya("selin_duzeltilmis.pdf", imzala(ek1_uret(selin, self.ayar.staj_gunu), selin, self.bugun))
 
         kaan = self.basvuru("Kaan", "Güney Veri Merkezi A.Ş.", **KATKI)  # onaylı, büroyu bekliyor
@@ -193,6 +198,43 @@ class Command(BaseCommand):
         onayli = imzala(ek1_uret(zeynep, self.ayar.staj_gunu), zeynep, self.bugun - timedelta(13), komisyon=True)
         self._geriye_al(surec.ilet(zeynep, ContentFile(onayli, "onayli.pdf"), self.uye), 13, 11)
         zeynep.belgeler.filter(tur=Belge.Tur.ONAYLI).update(yukleme=self.zaman(13, 11))
+
+    def ceren(self):
+        """Stajı bitmiş, defterini göndermiş öğrenci. Defterin 8. sayfasında kaşe yok; düzeltilmişi hazır."""
+        gunler = (0, 1, 2)
+        for i in range(40, 120):
+            baslama = self.bugun - timedelta(i)
+            bitis = self._uygun(baslama, gunler) and bitis_oner(baslama, False, self.ayar, gunler)
+            if bitis and bitis <= self.bugun - timedelta(4):
+                break
+        b = self.basvuru("Ceren", "Doğu Yazılım A.Ş.", donem=Donem.DONEM_ICI, calisma_gunleri=list(gunler), ders_cakismasi=False,
+                         yaz_ogretimi=None, firma_sgk_no="2 6201 01 01 1234567 010 01-23", baslama=baslama)
+        ilk = (self.bugun - son_yukleme(baslama, self.ayar)).days + 5
+        self.belge(b, ilk)
+        self.gonder(b, ilk)
+        self.karar(b, Tur.ONAY, ilk - 1)
+        giden = buro.gonder(self.bolum, self.uye, [str(b.pk)])
+        BuroGonderimi.objects.filter(pk=giden.pk).update(zaman=self.zaman(ilk - 2, 10), gonderim=self.zaman(ilk - 2, 10))
+        onayli = imzala(ek1_uret(b, self.ayar.staj_gunu), b, self.bugun - timedelta(ilk - 2), komisyon=True)
+        self._geriye_al(surec.ilet(b, ContentFile(onayli, "onayli.pdf"), self.uye), ilk - 2, 11)
+        b.belgeler.filter(tur=Belge.Tur.ONAYLI).update(yukleme=self.zaman(ilk - 2, 11))
+
+        gun_listesi = [g for g in (baslama + timedelta(i) for i in range((b.bitis - baslama).days + 1))
+                       if is_gunleri(g, g, False, self.ayar, gunler)]
+        vlog = "https://video.example/ceren-staj"
+        with pymupdf.open() as pdf:
+            defter_sayfasi(pdf, b, 1)
+            for no, gun in enumerate(gun_listesi, 2):
+                defter_sayfasi(pdf, b, no, gun, kase=no != 8, vlog=vlog if gun == b.bitis else "")
+            icerik = pdf.tobytes(garbage=4, deflate=True)
+        with pymupdf.open() as pdf:
+            defter_sayfasi(pdf, b, 8, gun_listesi[6])
+            self.dosya("ceren_defter_sayfa_8.pdf", pdf.tobytes(garbage=4, deflate=True))
+        defter.yukle(b, ContentFile(icerik, "defter.pdf"), self.ayar, self.bugun - timedelta(2))
+        self._geriye_al(defter.gonder(b, vlog, self.bugun - timedelta(2)), 2, 15)
+        DefterDosyasi.objects.update(yukleme=self.zaman(2, 14))
+        DefterSayfasi.objects.update(yukleme=self.zaman(2, 14))
+        Defter.objects.update(degisim=self.zaman(2, 14))
 
     def _uygun(self, gun, gunler):
         donem = self.ayar.donemler.get(gun.year)

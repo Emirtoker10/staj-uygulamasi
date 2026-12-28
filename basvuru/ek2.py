@@ -5,6 +5,7 @@
 from .ek1 import SABLON as EK1_SABLON
 from .ek1 import doldur
 from .models import Sablon
+from .pdf import sirayla
 from .sablon import oku
 
 SABLON = EK1_SABLON.with_name("EK-2_KDYS.FR.0298.pdf")
@@ -42,5 +43,6 @@ def degerler(b, staj_gunu):
     }
 
 
+@sirayla
 def ek2_uret(b, staj_gunu):
     return doldur(oku(Sablon.Tur.EK2, SABLON), {HUCRELER[a]: m for a, m in degerler(b, staj_gunu).items()}, "EK-2 (KDYS.FR.0298)")

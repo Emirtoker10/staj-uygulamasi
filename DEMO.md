@@ -18,6 +18,7 @@ python baslat.py demo sifirla
 |---|---|
 | Öğrenci Deniz | `202313709901@ogr.balikesir.edu.tr` |
 | Öğrenci Selin (yedek) | `202313709905@ogr.balikesir.edu.tr` |
+| Öğrenci Ceren (defter) | `202313709910@ogr.balikesir.edu.tr` |
 | Komisyon üyesi | `komisyon@example.com` |
 | Yönetici | `yonetici@example.com` |
 
@@ -49,8 +50,14 @@ Yüklenecek hazır belgeler `demo_verisi/belgeler/` klasöründedir.
 **5. Öğrenci sonucu görür**
 - Deniz'in penceresini yenileyin: bütün adımlar tamamlanmış, onaylı form ve e-Devlet hatırlatması görünür.
 
-**6. Yönetici (isteğe bağlı)**
-- Yönetim panelinde takvimi, "Bölüm ayarları"nı, "Şablonlar"ı ve "Bildirimler"i gösterin.
+**6. Staj defteri (Ceren)**
+- Komisyon penceresinde "Defterler" sayfasından Ceren'in defterini açın, 8. sayfaya geçin: işyeri kaşesi yok.
+- Sorunu yazıp "Sorunlu işaretle"ye, sonra "Düzeltme iste"ye basın.
+- Öğrenci penceresinde Ceren olarak girin, onaylı stajın sayfasından "Staj defteri"ni açın. Yalnızca 8. sayfa istenir; `ceren_defter_sayfa_8.pdf` dosyasını yükleyip gönderin.
+- Komisyon penceresinde defter doğrudan yenilenen sayfada açılır. "Defteri kabul et"e basın.
+
+**7. Yönetici (isteğe bağlı)**
+- Yönetim panelinde takvimi, "Yarıyıllar"ı, "Bölüm ayarları"nı, "Şablonlar"ı ve "Bildirimler"i gösterin.
 
 ## Hazır başvurular
 
@@ -64,6 +71,7 @@ Yüklenecek hazır belgeler `demo_verisi/belgeler/` klasöründedir.
 | Selin | Düzeltme istendi | Eksik kaşe; `selin_duzeltilmis.pdf` ile yeniden gönderilebilir |
 | Kaan | Onaylı | Devlet katkısı, EK-2, büroya gönderilmeyi bekliyor |
 | Zeynep | Onaylı | Bütün yol tamamlanmış |
+| Ceren | Onaylı, stajı bitmiş | Staj defteri incelemesi |
 | Arda | Reddedildi | Uygun olmayan işyeri |
 
 ## Sorulursa

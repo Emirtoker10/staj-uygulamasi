@@ -11,5 +11,6 @@
   <p>Çıktısının bir nüshasını işyerine verin.</p>{% else %}<p>Komisyonun imzaladığı form yüklenince buradan indirebilirsiniz; e-posta da gelecek.</p>{% endif %}{% endwith %}
   {% if basvuru.yurt_disi %}<p>Yurt dışı stajında SGK girişi yapılmaz; sigortanızı kendiniz yaptırırsınız.</p>
   {% else %}<p>{% if basvuru.buroya_gonderim %}Bilgileriniz {{ basvuru.buroya_gonderim|date:"d.m.Y" }} günü staj bürosuna gönderildi.{% else %}Bilgileriniz sigorta girişi için staj bürosuna gönderilecek.{% endif %}</p>
-  <p><strong>Staja başlamadan 3 gün önce</strong> e-Devlet'teki "4A İşe Giriş Çıkış Bildirimi" sayfasından sigorta girişinizi kontrol edin. Belge yoksa hemen komisyona yazın; giriş yapılmadan staja başlayamazsınız. Belge oluşunca stajı OBS'ye de girin.</p>{% endif %}{% endif %}
+  <p><strong>Staja başlamadan 3 gün önce</strong> e-Devlet'teki "4A İşe Giriş Çıkış Bildirimi" sayfasından sigorta girişinizi kontrol edin. Belge yoksa hemen komisyona yazın; giriş yapılmadan staja başlayamazsınız. Belge oluşunca stajı OBS'ye de girin.</p>{% endif %}
+  <p><a href="{% url 'defter' basvuru.pk %}">Staj defteri</a>: hazırlama kuralları, teslim tarihi ve yükleme.</p>{% endif %}
 </div>{% endwith %}{% endif %}

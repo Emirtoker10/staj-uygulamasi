@@ -11,6 +11,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 
 from basvuru.belge import durum_metni
+from basvuru.defter import durum_metni as defter_durumu
 from basvuru.models import Belge, StajNo
 from denetim.ayar import ayari_yukle
 
@@ -99,7 +100,7 @@ def panel(istek):
     basvurular = list(istek.user.basvurular.all())
     ayar = ayari_yukle(istek.user.bolum)
     for b in basvurular:
-        b.durum_metni = durum_metni(b, ayar)
+        b.durum_metni = defter_durumu(b) or durum_metni(b, ayar)
     return render(istek, "hesaplar/panel_ogrenci.html", {
         "basvurular": basvurular,
         "baslatilabilir": [s for s in StajNo if s not in {b.staj_no for b in basvurular}],

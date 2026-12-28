@@ -10,6 +10,7 @@ from pathlib import Path
 import pymupdf
 
 from .models import Sablon
+from .pdf import sirayla
 from .sablon import oku
 
 SABLON = Path(__file__).parent / "sablonlar" / "EK-1_KDYS.FR.0296.pdf"
@@ -129,6 +130,7 @@ def doldur(sablon, metinler, baslik):
         return belge.tobytes(garbage=3, deflate=True)
 
 
+@sirayla
 def ek1_uret(b, staj_gunu):
     """Doldurulmuş kabul formunu PDF baytları olarak döndürür."""
     sablon, hucreler, bolum_boslugu = (

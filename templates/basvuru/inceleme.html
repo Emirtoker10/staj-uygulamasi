@@ -33,6 +33,7 @@
       <dt>Danışman</dt><dd>{{ b.ogrenci.danisman|default:"Atanmamış" }}</dd>
     </dl>
     {% if b.asama == "onay" %}
+    {% if b.defter and b.defter.asama != "hazirlik" %}<p><a href="{% url 'defter_inceleme' b.pk %}">Staj defterini aç</a> ({{ b.defter.get_asama_display|lower }})</p>{% endif %}
     <h2>Onaylı belge</h2>
     {% if b.onayli_belge %}<p>{{ b.onayli_belge.yukleme|date:"d.m.Y H:i" }} günü yüklendi ve öğrenciye bildirildi. <a href="{% url 'belge_ac' b.onayli_belge.pk %}" target="_blank">Aç</a></p>
     {% else %}<p>Komisyonun imzaladığı kabul formu henüz yüklenmedi.</p>{% endif %}

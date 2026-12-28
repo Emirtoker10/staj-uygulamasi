@@ -42,3 +42,26 @@ def imzala(pdf, b, tarih, kase=True, komisyon=False):
             tarama.new_page(width=sayfa.rect.width, height=sayfa.rect.height).insert_image(
                 sayfa.rect, stream=goruntu.tobytes("jpeg", jpg_quality=75))
             return tarama.tobytes(deflate=True)
+
+
+def defter_sayfasi(pdf, b, no, gun=None, kase=True, vlog=""):
+    """Defterin bir sayfasını `pdf`e ekler. `gun` yoksa kapaktır."""
+    s = pdf.new_page()
+    s.insert_font(fontname="dm", fontbuffer=pymupdf.Font("tiro").buffer)
+    ogrenci = b.ogrenci
+    if gun is None:
+        satirlar = ["T.C.", "BALIKESİR ÜNİVERSİTESİ", "MÜHENDİSLİK FAKÜLTESİ", "STAJ DEFTERİ", "", f"Bölüm: {ogrenci.bolum}",
+                    f"Adı – Soyadı: {ogrenci.get_full_name()}", f"Öğrenci No: {ogrenci.ogrenci_no}",
+                    f"Staj Türü: {b.get_staj_no_display()}", f"Staj Yeri: {b.firma}", "", "DEMO: UYDURMA DEFTER"]
+        s.insert_textbox((70, 180, 525, 600), "\n".join(satirlar), fontname="dm", fontsize=17, lineheight=1.7, align=1)
+    else:
+        isler = ["Ekibin çalışma düzeni ve kullanılan araçlar tanındı.", "Kayıt ekranındaki hatalar listelendi ve düzeltildi.",
+                 "Veritabanı sorguları incelendi, yavaş olanlara dizin eklendi.", "Yeni özellik için testler yazıldı ve çalıştırıldı."]
+        metin = f"{no - 1}. iş günü, {gun:%d.%m.%Y}\n\nYapılan iş (uydurma örnek):\n{isler[no % 4]}\n{isler[(no + 1) % 4]}"
+        s.insert_textbox((60, 70, 535, 620), metin + (f"\n\nVlog: {vlog}" if vlog else ""), fontname="dm", fontsize=13, lineheight=1.6)
+        s.draw_rect((50, 55, 545, 640), color=SIYAH, width=0.7)
+        s.insert_text((60, 700), "İşyeri yetkilisi:", fontname="dm", fontsize=11)
+        if kase:
+            _kase(s, 160, 670, b.firma)
+        _imza(s, 280, 695, no)
+    s.insert_text((290, 815), str(no), fontname="dm", fontsize=10)

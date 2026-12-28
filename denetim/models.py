@@ -60,6 +60,21 @@ class StajDonemi(models.Model):
             raise ValidationError({"basvuru_son": "Başvurunun son günü, ilk gününden önce olamaz."})
 
 
+class Yariyil(models.Model):
+    """Staj defteri, stajı izleyen yarıyılın ilk 30 günü içinde teslim edilir."""
+
+    ad = models.CharField(max_length=40, help_text="Ör. 2026-2027 Bahar")
+    baslangic = models.DateField("ilk gün", unique=True, help_text="Akademik takvimde, Mühendislik Fakültesinin sayfasındaki tarih.")
+
+    class Meta:
+        verbose_name = "yarıyıl"
+        verbose_name_plural = "yarıyıllar"
+        ordering = ["-baslangic"]
+
+    def __str__(self):
+        return self.ad
+
+
 class Tatil(models.Model):
     ad = models.CharField(max_length=80)
     gun = models.PositiveSmallIntegerField("gün")

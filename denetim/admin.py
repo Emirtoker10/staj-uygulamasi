@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import DenetimAyari, StajDonemi, Tatil
+from .models import DenetimAyari, StajDonemi, Tatil, Yariyil
 
 
 @admin.register(DenetimAyari)
@@ -11,6 +11,11 @@ class DenetimAyariAdmin(admin.ModelAdmin):
 @admin.register(StajDonemi)
 class StajDonemiAdmin(admin.ModelAdmin):
     list_display = ["yil", "baslangic", "bitis", "bitis_kesin", "yaz_ogretimi_baslangic", "yaz_ogretimi_bitis"]
+
+
+@admin.register(Yariyil)
+class YariyilAdmin(admin.ModelAdmin):
+    list_display = ["ad", "baslangic"]
 
 
 @admin.register(Tatil)

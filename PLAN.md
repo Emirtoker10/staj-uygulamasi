@@ -171,7 +171,7 @@ Son güncelleme: 23.12.2026
 - Komisyonun imzaladığı kabul formu inceleme sayfasından yüklenir, öğrenciye e-posta gider.
 - Sigorta hatırlatması: onay e-postasında, öğrencinin sayfasında ve staja en çok 3 gün kala e-postayla (Staj El Kitabı). `python baslat.py hatirlat` gönderir; uygulama her açıldığında da çalışır, aynı hatırlatma iki kez gitmez.
 - Şablonlar panelden yenilenir. Yerleşimi değişmiş ya da doldurulmuş form reddedilir; böyle bir formda koddaki hücre konumları da güncellenmelidir.
-- 21 iş günlük staj onaylanırsa EK-3'teki "Staj Gün Sayısı", imzalı formdaki gibi 20 yazar; büroya nasıl bildirileceği hocaya sorulmalı.
+- 21 iş günlük staj onaylanırsa EK-3'teki "Staj Gün Sayısı", imzalı formdaki gibi 20 yazar. **Karar (28.12.2026):** büroya 20 olarak bildirilir; bitiş tarihi formdaki gibi kalır.
 - Excel'in düzeni Microsoft Excel'de üç uydurma öğrenciyle kontrol edildi; staj bürosu henüz görmedi.
 
 **Bitti sayılır:** Büro, üretilen Excel'i düzeltmeden kullanabiliyor.
@@ -184,7 +184,7 @@ Son güncelleme: 23.12.2026
 - Aynı ağdan saatte en çok 60 giriş kodu istenir (`GirisKodu.AG_SINIRI`). Kampüste çok öğrenci tek adresten çıkabileceği için geniş tutuldu. IP adresinin kendisi değil özeti saklanır.
 - Yönetim paneline parolayla giriş kapatıldı; yönetici de e-posta koduyla girer. Bu yüzden yönetici hesabında e-posta zorunludur.
 - `python baslat.py yedekle`: veritabanı ve belgeler tek zip. Yedek şifrelenmez.
-- `python baslat.py demo`: ayrı klasörde dokuz uydurma başvuru. Tarihler kurulduğu güne göre hesaplanır; yaz başvurusu yalnızca demo takviminde erken açılır.
+- `python baslat.py demo`: ayrı klasörde on uydurma başvuru. Tarihler kurulduğu güne göre hesaplanır; yaz başvurusu yalnızca demo takviminde erken açılır.
 - KVKK ve sunucu işleri: [belgeler/canliya_alma.md](belgeler/canliya_alma.md).
 - Senaryo, sıfırdan kurulan bir kopyada tarayıcıda baştan sona denendi.
 
@@ -196,10 +196,15 @@ Son güncelleme: 23.12.2026
 
 Aşama 4 ve 5, teslim tarihine zaman kalırsa yapılır.
 
-### [ ] Adım 15. Staj defteri
+### [x] Adım 15. Staj defteri (28.12.2026, `basvuru/defter.py`)
 - Defter, yarıyılın ilk 30 günü içinde sisteme yüklenir (karar 10).
 - Yükleme, sayfa bazlı inceleme, yalnızca sorunlu sayfayı yeniden isteme.
 - Her staj günü için en az bir sayfa ve son sayfada vlog bağlantısı (en az 10 dakikalık video) kontrol edilir.
+- **Teslim:** Stajın bittiği günden, stajı izleyen yarıyılın 30. gününe kadar komisyona gönderilir. Süre dolunca ilk teslim alınmaz (yönerge md. d); süresinde teslim edilmiş defterin düzeltmesi sonradan da alınır (karar 5'teki yaklaşım).
+- **Yarıyıl tarihleri** yönetim panelindeki "Yarıyıllar"dadır. 2026-2027 Bahar 08.02.2027'dir (Öğrenci İşleri takvimi, Mühendislik Fakültesinin olduğu EK-2). 2027-2028 Güz tarihi yayımlanınca eklenmeli; tarih yokken süre uygulanmaz.
+- Sistem PDF'in kapak ve her staj günü için yeterli sayfası olduğuna, vlog bağlantısının biçimine bakar. İmza, kaşe, içerik, son sayfadaki bağlantı ve videonun süresine komisyon bakar.
+- Komisyon sorunlu sayfaları işaretleyip düzeltme ister; öğrenci yalnızca o sayfaları yeniler. Sayfa işaretlenmezse defterin tamamı ya da vlog bağlantısı yenilenir. Yenilenen sayfalar incelemede öne çıkar, eski sürümler silinmez.
+- Defterde "ret" yoktur; stajın başarısız sayılması Adım 17'de ele alınmalı.
 
 **Bitti sayılır:** Bir defter yükleme, sayfa düzeltme ve kabul sürecini tamamlıyor.
 

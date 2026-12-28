@@ -22,6 +22,7 @@ BEKLENEN = {
     "Deniz": ("hazirlik", None), "Ege": ("incelemede", "sorunsuz"), "Lina": ("incelemede", "karar"),
     "Naz": ("incelemede", "bak"), "Mert": ("incelemede", "karar"), "Selin": ("duzeltme", None),
     "Kaan": ("onay", "sorunsuz"), "Arda": ("ret", None), "Zeynep": ("onay", "sorunsuz"),
+    "Ceren": ("onay", "bak"),
 }
 
 
@@ -39,7 +40,9 @@ class DemoTestleri(TestCase):
                 i = incele(b, ayar)
                 sonuc[ad] = (b.asama, i and i.sonuc)
         self.assertEqual(sonuc, BEKLENEN)
-        self.assertEqual(len(list(Path(klasor.name).glob("belgeler/*.pdf"))), 3)
+        self.assertEqual(len(list(Path(klasor.name).glob("belgeler/*.pdf"))), 4)
+        d = basvurular["Ceren"].defter
+        self.assertEqual((d.asama, d.sayfalar.count()), ("incelemede", 21))
         tc = denetle(_alanlar(basvurular["Deniz"], ayar), ayar, an.date(), [3])[3]
         self.assertEqual(tc.durum, Durum.YANLIS)  # sunumda düzeltilecek hata
 

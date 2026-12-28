@@ -7,6 +7,7 @@ from openpyxl import load_workbook
 
 from . import ek1, ek2, ek3
 from .models import Sablon
+from .pdf import sirayla
 
 PDFLER = {
     Sablon.Tur.EK1: (ek1.SABLON, ek1.HUCRELER),
@@ -17,6 +18,7 @@ YERLESIM = " Yerleşimi değişen form için koddaki hücre konumları da günce
 EN_AZ_ORTAK = 0.9  # sözcüklerin bu kadarı eski yerinde olmalı; revizyon no ve tarihi değişebilir
 
 
+@sirayla
 def sablonu_denetle(tur, icerik):
     try:
         (_excel if tur == Sablon.Tur.EK3 else _pdf)(tur, icerik)

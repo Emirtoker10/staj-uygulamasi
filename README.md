@@ -50,14 +50,14 @@ Gönderilemeyen bildirimler `/yonetim/` sayfasındaki "Bildirimler" listesinden 
 |---|---|
 | `config/` | Django ayarları ve adresler |
 | `hesaplar/` | Kullanıcılar, giriş, roller ve yetki |
-| `basvuru/` | Staj başvurusu formu, evrak listesi, doldurulmuş kabul formu, EK-2 ve EK-3 çıktıları, imzalı belge yükleme, komisyon incelemesi, kararları, bildirimler ve staj bürosuna gönderim |
+| `basvuru/` | Staj başvurusu formu, evrak listesi, doldurulmuş kabul formu, EK-2 ve EK-3 çıktıları, imzalı belge yükleme, komisyon incelemesi, kararları, bildirimler, staj bürosuna gönderim ve staj defteri |
 | `denetim/` | EK-1 kural motoru, akademik takvim ve tatiller |
 | `prompts/` | Alt ajanlara verilen görev metinleri |
 | `templates/`, `static/` | Sayfalar ve stil |
 | `tests/` | Testler |
 | `belgeler/` | Resmî şablonlar, yönerge, denetim kuralları |
 | `test_belgeleri/` | Sentetik EK-1 belgeleri ve beklenen sonuçlar |
-| `medya/` | Yüklenen belgeler ve büroya giden listeler; ilk yüklemede oluşur, depoya girmez |
+| `medya/` | Yüklenen belgeler, staj defterleri ve büroya giden listeler; ilk yüklemede oluşur, depoya girmez |
 | `demo_verisi/`, `yedekler/` | Demo ortamı ve yedekler; depoya girmez |
 | `poc/` | Ertelenen yapay zekâ denemesi |
 

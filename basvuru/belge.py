@@ -9,17 +9,23 @@ from denetim.motor import kalan_gun
 
 from . import ek1, ek2
 from .models import Basvuru, Belge
+from .pdf import sirayla
 
 EN_BUYUK_MB = 10
 EN_COK_SAYFA = 10
 
 
 def dosyayi_denetle(dosya):
-    """Dosya açılabilen bir PDF değilse ValidationError. Belgenin içeriğine burada bakılmaz."""
+    return pdf_denetle(dosya, EN_BUYUK_MB, EN_COK_SAYFA, "yalnızca imzalı belgeyi yükleyin")[0]
+
+
+@sirayla
+def pdf_denetle(dosya, en_buyuk_mb, en_cok_sayfa, oneri):
+    """(özet, sayfa sayısı). Dosya açılabilen bir PDF değilse ValidationError. İçeriğine burada bakılmaz."""
     if dosya is None:
         raise ValidationError("Yüklenecek PDF dosyasını seçin.")
-    if dosya.size > EN_BUYUK_MB * 1024 * 1024:
-        raise ValidationError(f"Dosya {EN_BUYUK_MB} MB'tan büyük olamaz. Daha düşük çözünürlükte tarayın.")
+    if dosya.size > en_buyuk_mb * 1024 * 1024:
+        raise ValidationError(f"Dosya {en_buyuk_mb} MB'tan büyük olamaz. Daha düşük çözünürlükte tarayın.")
     icerik = dosya.read()
     dosya.seek(0)
     # Uzantıya ve tarayıcının bildirdiği türe güvenilmez.
@@ -34,9 +40,10 @@ def dosyayi_denetle(dosya):
         raise ValidationError("PDF açılamadı; dosya bozuk olabilir. Yeniden tarayıp yükleyin.") from None
     if sifreli:
         raise ValidationError("PDF parolalı. Parolasını kaldırıp yükleyin.")
-    if not 1 <= sayfa <= EN_COK_SAYFA:
-        raise ValidationError(f"PDF en az 1, en çok {EN_COK_SAYFA} sayfa olabilir; yalnızca imzalı belgeyi yükleyin.")
-    return hashlib.sha256(icerik).hexdigest()
+    if not 1 <= sayfa <= en_cok_sayfa:
+        sinir = "tek" if en_cok_sayfa == 1 else f"en az 1, en çok {en_cok_sayfa}"
+        raise ValidationError(f"PDF {sinir} sayfa olabilir; {oneri}.")
+    return hashlib.sha256(icerik).hexdigest(), sayfa
 
 
 def beklenen_bilgiler(b, tur, staj_gunu):

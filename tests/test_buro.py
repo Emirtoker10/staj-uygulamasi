@@ -82,6 +82,13 @@ class BuroTestleri(BuroTemeli):
         self.client.force_login(self.ogrenci)
         self.assertContains(self.ozet(), "staj bürosuna gönderildi")
 
+    def test_yirmi_bir_gunluk_staj_yirmi_gun_bildirilir(self):
+        self.gonderilmis("bir", bitis="2027-08-03")  # 21 iş günü
+        self.karar("onay", "Bir gün fazlası uygundur.")
+        self.yolla()
+        s = load_workbook(BytesIO(mail.outbox[-1].attachments[0][1])).active
+        self.assertEqual((s["K3"].value, s["J3"].value.date()), (20, date(2027, 8, 3)))
+
     def test_ikinci_basis_yeniden_gondermez(self):
         self.onayli()
         self.yolla()

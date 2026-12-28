@@ -111,7 +111,7 @@ class Basvuru(models.Model):
     @property
     def asama_islemi(self):
         """Başvuruyu şimdiki aşamasına getiren işlem."""
-        return next((i for i in self.islemler.all() if i.tur != Islem.Tur.ILETIM), None)
+        return next((i for i in self.islemler.all() if i.tur not in Islem.ASAMA_DISI), None)
 
     @property
     def onayli_belge(self):
@@ -232,9 +232,15 @@ class Islem(models.Model):
         ONAY = "onay", "Onaylandı"
         RET = "ret", "Reddedildi"
         ILETIM = "iletim", "Onaylı belge öğrenciye iletildi"
+        DEFTER_GONDERIM = "defter_gonderim", "Defter komisyona gönderildi"
+        DEFTER_DUZELTME = "defter_duzeltme", "Defterde düzeltme istendi"
+        DEFTER_KABUL = "defter_kabul", "Defter kabul edildi"
+
+    DEFTER_TURLERI = (Tur.DEFTER_GONDERIM, Tur.DEFTER_DUZELTME, Tur.DEFTER_KABUL)
+    ASAMA_DISI = (Tur.ILETIM, *DEFTER_TURLERI)  # başvurunun aşamasını değiştirmeyenler
 
     basvuru = models.ForeignKey(Basvuru, models.PROTECT, related_name="islemler", verbose_name="başvuru")
-    tur = models.CharField("işlem", max_length=10, choices=Tur.choices)
+    tur = models.CharField("işlem", max_length=20, choices=Tur.choices)
     kisi = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="+", verbose_name="kişi")
     zaman = models.DateTimeField(auto_now_add=True)
     aciklama = models.TextField("gerekçe", max_length=2000, blank=True)
@@ -316,3 +322,61 @@ class Sablon(models.Model):
 
     def __str__(self):
         return self.get_tur_display()
+
+
+class Defter(models.Model):
+    """Onaylı stajın defteri. Kurallar ve aşama değişiklikleri defter.py'dedir."""
+
+    class Asama(models.TextChoices):
+        HAZIRLIK = "hazirlik", "Gönderilmedi"
+        INCELEMEDE = "incelemede", "Komisyon incelemesinde"
+        DUZELTME = "duzeltme", "Düzeltme istendi"
+        KABUL = "kabul", "Kabul edildi"
+
+    basvuru = models.OneToOneField(Basvuru, models.PROTECT, related_name="defter", verbose_name="başvuru")
+    asama = models.CharField("aşama", max_length=10, choices=Asama.choices, default=Asama.HAZIRLIK)
+    vlog = models.CharField("vlog bağlantısı", max_length=300, blank=True)
+    degisim = models.DateTimeField("öğrencinin son yüklemesi", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "staj defteri"
+        verbose_name_plural = "staj defterleri"
+
+    def __str__(self):
+        return f"{self.basvuru} · defter"
+
+
+def _defter_yolu(dosya, ad):
+    return f"defterler/{uuid4().hex}.pdf"
+
+
+class DefterDosyasi(models.Model):
+    """Öğrencinin yüklediği PDF: defterin tamamı ya da tek sayfası. Silinmez."""
+
+    defter = models.ForeignKey(Defter, models.PROTECT, related_name="dosyalar")
+    dosya = models.FileField(upload_to=_defter_yolu)
+    ozet = models.CharField("SHA-256", max_length=64)
+    yukleme = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pk"]
+
+
+class DefterSayfasi(models.Model):
+    """Defterin bir sayfasının bir sürümü; görüntüsü `kaynak` dosyanın `kaynak_no`. sayfasıdır."""
+
+    defter = models.ForeignKey(Defter, models.PROTECT, related_name="sayfalar")
+    no = models.PositiveSmallIntegerField("sayfa")
+    surum = models.PositiveSmallIntegerField("sürüm")
+    kaynak = models.ForeignKey(DefterDosyasi, models.PROTECT, related_name="+")
+    kaynak_no = models.PositiveSmallIntegerField()
+    yukleme = models.DateTimeField(auto_now_add=True)
+    guncel = models.BooleanField(default=True)
+    sorun = models.CharField(max_length=300, blank=True)  # komisyonun notu
+
+    class Meta:
+        ordering = ["no", "surum"]
+        constraints = [
+            models.UniqueConstraint(fields=["defter", "no", "surum"], name="defter_sayfa_surumu_tek"),
+            models.UniqueConstraint(fields=["defter", "no"], condition=models.Q(guncel=True), name="guncel_sayfa_tek"),
+        ]

@@ -1,5 +1,6 @@
 from django.urls import path
 
+from . import defter_sayfalari as defter
 from . import komisyon, views
 
 urlpatterns = [
@@ -8,6 +9,17 @@ urlpatterns = [
     path("buro/excel/", komisyon.buro_excel, name="buro_excel"),
     path("buro/gonder/", komisyon.buro_gonder, name="buro_gonder"),
     path("buro/<int:pk>/", komisyon.buro_dosyasi, name="buro_dosyasi"),
+    path("defterler/", defter.liste, name="defterler"),
+    path("defter/sablon/<str:tur>/", defter.sablon, name="defter_sablonu"),
+    path("defter/sayfa/<int:pk>/", defter.goruntu, name="defter_goruntu"),
+    path("defter/sayfa/<int:pk>/isaretle/", defter.isaretle, name="defter_isaretle"),
+    path("<int:pk>/defter/", defter.ogrenci_sayfasi, name="defter"),
+    path("<int:pk>/defter/yukle/", defter.yukle, name="defter_yukle"),
+    path("<int:pk>/defter/yukle/<int:no>/", defter.sayfa_yukle, name="defter_sayfa_yukle"),
+    path("<int:pk>/defter/gonder/", defter.gonder, name="defter_gonder"),
+    path("<int:pk>/defter/pdf/", defter.pdf, name="defter_pdf"),
+    path("<int:pk>/defter/inceleme/", defter.inceleme, name="defter_inceleme"),
+    path("<int:pk>/defter/karar/", defter.karar, name="defter_karar"),
     path("<int:pk>/onayli-belge/", komisyon.onayli_belge, name="onayli_belge"),
     path("<int:pk>/inceleme/", komisyon.inceleme, name="inceleme"),
     path("<int:pk>/karar/", komisyon.karar, name="karar_ver"),

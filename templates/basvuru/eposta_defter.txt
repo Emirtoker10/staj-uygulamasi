@@ -1,0 +1,13 @@
+{% autoescape off %}{% if islem.tur == "defter_gonderim" %}{{ b.ogrenci }} ({{ b.ogrenci.ogrenci_no }}), {{ b.get_staj_no_display }} defterini komisyona gönderdi.
+
+Firma: {{ b.firma }}
+Tarihler: {{ b.baslama|date:"d.m.Y" }} – {{ b.bitis|date:"d.m.Y" }}
+{% else %}Merhaba {{ b.ogrenci.first_name }},
+
+{% if islem.tur == "defter_kabul" %}Staj komisyonu {{ b.get_staj_no_display }} defterinizi kabul etti.{% else %}Staj komisyonu {{ b.get_staj_no_display }} defterinizde düzeltme istedi. Düzeltip yeniden göndermeniz gerekiyor.{% endif %}
+{% if islem.aciklama %}
+Komisyonun açıklaması:
+{{ islem.aciklama }}
+{% endif %}{% endif %}
+Defter: {{ adres }}
+{% endautoescape %}

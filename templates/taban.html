@@ -15,7 +15,7 @@
       {% if user.is_authenticated %}
       <nav aria-label="Ana menü">
         {% if user.rol == "ogrenci" %}<a href="{% url 'panel' %}">Stajım</a><a href="{% url 'profil' %}">Bilgilerim</a>
-        {% else %}<a href="{% url 'basvurular' %}">Başvurular</a>{% if user.rol == "komisyon" %}<a href="{% url 'buro' %}">Staj bürosu</a>{% endif %}<a href="{% url 'ogrenciler' %}">Öğrenciler</a>{% endif %}
+        {% else %}<a href="{% url 'basvurular' %}">Başvurular</a><a href="{% url 'defterler' %}">Defterler</a>{% if user.rol == "komisyon" %}<a href="{% url 'buro' %}">Staj bürosu</a>{% endif %}<a href="{% url 'ogrenciler' %}">Öğrenciler</a>{% endif %}
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Yönetim</a>{% endif %}
       </nav>
       <form class="cikis" method="post" action="{% url 'cikis' %}">{% csrf_token %}

@@ -1,0 +1,61 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ b.get_staj_no_display }} defteri · {% endblock %}
+{% block icerik %}
+<p><a href="{% url 'basvuru_ozet' b.pk %}">{{ b.get_staj_no_display }} başvurusu</a></p>
+<h1>{{ b.get_staj_no_display }} defteri</h1>
+{% if hata %}<p class="kutu hatali" role="alert"><strong>{{ hata }}</strong></p>{% endif %}
+{% if d.asama == "incelemede" %}<div class="kutu"><strong>Komisyon incelemesinde</strong> · {{ son_islem.zaman|date:"d.m.Y H:i" }}<p>Sonuç e-postayla bildirilecek. O zamana kadar defter değiştirilemez.</p></div>
+{% elif d.asama == "kabul" %}<div class="kutu"><strong>Defteriniz kabul edildi</strong> · {{ son_islem.zaman|date:"d.m.Y H:i" }}{% if son_islem.aciklama %}<div class="gerekce">{{ son_islem.aciklama|linebreaks }}</div>{% endif %}</div>
+{% elif d.asama == "duzeltme" %}<div class="kutu hatali"><strong>Düzeltme istendi</strong> · {{ son_islem.zaman|date:"d.m.Y H:i" }}<div class="gerekce">{{ son_islem.aciklama|linebreaks }}</div>
+  <p>{% if istenenler %}Yalnızca aşağıdaki sayfaları yenileyin; defterin kalanı olduğu gibi kalır.{% else %}Gerekeni düzeltin ve yeniden gönderin.{% endif %}</p></div>
+{% else %}<p>{% if son %}Defteri <strong>{{ ilk|date:"d.m.Y" }} – {{ son|date:"d.m.Y" }}</strong> arasında yükleyip komisyona göndermeniz gerekir. Geciken defter kabul edilmez.{% else %}Defter, stajın bittiği <strong>{{ ilk|date:"d.m.Y" }}</strong> gününden itibaren yüklenir. Son gün, stajınızı izleyen yarıyılın 30. günüdür; akademik takvim yayımlanınca burada görünür.{% endif %}</p>{% endif %}
+
+{% for s in istenenler %}
+<section class="belge">
+  <h2>{{ s.no }}. sayfa</h2>
+  <div class="gerekce"><p>{{ s.istenen }}</p></div>
+  {% if s.yenilendi %}<p>Yenisi yüklendi, göndermeyi unutmayın. <a href="{% url 'defter_goruntu' s.pk %}" target="_blank">Yüklediğiniz sayfayı aç</a></p>{% endif %}
+  <form method="post" enctype="multipart/form-data" action="{% url 'defter_sayfa_yukle' b.pk s.no %}">{% csrf_token %}
+    <label for="sayfa-{{ s.no }}">{{ s.no }}. sayfanın yenisi (tek sayfalık PDF)</label>
+    <input type="file" id="sayfa-{{ s.no }}" name="dosya" accept="application/pdf,.pdf" required>
+    <div class="islemler"><button class="{{ s.yenilendi|yesno:'duz,dugme' }}">Sayfayı yükle</button></div>
+  </form>
+</section>
+{% endfor %}
+
+{% if d.asama != "incelemede" and d.asama != "kabul" and not istenenler %}
+<h2>Defteri hazırlayın</h2>
+<ul>
+  <li>Resmî şablonları kullanın: <a href="{% url 'defter_sablonu' 'kapak' %}">kapak</a> ve <a href="{% url 'defter_sablonu' 'sayfa' %}">sayfa</a> (Word).</li>
+  <li>Her staj günü için en az bir sayfa yazın. Kapakla birlikte en az <strong>{{ en_az }} sayfa</strong> olmalı.</li>
+  <li>Her sayfayı işyeri yetkilisine imzalatıp kaşeletin.</li>
+  <li>Son sayfaya vlog bağlantısını hem yazı hem kare kod olarak ekleyin. Video en az 10 dakika olmalı; stajın ilk, orta ve son gününden bölümler içermeli.</li>
+  <li>Kapaktan başlayarak sırayla tek PDF olarak tarayın.</li>
+</ul>
+{% if tamami_engeli %}<p class="kutu">{{ tamami_engeli }}</p>
+{% else %}
+<form class="belge" method="post" enctype="multipart/form-data" action="{% url 'defter_yukle' b.pk %}">{% csrf_token %}
+  <label for="defter">{% if sayfalar %}Defterin yenisi (PDF){% else %}Staj defteri (PDF){% endif %}</label>
+  <input type="file" id="defter" name="dosya" accept="application/pdf,.pdf" required aria-describedby="defter-bilgi">
+  <div class="helptext" id="defter-bilgi">En çok {{ en_buyuk_mb }} MB.</div>
+  <div class="islemler"><button class="{% if sayfalar %}duz{% else %}dugme{% endif %}">Yükle</button></div>
+</form>{% endif %}
+{% endif %}
+
+{% if gonderilebilir %}
+<h2>Komisyona gönderin</h2>
+<form class="dar" method="post" action="{% url 'defter_gonder' b.pk %}">{% csrf_token %}
+  <label for="vlog">Vlog bağlantısı</label>
+  <input type="url" id="vlog" name="vlog" value="{{ vlog }}" placeholder="https://" maxlength="300" required aria-describedby="vlog-bilgi">
+  <div class="helptext" id="vlog-bilgi">Defterin son sayfasındakiyle aynı olmalı ve bağlantıyı bilen herkes izleyebilmeli.</div>
+  <p>Gönderdikten sonra komisyon karar verene kadar değiştiremezsiniz. Aşağıdan sayfaların okunaklı ve sıralı olduğuna bakın.</p>
+  <button class="dugme">Komisyona gönder</button>
+</form>
+{% endif %}
+
+{% if sayfalar %}
+<h2>Sayfalar</h2>
+<p>{{ sayfalar|length }} sayfa. <a href="{% url 'defter_pdf' b.pk %}">Tek PDF olarak indir</a></p>
+<ol class="sayfalar">{% for s in sayfalar %}<li><a href="{% url 'defter_goruntu' s.pk %}" target="_blank"><img src="{% url 'defter_goruntu' s.pk %}?kucuk" alt="{{ s.no }}. sayfa" loading="lazy" width="130" height="184"><span>{{ s.no }}{% if s.surum > 1 %} · {{ s.surum }}. sürüm{% endif %}</span></a></li>{% endfor %}</ol>
+{% endif %}
+{% endblock %}

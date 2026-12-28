@@ -1,0 +1,48 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ b.ogrenci }} defteri · {% endblock %}
+{% block genislik %} genis{% endblock %}
+{% block icerik %}
+<p><a href="{% url 'defterler' %}">Staj defterleri</a></p>
+<h1>{{ b.ogrenci }}, {{ b.get_staj_no_display }} defteri</h1>
+<p>{{ b.ogrenci.ogrenci_no }} · {{ b.firma }} · {{ b.baslama|date:"d.m.Y" }} – {{ b.bitis|date:"d.m.Y" }} · <strong>{{ d.get_asama_display }}</strong></p>
+<div class="yan-yana">
+  <section aria-label="Defter sayfası">
+    <nav class="sayfa-no" aria-label="Sayfalar">{% for s in sayfalar %}<a href="?sayfa={{ s.no }}"{% if s == secilen %} aria-current="page"{% endif %} class="{% if s.sorun %}sorunlu{% elif s.yeni %}yeni{% endif %}">{{ s.no }}{% if s.sorun %}<span class="gizli"> (sorunlu)</span>{% elif s.yeni %}<span class="gizli"> (yenilendi)</span>{% endif %}</a>{% endfor %}</nav>
+    <p class="belge-secim">{% if onceki %}<a href="?sayfa={{ onceki.no }}">Önceki</a>{% endif %}<strong>{{ secilen.no }}. sayfa{% if secilen.yeni %}, yenilendi{% endif %}</strong>{% if sonraki %}<a href="?sayfa={{ sonraki.no }}">Sonraki</a>{% endif %}</p>
+    {% if isaretlenebilir %}<form class="isaret" method="post" action="{% url 'defter_isaretle' secilen.pk %}">{% csrf_token %}
+      <label for="sorun">Bu sayfadaki sorun</label>
+      <input id="sorun" name="sorun" maxlength="300" value="{{ secilen.sorun }}" placeholder="Ör. İşyeri kaşesi yok">
+      <button class="duz">{% if secilen.sorun %}Değiştir{% else %}Sorunlu işaretle{% endif %}</button>{% if secilen.sorun %}<button class="duz" name="kaldir" value="1">İşareti kaldır</button>{% endif %}
+    </form>{% endif %}
+    <img class="defter-sayfasi" src="{% url 'defter_goruntu' secilen.pk %}" alt="Defterin {{ secilen.no }}. sayfası">
+    {% if eskiler %}<p class="ikincil">Önceki sürümler: {% for s in eskiler %}<a href="{% url 'defter_goruntu' s.pk %}" target="_blank">{{ s.surum }}. sürüm</a>{% if s.sorun %} ({{ s.sorun }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  </section>
+  <div>
+    <h2>Bakılacaklar</h2>
+    <ul>
+      <li>Her sayfada işyeri yetkilisinin imzası ve kaşesi</li>
+      <li>Her staj günü için en az bir sayfa: {{ staj_gunu }} iş günü, kapakla {{ sayfalar|length }} sayfa</li>
+      <li>Son sayfada vlog bağlantısı ve kare kodu</li>
+      <li>Vlog en az 10 dakika; ilk, orta ve son günden bölümler var</li>
+    </ul>
+    <p>Vlog: <a href="{{ d.vlog }}" target="_blank" rel="noopener noreferrer">{{ d.vlog }}</a></p>
+    <p><a href="{% url 'defter_pdf' b.pk %}">Defteri tek PDF olarak indir</a> · <a href="{% url 'inceleme' b.pk %}">Başvuruyu aç</a></p>
+    {% if sorunlular %}<div class="kutu hatali"><strong>Sorunlu sayfalar</strong><ul>{% for s in sorunlular %}<li><a href="?sayfa={{ s.no }}">{{ s.no }}. sayfa</a>: {{ s.sorun }}</li>{% endfor %}</ul>{% if isaretlenebilir %}<p>Öğrenci bunları, siz düzeltme isteyince görür.</p>{% endif %}</div>{% endif %}
+    {% if kararlar or hata %}
+    <h2 id="karar">Karar</h2>
+    {% if hata %}<p class="errorlist" role="alert">{{ hata }}</p>{% endif %}
+    {% if kararlar %}<form method="post" action="{% url 'defter_karar' b.pk %}#karar">{% csrf_token %}
+      <input type="hidden" name="son_islem" value="{{ b.son_islem.pk }}">
+      <label for="aciklama">Açıklama</label>
+      <textarea id="aciklama" name="aciklama" rows="3" maxlength="2000" aria-describedby="aciklama-bilgi">{{ aciklama }}</textarea>
+      <div class="helptext" id="aciklama-bilgi">Öğrenci görür. {% if sorunlular %}Yalnızca işaretli sayfalar yeniden istenir.{% else %}Sayfa işaretlemeden düzeltme isterseniz öğrenci defterin tamamını ya da vlog bağlantısını yenileyebilir.{% endif %}</div>
+      <div class="islemler">
+        {% if "kabul" in kararlar %}<button class="{{ sorunlular|yesno:'duz,dugme' }}" name="karar" value="kabul">Defteri kabul et</button>{% endif %}
+        <button class="{{ sorunlular|yesno:'dugme,duz' }}" name="karar" value="duzeltme">Düzeltme iste</button>
+      </div>
+    </form>{% endif %}{% endif %}
+    <h2>Geçmiş</h2>
+    <ul class="evrak">{% for g in islemler %}<li><strong>{{ g.get_tur_display }}</strong> · {{ g.zaman|date:"d.m.Y H:i" }} · {{ g.kisi }}{% if g.aciklama %}<div class="gerekce">{{ g.aciklama|linebreaks }}</div>{% endif %}</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}

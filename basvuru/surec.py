@@ -40,7 +40,7 @@ def gonderim_engeli(b, denetim):
     if any(d["gerekli"] and (not d["surumler"] or d["eski"]) for d in belge_durumu(b, denetim.staj_gunu)):
         return "Önce istenen imzalı belgeleri yükleyin."
     if b.asama == Asama.DUZELTME:
-        istek = b.son_islem.zaman
+        istek = b.asama_islemi.zaman
         if b.guncelleme < istek and not any(s.yukleme >= istek for s in b.belgeler.all()):
             return "Önce komisyonun istediği düzeltmeyi yapın: formu düzeltin ya da yeni belge yükleyin."
     return ""

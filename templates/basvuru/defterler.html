@@ -1,0 +1,28 @@
+{% extends "taban.html" %}
+{% block baslik %}Staj defterleri · {% endblock %}
+{% block icerik %}
+<h1>Staj defterleri</h1>
+<form class="filtre" method="get">
+  <div><label for="f-ara">Öğrenci, no ya da firma</label><input id="f-ara" name="ara" value="{{ ara }}"></div>
+  <div><label for="f-asama">Aşama</label><select id="f-asama" name="asama"><option value="">Hepsi</option>{% for k, ad in asamalar %}<option value="{{ k }}"{% if k == asama %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select></div>
+  <button class="duz">Filtrele</button>
+</form>
+{% if satirlar %}
+<p class="ikincil">{{ satirlar|length }} staj. Yalnızca bitmiş ve onaylı stajlar görünür.</p>
+<div class="tablo"><table>
+  <thead><tr><th>Öğrenci</th><th>Staj</th><th>Firma</th><th>Bitiş</th><th>Son teslim</th><th>Durum</th></tr></thead>
+  <tbody>
+  {% for b in satirlar %}
+    <tr>
+      <td>{% if b.defter_asamasi == beklenen %}{{ b.ogrenci }}{% else %}<a href="{% url 'defter_inceleme' b.pk %}">{{ b.ogrenci }}</a>{% endif %}<br><span class="ikincil">{{ b.ogrenci.ogrenci_no }}</span></td>
+      <td>{{ b.get_staj_no_display }}</td>
+      <td>{{ b.firma }}</td>
+      <td>{{ b.bitis|date:"d.m.Y" }}</td>
+      <td>{{ b.teslim_son|date:"d.m.Y"|default:"Takvimde yok" }}</td>
+      <td>{% if b.gecikti %}<strong class="hata">Süresi doldu</strong>{% else %}{{ b.defter_asama_adi }}{% endif %}{% if b.gonderim %}<br><span class="ikincil">{{ b.gonderim.zaman|date:"d.m.Y H:i" }} gönderildi</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p>Bu filtrelere uyan defter yok.</p>{% endif %}
+{% endblock %}
