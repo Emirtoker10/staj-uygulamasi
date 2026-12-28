@@ -101,5 +101,5 @@ Komut, hocaya gönderilecek bağlantıyı yazar. Demoyu ilk hâline döndürmek 
 ## Sorulursa
 
 - **Yaz başvurusu neden aralıkta açık?** Gerçekte 1 Haziran'da açılır. Demo kendi takviminde tarihi öne alır; yönetici de panelden aynısını yapabilir.
-- **Kaşe ve imzayı sistem denetliyor mu?** Henüz hayır; komisyon belgede bakar. Yapay zekâ ön incelemesi (Adım 10) yapılmadı.
+- **Kaşe ve imzayı sistem denetliyor mu?** Gemini anahtarı tanımlıysa "Belgeyi yapay zekâyla kontrol et" düğmesi kaşe ve imzaya da bakar. Sonuç öneridir, kararı komisyon verir.
 - **Gerçek kullanıma hazır mı?** Hayır. Gerekenler: [belgeler/canliya_alma.md](belgeler/canliya_alma.md).

@@ -12,7 +12,7 @@ from denetim.motor import sadelestir
 from hesaplar.models import Kullanici
 from hesaplar.yetki import rol_gerekli
 
-from . import buro
+from . import buro, onkontrol
 from .inceleme import incele
 from .models import Basvuru, Belge, BuroGonderimi, Donem, StajNo
 from .surec import ilet, karar_ver, verilebilecek_kararlar
@@ -64,6 +64,8 @@ def _sayfa(istek, b, inceleme, hata="", aciklama=""):
     kabul = next(s for s in belgeler if s.tur == Belge.Tur.KABUL)
     secilen = next((s for s in belgeler if str(s.pk) == istek.GET.get("belge")), kabul)
     return render(istek, "basvuru/inceleme.html", {
+        "on": onkontrol.sonuc(secilen),
+        "on_belge": secilen if onkontrol.acik() and secilen.tur == Belge.Tur.KABUL and istek.user.rol == Rol.KOMISYON else None,
         "b": b, "i": inceleme, "belgeler": belgeler, "secilen": secilen, "hata": hata, "aciklama": aciklama,
         "kararlar": [k.value for k in verilebilecek_kararlar(b)] if istek.user.rol == Rol.KOMISYON else [],
     })

@@ -12,6 +12,7 @@
     <p class="ikincil">{{ secilen.yukleme|date:"d.m.Y H:i" }} yüklendi. <a href="{% url 'belge_ac' secilen.pk %}" target="_blank">Yeni sekmede aç</a></p>
   </section>
   <div>
+  {% include "basvuru/on_kontrol.html" %}
   {% if i %}
     {% if i.kararlar %}<div class="kutu hatali"><strong>Kararınız gerekiyor</strong><ul>{% for m in i.kararlar %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
     {% if i.notlar %}<div class="kutu"><strong>Bakmanız gerekenler</strong><ul>{% for m in i.notlar %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
@@ -20,7 +21,7 @@
     {% for s in i.bakilacak %}<tr><th scope="row">{{ s.no }}. {{ s.ad }}</th><td>{% if s.durum == "hatali" %}<strong class="hata">Hatalı.</strong> {% endif %}{% if s.deger %}{{ s.deger }}<br>{% endif %}{% for m in s.mesajlar %}{{ m }} {% endfor %}</td></tr>{% endfor %}
     </tbody></table></div>
     <h2>Kurala uygun maddeler</h2>
-    <p class="ikincil">Sistemdeki bilgiler kurallara uygun. Belgede yazanlar henüz otomatik okunmuyor; aynı olup olmadığına bakın.</p>
+    <p class="ikincil">Sistemdeki bilgiler kurallara uygun. {% if not on %}Belgede yazanların aynı olup olmadığına bakın.{% endif %}</p>
     <div class="tablo"><table><tbody>
     {% for s in i.uygun %}<tr><th scope="row">{{ s.no }}. {{ s.ad }}</th><td>{{ s.deger }}</td></tr>{% endfor %}
     </tbody></table></div>

@@ -40,5 +40,6 @@ urlpatterns = [
     path("<int:pk>/ek-3/", views.ek3, name="basvuru_ek3"),
     path("<int:pk>/yukle/<str:tur>/", views.belge_yukle, name="belge_yukle"),
     path("belge/<int:pk>/", views.belge_ac, name="belge_ac"),
+    path("belge/<int:pk>/on-kontrol/", views.on_kontrol, name="on_kontrol"),
     path("<int:pk>/sil/", views.sil, name="basvuru_sil"),
 ]

@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
@@ -13,7 +14,7 @@ from denetim.ayar import ayari_yukle
 from hesaplar.models import Kullanici
 from hesaplar.yetki import rol_gerekli
 
-from . import surec
+from . import onkontrol, surec
 from .belge import adimlar, belge_durumu, yukle
 from .ek1 import ek1_uret
 from .ek2 import ek2_uret
@@ -107,7 +108,9 @@ def ozet(istek, pk):
 
 def _ozet_sayfasi(istek, basvuru, denetim, hatali_tur=None, belge_hatasi=None):
     belgeler = belge_durumu(basvuru, denetim.staj_gunu)
+    kabul = next((d["surumler"][0] for d in belgeler if d["tur"] == Belge.Tur.KABUL and d["surumler"]), None)
     return render(istek, "basvuru/ozet.html", {
+        "on": kabul and onkontrol.sonuc(kabul), "on_belge": kabul if onkontrol.acik() else None,
         "adimlar": adimlar(basvuru, belgeler),
         "basvuru": basvuru, "denetim": denetim, "evrak": gerekli_evrak(basvuru),
         "belgeler": belgeler, "hatali_tur": hatali_tur, "belge_hatasi": belge_hatasi,
@@ -201,6 +204,24 @@ def belge_ac(istek, pk):
         basvuru__ogrenci__in=Kullanici.objects.gorebilecegi_ogrenciler(istek.user))
     ad = f"{belge.get_tur_display()}_{belge.basvuru.ogrenci.ogrenci_no}_Staj-{belge.basvuru.staj_no}_v{belge.surum}.pdf"
     return FileResponse(belge.dosya.open(), content_type="application/pdf", filename=ad.replace(" ", "-"))
+
+
+@login_required
+@require_POST
+def on_kontrol(istek, pk):
+    """Kabul formunu Gemini'ye okutur. İstek uzun sürebilir; bu sırada veritabanı kilitlenmez."""
+    belge = get_object_or_404(
+        Belge.objects.select_related("basvuru"), pk=pk, tur=Belge.Tur.KABUL,
+        basvuru__ogrenci__in=Kullanici.objects.gorebilecegi_ogrenciler(istek.user))
+    if not onkontrol.acik() or istek.user.rol not in (Kullanici.Rol.OGRENCI, Kullanici.Rol.KOMISYON):
+        raise Http404
+    try:
+        onkontrol.calistir(belge)
+    except onkontrol.OnKontrolHatasi as hata:
+        messages.error(istek, str(hata))
+    if istek.user.rol == Kullanici.Rol.OGRENCI:
+        return redirect(reverse("basvuru_ozet", args=[belge.basvuru_id]) + "#belgeler")
+    return redirect(f"{reverse('inceleme', args=[belge.basvuru_id])}?belge={belge.pk}")
 
 
 @ogrenciye_ozel

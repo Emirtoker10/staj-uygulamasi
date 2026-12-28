@@ -254,6 +254,22 @@ class Belge(models.Model):
         return f"{self.basvuru} · {self.get_tur_display()} · {self.surum}. sürüm"
 
 
+class OnKontrol(models.Model):
+    """Yapay zekânın bir belge sürümünde okudukları. Karşılaştırma onkontrol.py'dedir."""
+
+    belge = models.OneToOneField(Belge, models.CASCADE, related_name="on_kontrol")
+    okunan = models.JSONField()
+    model = models.CharField(max_length=80)
+    zaman = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "ön inceleme"
+        verbose_name_plural = "ön incelemeler"
+
+    def __str__(self):
+        return str(self.belge)
+
+
 class Islem(models.Model):
     """Başvurunun geçmişi: kim, ne zaman, ne yaptı, neden? Kayıtlar değiştirilmez."""
 

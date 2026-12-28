@@ -1,0 +1,19 @@
+{% load static %}
+{# on: onkontrol.sonuc, on_belge: okutulabilecek belge #}
+{% if on %}
+<div class="kutu on-kontrol">
+  <strong>Yapay zekâ ön incelemesi</strong>
+  {% if on.farkli %}<p>{{ on.farkli|length }} noktaya bakın:</p>
+  <ul>{% for no, ad, metin in on.farkli %}<li><strong>{{ no }}. {{ ad }}:</strong> {{ metin }}</li>{% endfor %}</ul>
+  {% else %}<p>Belgede okunanlar sistemdeki bilgilerle aynı; kaşe ve imzalar görünüyor.</p>{% endif %}
+  {% if on.uygun and on.farkli %}<details><summary>Uygun görünen {{ on.uygun|length }} madde</summary><p>{% for no, ad in on.uygun %}{{ no }}. {{ ad }}{% if not forloop.last %}, {% endif %}{% endfor %}</p></details>{% endif %}
+  <p class="ikincil">Yanlış okuyabilir; karar komisyonundur. {{ on.kayit.zaman|date:"d.m.Y H:i" }}, {{ on.kayit.model }}</p>
+</div>
+{% elif on_belge %}
+<form method="post" action="{% url 'on_kontrol' on_belge.pk %}" class="on-kontrol">{% csrf_token %}
+  <p>Yapay zekâ belgeyi okuyup formdaki bilgilerle karşılaştırabilir. Belge bunun için Google Gemini'ye gönderilir; <strong>gerçek kişilere ait belge yüklemeyin</strong>.</p>
+  <div class="islemler"><button class="duz">Belgeyi yapay zekâyla kontrol et</button></div>
+  <p role="status" hidden>Belge okunuyor. Bir dakikayı bulabilir; sayfa kendiliğinden yenilenecek.</p>
+</form>
+<script src="{% static 'on_kontrol.js' %}" defer></script>
+{% endif %}

@@ -124,6 +124,16 @@ Son güncelleme: 23.12.2026
 **Bitti sayılır:** Öğrenci belgeyi yeniden yükleyebiliyor, eski sürüm kaybolmuyor.
 
 ### [ ] Adım 10. Otomatik ön inceleme
+**28.12.2026: kod hazır ve ölçüldü; hata oranının kabulü bekliyor.** 12 uydurma belgede `gemini-3.5-flash-lite`: alan okuma 244/252, form, kaşe ve imza kararı 60/60. İstek metni aynı belgelerle bir kez düzeltildi (öncesi 245/252 ve 57/60), bu yüzden sonuç biraz iyimser olabilir. Boş bırakılan bir E/H alanını dolu okuyabiliyor.
+
+Yerel model yerine Gemini API kullanılıyor (`basvuru/onkontrol.py`), Adım 3'e gerek kalmadı. Ölçüm: `python poc/gemini_olc.py`.
+
+- Kuyruk yok: öğrenci ya da komisyon düğmeye basınca belge bir kez okunur, sonuç saklanır.
+- Model yalnızca okur, karşılaştırmayı kod yapar. Beklenen değerler modele gönderilmez.
+- Belge Google'a gider; ücretsiz sürümde Google içeriği kullanabilir. Bu yüzden yalnızca uydurma belgeyle, demoda kullanılır.
+
+İlk plan:
+
 - Önce ertelenen Adım 3 tamamlanır.
 - İnceleme arka planda, kuyrukta çalışır.
 - Modelin baktığı maddeler: belge türü (0; yaz ve dönem içi formu ayrı), başlık kutusu (25), kaşe ve imzalar (19, 20, 22).

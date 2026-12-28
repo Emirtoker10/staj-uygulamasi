@@ -12,8 +12,11 @@ Ortam değişkenleri:
     STAJ_EPOSTA_PORT       587 (STARTTLS, varsayılan) ya da 465 (SSL)
     STAJ_EPOSTA_KULLANICI, STAJ_EPOSTA_PAROLA
     STAJ_EPOSTA_GONDEREN   gönderen adresi; boşsa kullanıcı adı
+    STAJ_GEMINI_ANAHTARI   belge ön incelemesi için; boşsa gemini_anahtari.txt okunur, o da yoksa özellik kapalıdır
+    STAJ_GEMINI_MODELLERI  virgülle ayrılmış; kotası dolan modelden sonrakine geçilir
 """
 import os
+import sys
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -108,6 +111,13 @@ EMAIL_HOST_USER = os.environ.get("STAJ_EPOSTA_KULLANICI", "")
 EMAIL_HOST_PASSWORD = os.environ.get("STAJ_EPOSTA_PAROLA", "")
 EMAIL_TIMEOUT = 10  # saniye; sunucu yanıt vermezse sayfa takılı kalmasın
 DEFAULT_FROM_EMAIL = f"Staj Uygulaması <{os.environ.get('STAJ_EPOSTA_GONDEREN') or EMAIL_HOST_USER or 'staj@example.com'}>"
+
+# Belge ön incelemesi (basvuru/onkontrol.py). Testler dışarıya istek göndermesin diye anahtar okunmaz.
+_anahtar_dosyasi = BASE_DIR / "gemini_anahtari.txt"
+GEMINI_ANAHTARI = "" if "test" in sys.argv else (os.environ.get("STAJ_GEMINI_ANAHTARI") or (
+    _anahtar_dosyasi.read_text(encoding="utf-8-sig") if _anahtar_dosyasi.is_file() else "")).strip()
+GEMINI_MODELLERI = [m.strip() for m in os.environ.get(
+    "STAJ_GEMINI_MODELLERI", "gemini-3.5-flash-lite,gemini-3.8-flash").split(",") if m.strip()]
 
 LANGUAGE_CODE = "tr"
 TIME_ZONE = "Europe/Istanbul"

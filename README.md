@@ -44,6 +44,12 @@ $env:STAJ_ADRES = "http://127.0.0.1:8000"
 
 Gönderilemeyen bildirimler `/yonetim/` sayfasındaki "Bildirimler" listesinden yeniden gönderilir.
 
+## Yapay zekâ ön incelemesi
+
+Yüklenen kabul formunu Gemini'ye okutur, sistemdeki bilgilerle karşılaştırır. Açmak için Google AI Studio'dan alınan API anahtarını proje klasöründeki `gemini_anahtari.txt` dosyasına yazın ve uygulamayı yeniden başlatın. Dosya yoksa özellik görünmez. Dosya depoya ve yayın paketine girmez.
+
+Belge Google'a gönderilir; gerçek öğrenci belgesiyle kullanmayın.
+
 ## Klasörler
 
 | Klasör | İçerik |
@@ -60,6 +66,6 @@ Gönderilemeyen bildirimler `/yonetim/` sayfasındaki "Bildirimler" listesinden 
 | `test_belgeleri/` | Sentetik EK-1 belgeleri ve beklenen sonuçlar |
 | `medya/` | Yüklenen belgeler, staj defterleri, sicil fişleri ve büroya giden listeler; ilk yüklemede oluşur, depoya girmez |
 | `demo_verisi/`, `yedekler/` | Demo ortamı ve yedekler; depoya girmez |
-| `poc/` | Ertelenen yapay zekâ denemesi |
+| `poc/` | Yapay zekâ ön incelemesinin ölçüm betikleri |
 
 Yol haritası [PLAN.md](PLAN.md), gerçek kullanım için gerekenler [belgeler/canliya_alma.md](belgeler/canliya_alma.md) dosyasındadır. Depoya gerçek kişisel veri konmaz.
