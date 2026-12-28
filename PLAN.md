@@ -230,8 +230,13 @@ Aşama 4 ve 5, teslim tarihine zaman kalırsa yapılır.
 
 ## Aşama 5: Bilgi portalı ve chatbot
 
-### [ ] Adım 18. Bilgi portalı
-- Yönerge, evraklar, takvim, sık sorulan sorular, adım adım rehber.
+### [x] Adım 18. Bilgi portalı, küçük sürüm (28.12.2026, `bilgi/`)
+- Yönerge, evraklar, takvim, sık sorulan sorular, adım adım rehber: hepsi giriş yapınca görünen "Staj bilgileri" sayfasında.
+- Komisyon rehberi, soruları ve belgeleri siteden ekler, değiştirir, sıralar, yayından kaldırır. Her bölümün içeriği ayrıdır.
+- Takvim elle yazılmaz; başvuruları denetleyen kayıtlardan gelir ve yönetim panelinden yönetici günceller.
+- Boş sayfada "Hazır içeriği ekle" düğmesi, yönerge ve El Kitabı'ndan hazırlanmış ilk içeriği koyar (`bilgi/baslangic.py`). Kaynakların çeliştiği yerde aşağıdaki kararlar yazıldı. **İçeriği hoca henüz okumadı.**
+- El Kitabı portala konmadı: belge süresi (15 gün) ve defter teslimi (2 ay) uygulamadaki kurallarla çelişiyor.
+- Küçük sürümde olmayanlar: arama, giriş yapmadan okuma, değişiklik geçmişi.
 
 **Bitti sayılır:** İçeriği hoca kendisi güncelleyebiliyor.
 

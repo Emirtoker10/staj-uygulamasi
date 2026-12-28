@@ -1,0 +1,16 @@
+{% extends "taban.html" %}
+{% block baslik %}Bilgi sayfasını düzenle · {% endblock %}
+{% block icerik %}
+<p><a href="{% url 'bilgi' %}">Staj bilgileri</a></p>
+<h1>Bilgi sayfasını düzenle</h1>
+<p>Değişiklikler kaydedince öğrencilere hemen görünür. Takvim buradan değişmez; başvuruları denetleyen tarihlerle aynıdır ve yönetici, yönetim panelinden günceller.</p>
+{% if bos %}<form class="kutu" method="post" action="{% url 'bilgi_baslangic' %}">{% csrf_token %}<p>Sayfa boş. Yönerge ve Staj El Kitabı'ndan hazırlanmış rehber, sorular ve belgelerle başlayabilirsiniz.</p><button class="dugme">Hazır içeriği ekle</button></form>{% endif %}
+{% for tur, ad, kayitlar in gruplar %}
+<h2>{{ ad }}</h2>
+{% if kayitlar %}<div class="tablo"><table>
+  <thead><tr><th>Sıra</th><th>Başlık</th><th>Güncelleme</th></tr></thead>
+  <tbody>{% for i in kayitlar %}<tr><td>{{ i.sira }}</td><td><a href="{% url 'bilgi_degistir' i.pk %}">{{ i.baslik }}</a>{% if not i.yayinda %} <strong>(yayında değil)</strong>{% endif %}</td><td>{{ i.guncelleme|date:"d.m.Y" }}{% if i.guncelleyen %}<br><span class="ikincil">{{ i.guncelleyen }}</span>{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>{% endif %}
+<p><a class="duz" href="{% url 'bilgi_ekle' tur %}">{% if tur == "sss" %}Soru ekle{% elif tur == "belge" %}Belge ekle{% else %}Adım ekle{% endif %}</a></p>
+{% endfor %}
+{% endblock %}

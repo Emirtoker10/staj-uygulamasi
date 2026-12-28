@@ -1,0 +1,11 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ kayit.get_tur_display }} · {% endblock %}
+{% block icerik %}
+<div class="dar">
+<p><a href="{% url 'bilgi_duzenle' %}">Bilgi sayfasını düzenle</a></p>
+<h1>{% if kayit.pk %}{{ kayit.get_tur_display }} düzenle{% else %}{{ kayit.get_tur_display }} ekle{% endif %}</h1>
+{% if kayit.pk and kayit.dosya %}<p>Yüklü dosya: <a href="{% url 'bilgi_dosya' kayit.pk %}" target="_blank">{{ kayit.uzanti }} dosyasını aç</a></p>{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_div }}<button class="dugme">Kaydet</button></form>
+{% if kayit.pk %}<form class="islemler" method="post" action="{% url 'bilgi_sil' kayit.pk %}" onsubmit="return confirm('Bu kayıt silinecek ve geri getirilemeyecek. Emin misiniz?')">{% csrf_token %}<button class="duz">Sil</button></form>{% endif %}
+</div>
+{% endblock %}

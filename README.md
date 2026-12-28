@@ -51,6 +51,7 @@ Gönderilemeyen bildirimler `/yonetim/` sayfasındaki "Bildirimler" listesinden 
 | `config/` | Django ayarları ve adresler |
 | `hesaplar/` | Kullanıcılar, giriş, roller ve yetki |
 | `basvuru/` | Staj başvurusu formu, evrak listesi, doldurulmuş kabul formu, EK-2 ve EK-3 çıktıları, imzalı belge yükleme, komisyon incelemesi, kararları, bildirimler, staj bürosuna gönderim, staj defteri, sicil fişi ve staj sonucu |
+| `bilgi/` | Bilgi portalı: rehber, takvim, belgeler ve sık sorulan sorular |
 | `denetim/` | EK-1 kural motoru, akademik takvim ve tatiller |
 | `prompts/` | Alt ajanlara verilen görev metinleri |
 | `templates/`, `static/` | Sayfalar ve stil |

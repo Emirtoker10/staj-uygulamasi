@@ -62,7 +62,11 @@ Yüklenecek hazır belgeler `demo_verisi/belgeler/` klasöründedir.
 - Öğrenci penceresini yenileyin: sonuç var, sicil fişi yok.
 - "Sonuçlar"da durumu "Kabul edildi" yapıp Excel'i indirin.
 
-**8. Yönetici (isteğe bağlı)**
+**8. Bilgi portalı**
+- Öğrenci penceresinde "Staj bilgileri"ni açın: rehber, takvim, belgeler ve sorular.
+- Komisyon penceresinde aynı sayfada "İçeriği düzenle"ye basıp bir soru ekleyin. Öğrenci penceresini yenileyince görünür.
+
+**9. Yönetici (isteğe bağlı)**
 - Yönetim panelinde takvimi, "Yarıyıllar"ı, "Bölüm ayarları"nı, "Şablonlar"ı ve "Bildirimler"i gösterin.
 
 ## Hazır başvurular

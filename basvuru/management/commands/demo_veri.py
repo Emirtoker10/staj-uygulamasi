@@ -15,6 +15,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from bilgi.baslangic import ekle as bilgi_ekle
 from basvuru import buro, defter, sonuc, surec
 from basvuru.belge import yukle
 from basvuru.demo_belge import defter_sayfasi, imzala, sicil_fisi
@@ -58,6 +59,7 @@ class Command(BaseCommand):
             self.kisiler()
             self.takvim()
             self.basvurular()
+            bilgi_ekle(self.bolum, self.uye)
         self.stdout.write("Demo verisi hazır. Senaryo: DEMO.md")
 
     def kisiler(self):

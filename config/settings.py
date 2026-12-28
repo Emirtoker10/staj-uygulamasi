@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "hesaplar",
     "denetim",
     "basvuru",
+    "bilgi",
 ]
 
 MIDDLEWARE = [

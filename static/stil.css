@@ -106,3 +106,12 @@ td input[type=checkbox], th input[type=checkbox] { width: 18px; height: 18px; ac
 .isaret input:not([type=radio]) { flex: 1 1 220px; width: auto; }
 .isaret .duz { padding: 9px 14px; }
 .defter-sayfasi { display: block; width: 100%; height: auto; border: 1px solid var(--cizgi); background: #fff; }
+.icindekiler { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 16px 0; }
+.rehber { padding-left: 22px; }
+.rehber > li { margin-bottom: 22px; }
+.rehber h3 { margin: 0 0 6px; }
+details { border-bottom: 1px solid var(--cizgi); padding: 10px 0; }
+summary { cursor: pointer; font-weight: 600; }
+summary:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
+.dar input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--vurgu); }
+a.duz { display: inline-block; text-decoration: none; }
