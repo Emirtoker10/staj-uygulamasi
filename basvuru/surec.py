@@ -17,13 +17,15 @@ KARARLAR = {
 
 
 def verilebilecek_kararlar(b):
+    if b.sonuclandi:
+        return []
     return [tur for tur, (asamalar, _) in KARARLAR.items() if b.asama in asamalar]
 
 
 def _gecir(b, tur, yeni, kisi, aciklama=""):
     """Aşama bu arada değişmişse hiçbir şey yazmaz."""
     with transaction.atomic():
-        if not Basvuru.objects.filter(pk=b.pk, asama=b.asama).update(asama=yeni):
+        if not Basvuru.objects.filter(pk=b.pk, asama=b.asama, kabul_gun__isnull=True).update(asama=yeni):
             raise ValidationError("Başvurunun durumu bu arada değişti. Sayfayı yenileyin.")
         b.asama = yeni
         islem = Islem.objects.create(basvuru=b, tur=tur, kisi=kisi, aciklama=aciklama)

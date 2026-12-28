@@ -1,0 +1,12 @@
+{% autoescape off %}Merhaba {{ b.ogrenci.danisman }},
+
+{% if b.ret_gun %}Danışmanı olduğunuz {{ b.ogrenci }} ({{ b.ogrenci.ogrenci_no }}) için daha önce tamamlandığı bildirilen stajın ({{ b.get_staj_no_display }}) sonucu değişti: {{ b.sonuc_metni }}. Not girdiyseniz lütfen düzeltin.{% else %}Danışmanı olduğunuz {{ b.ogrenci }} ({{ b.ogrenci.ogrenci_no }}) zorunlu stajını ({{ b.get_staj_no_display }}) tamamladı. Not girişini yapabilirsiniz.{% endif %}
+
+Firma: {{ b.firma }}
+Tarihler: {{ b.baslama|date:"d.m.Y" }} – {{ b.bitis|date:"d.m.Y" }}
+
+Sistemde sonuçlanan stajları:
+{% for ad, gun in toplamlar %}- {{ ad }}: kabul edilen {{ gun }} iş günü
+{% endfor %}
+Staj: {{ adres }}
+{% endautoescape %}

@@ -15,14 +15,14 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from basvuru import buro, defter, surec
+from basvuru import buro, defter, sonuc, surec
 from basvuru.belge import yukle
-from basvuru.demo_belge import defter_sayfasi, imzala
+from basvuru.demo_belge import defter_sayfasi, imzala, sicil_fisi
 from basvuru.ek1 import ek1_uret
 from basvuru.ek2 import ek2_uret
 from basvuru.kontrol import denetle_basvuru
 from basvuru.models import (Basvuru, Belge, Bildirim, BuroGonderimi, Defter, DefterDosyasi, DefterSayfasi, Donem,
-                            Islem)
+                            Islem, SicilFisi)
 from denetim.ayar import ayari_yukle
 from denetim.models import DenetimAyari, StajDonemi
 from denetim.motor import baslama_gunu_sorunu, bitis_oner, is_gunleri, son_yukleme
@@ -32,7 +32,7 @@ Tur = Islem.Tur
 OGRENCILER = [("202313709901", "Deniz", "Örnek"), ("202313709902", "Ege", "Çağlı"), ("202413709903", "Lina", "Örnek"),
               ("202313709904", "Mert", "Deneme"), ("202313709905", "Selin", "Deneme"), ("202313709906", "Kaan", "Örnek"),
               ("202313709907", "Zeynep", "Deneme"), ("202313709908", "Arda", "Örnek"), ("202313709909", "Naz", "Deneme"),
-              ("202313709910", "Ceren", "Örnek")]
+              ("202313709910", "Ceren", "Örnek"), ("202313709911", "Bora", "Deneme")]
 KATKI = {"ucret": True, "devlet_katkisi": True, "ucret_tutari": 15000, "vergi_no": "1234567890", "vergi_dairesi": "Karesi",
          "banka": "Örnek Bank", "iban": "TR330006100519786457841326", "firma_sgk_no": "2 6201 01 01 1234567 010 01-23"}
 
@@ -174,7 +174,6 @@ class Command(BaseCommand):
         self.belge(selin, 6, kase=False)
         self.gonder(selin, 6)
         self.karar(selin, Tur.DUZELTME, 5, "İşyeri kaşesi eksik. Kaşeletip yeniden yükleyin.")
-        self.ceren()
 
         self.dosya("selin_duzeltilmis.pdf", imzala(ek1_uret(selin, self.ayar.staj_gunu), selin, self.bugun))
 
@@ -199,15 +198,31 @@ class Command(BaseCommand):
         self._geriye_al(surec.ilet(zeynep, ContentFile(onayli, "onayli.pdf"), self.uye), 13, 11)
         zeynep.belgeler.filter(tur=Belge.Tur.ONAYLI).update(yukleme=self.zaman(13, 11))
 
-    def ceren(self):
-        """Stajı bitmiş, defterini göndermiş öğrenci. Defterin 8. sayfasında kaşe yok; düzeltilmişi hazır."""
+        # Ceren: defterini göndermiş; 8. sayfada kaşe yok, düzeltilmişi ve sicil fişi hazır.
+        self.bitmis_staj("Ceren", "Doğu Yazılım A.Ş.", kasesiz=8)
+        # Bora: staj sonuçlanmış, danışmana bildirilmiş.
+        bora = self.bitmis_staj("Bora", "Yıldız Yazılım Ltd. Şti.")
+        self._geriye_al(defter.karar_ver(bora.defter, "kabul", self.uye, "", str(bora.son_islem.pk)), 1, 10)
+        notlar = {alan: "A" for alan, _ in SicilFisi.OLCUTLER}
+        fis = sonuc.sicil_yukle(bora, ContentFile(self.sicil(bora, notlar), "sicil.pdf"), notlar, self.uye, self.bugun)
+        SicilFisi.objects.filter(pk=fis.pk).update(yukleme=self.zaman(1, 11))
+        Islem.objects.filter(basvuru=bora, tur=Tur.SICIL).update(zaman=self.zaman(1, 11))
+        bora = Basvuru.objects.get(pk=bora.pk)
+        self._geriye_al(sonuc.sonuclandir(bora, 20, self.uye, "", str(bora.son_islem.pk), self.ayar, self.bugun), 1, 12)
+
+    @staticmethod
+    def sicil(b, notlar):
+        return sicil_fisi(b, [(ad, notlar[alan]) for alan, ad in SicilFisi.OLCUTLER])
+
+    def bitmis_staj(self, ad, firma, kasesiz=None):
+        """Stajı bitmiş, defterini göndermiş öğrenci. `kasesiz` sayfa varsa düzeltilmişi ve sicil fişi dosya olarak hazırlanır."""
         gunler = (0, 1, 2)
         for i in range(40, 120):
             baslama = self.bugun - timedelta(i)
             bitis = self._uygun(baslama, gunler) and bitis_oner(baslama, False, self.ayar, gunler)
             if bitis and bitis <= self.bugun - timedelta(4):
                 break
-        b = self.basvuru("Ceren", "Doğu Yazılım A.Ş.", donem=Donem.DONEM_ICI, calisma_gunleri=list(gunler), ders_cakismasi=False,
+        b = self.basvuru(ad, firma, donem=Donem.DONEM_ICI, calisma_gunleri=list(gunler), ders_cakismasi=False,
                          yaz_ogretimi=None, firma_sgk_no="2 6201 01 01 1234567 010 01-23", baslama=baslama)
         ilk = (self.bugun - son_yukleme(baslama, self.ayar)).days + 5
         self.belge(b, ilk)
@@ -221,20 +236,24 @@ class Command(BaseCommand):
 
         gun_listesi = [g for g in (baslama + timedelta(i) for i in range((b.bitis - baslama).days + 1))
                        if is_gunleri(g, g, False, self.ayar, gunler)]
-        vlog = "https://video.example/ceren-staj"
+        vlog = f"https://video.example/{ad.lower()}-staj"
         with pymupdf.open() as pdf:
             defter_sayfasi(pdf, b, 1)
             for no, gun in enumerate(gun_listesi, 2):
-                defter_sayfasi(pdf, b, no, gun, kase=no != 8, vlog=vlog if gun == b.bitis else "")
+                defter_sayfasi(pdf, b, no, gun, kase=no != kasesiz, vlog=vlog if gun == b.bitis else "")
             icerik = pdf.tobytes(garbage=4, deflate=True)
-        with pymupdf.open() as pdf:
-            defter_sayfasi(pdf, b, 8, gun_listesi[6])
-            self.dosya("ceren_defter_sayfa_8.pdf", pdf.tobytes(garbage=4, deflate=True))
+        if kasesiz:
+            with pymupdf.open() as pdf:
+                defter_sayfasi(pdf, b, kasesiz, gun_listesi[kasesiz - 2])
+                self.dosya(f"{ad.lower()}_defter_sayfa_{kasesiz}.pdf", pdf.tobytes(garbage=4, deflate=True))
+            notlar = dict(zip([alan for alan, _ in SicilFisi.OLCUTLER], "ABABA"))
+            self.dosya(f"{ad.lower()}_sicil_fisi.pdf", self.sicil(b, notlar))
         defter.yukle(b, ContentFile(icerik, "defter.pdf"), self.ayar, self.bugun - timedelta(2))
         self._geriye_al(defter.gonder(b, vlog, self.bugun - timedelta(2)), 2, 15)
         DefterDosyasi.objects.update(yukleme=self.zaman(2, 14))
         DefterSayfasi.objects.update(yukleme=self.zaman(2, 14))
         Defter.objects.update(degisim=self.zaman(2, 14))
+        return Basvuru.objects.get(pk=b.pk)
 
     def _uygun(self, gun, gunler):
         donem = self.ayar.donemler.get(gun.year)

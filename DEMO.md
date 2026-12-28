@@ -56,7 +56,13 @@ Yüklenecek hazır belgeler `demo_verisi/belgeler/` klasöründedir.
 - Öğrenci penceresinde Ceren olarak girin, onaylı stajın sayfasından "Staj defteri"ni açın. Yalnızca 8. sayfa istenir; `ceren_defter_sayfa_8.pdf` dosyasını yükleyip gönderin.
 - Komisyon penceresinde defter doğrudan yenilenen sayfada açılır. "Defteri kabul et"e basın.
 
-**7. Yönetici (isteğe bağlı)**
+**7. Sicil fişi ve sonuç (Ceren)**
+- Komisyon penceresinde "Sonuçlar" sayfasından Ceren'i açın. `ceren_sicil_fisi.pdf` dosyasını seçip notları fişteki gibi girin (A, B, A, B, A) ve kaydedin.
+- Kabul edilen gün 20 iken "Stajı sonuçlandır"a basın. Terminalde öğrenciye giden sonuç ve danışmana giden not girişi e-postası görünür.
+- Öğrenci penceresini yenileyin: sonuç var, sicil fişi yok.
+- "Sonuçlar"da durumu "Kabul edildi" yapıp Excel'i indirin.
+
+**8. Yönetici (isteğe bağlı)**
 - Yönetim panelinde takvimi, "Yarıyıllar"ı, "Bölüm ayarları"nı, "Şablonlar"ı ve "Bildirimler"i gösterin.
 
 ## Hazır başvurular
@@ -71,7 +77,8 @@ Yüklenecek hazır belgeler `demo_verisi/belgeler/` klasöründedir.
 | Selin | Düzeltme istendi | Eksik kaşe; `selin_duzeltilmis.pdf` ile yeniden gönderilebilir |
 | Kaan | Onaylı | Devlet katkısı, EK-2, büroya gönderilmeyi bekliyor |
 | Zeynep | Onaylı | Bütün yol tamamlanmış |
-| Ceren | Onaylı, stajı bitmiş | Staj defteri incelemesi |
+| Ceren | Onaylı, stajı bitmiş | Defter incelemesi, sicil fişi ve sonuç |
+| Bora | Staj sonuçlanmış | Danışmana kadar tamamlanan yol |
 | Arda | Reddedildi | Uygun olmayan işyeri |
 
 ## Sorulursa

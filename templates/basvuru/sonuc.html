@@ -1,0 +1,50 @@
+{% extends "taban.html" %}
+{% block baslik %}{{ b.ogrenci }} sonucu · {% endblock %}
+{% block genislik %} genis{% endblock %}
+{% block icerik %}
+<p><a href="{% url 'sonuclar' %}">Staj sonuçları</a></p>
+<h1>{{ b.ogrenci }}, {{ b.get_staj_no_display }}</h1>
+<p>{{ b.ogrenci.ogrenci_no }} · {{ b.firma }} · {{ b.baslama|date:"d.m.Y" }} – {{ b.bitis|date:"d.m.Y" }} · Danışman: {{ b.ogrenci.danisman|default:"atanmamış" }}</p>
+<div class="yan-yana">
+  <section class="belge-bak" aria-label="Sicil fişi">
+    <h2>Sicil fişi (gizli)</h2>
+    <p class="ikincil">Fişi ve notları yalnızca komisyon görür; öğrenciye, danışmana ve yöneticiye gösterilmez.</p>
+    {% if fis %}<iframe src="{% url 'sicil_ac' fis.pk %}" title="Sicil fişi, {{ fis.surum }}. sürüm"></iframe>
+    <p class="ikincil">{{ fis.yukleme|date:"d.m.Y H:i" }} · {{ fis.kisi }} · <a href="{% url 'sicil_ac' fis.pk %}" target="_blank">Yeni sekmede aç</a></p>{% endif %}
+    {% if sicil_hatasi %}<p class="errorlist" role="alert">{{ sicil_hatasi }}</p>{% endif %}
+    <details{% if not fis or sicil_hatasi %} open{% endif %}><summary>{% if fis %}Fişi ya da notları değiştir{% else %}Zarftan çıkan fişi yükleyin{% endif %}</summary>
+    <form method="post" enctype="multipart/form-data" action="{% url 'sicil_yukle' b.pk %}">{% csrf_token %}
+      <label for="sicil">{% if fis %}Yeni tarama (PDF, yalnızca notlar değişecekse boş bırakın){% else %}Taranmış sicil fişi (PDF){% endif %}</label>
+      <input type="file" id="sicil" name="dosya" accept="application/pdf,.pdf"{% if not fis %} required{% endif %}>
+      {% for alan, ad, secili in olcutler %}<label for="n-{{ alan }}">{{ ad }}</label>
+      <select id="n-{{ alan }}" name="{{ alan }}" required><option value="">Seçin</option>{% for h, had in harfler %}<option value="{{ h }}"{% if h == secili %} selected{% endif %}>{{ had }}</option>{% endfor %}</select>{% endfor %}
+      <div class="islemler"><button class="{% if fis %}duz{% else %}dugme{% endif %}">Sicil fişini kaydet</button></div>
+    </form></details>
+  </section>
+  <div>
+    <h2>Durum</h2>
+    <dl>
+      <dt>Yapılacak gün</dt><dd>{{ tam }} iş günü</dd>
+      <dt>Defter</dt><dd>{% if defter %}<a href="{% url 'defter_inceleme' b.pk %}">{{ defter.get_asama_display }}</a>{% else %}Teslim edilmedi{% endif %}</dd>
+      <dt>Başvuru</dt><dd><a href="{% url 'inceleme' b.pk %}">Aç</a></dd>
+      {% if fis %}<dt>Amirin notları</dt><dd>{% for ad, harf in fis.not_listesi %}{{ ad }}: {{ harf }}<br>{% endfor %}</dd>{% endif %}
+    </dl>
+    {% if fis.basarisiz %}<p class="kutu hatali"><strong>Amir en az bir konuda D (başarısız) vermiş.</strong> Karar komisyonundur.</p>{% endif %}
+    {% if b.sonuclandi %}<p class="kutu"><strong>{{ b.sonuc_adi }}</strong> · {{ b.sonuc_islemi.zaman|date:"d.m.Y H:i" }}<br>{{ b.sonuc_metni }}</p>{% endif %}
+    <h2 id="sonuc">{% if b.sonuclandi %}Sonucu değiştir{% else %}Sonuç{% endif %}</h2>
+    {% if hata %}<p class="errorlist" role="alert">{{ hata }}</p>{% endif %}
+    {% if eksikler %}<div class="kutu"><strong>Gün kabul edilmeden önce</strong><ul>{% for m in eksikler %}<li>{{ m }}</li>{% endfor %}</ul><p>Stajın tamamını reddetmek için 0 yazabilirsiniz.</p></div>{% endif %}
+    <form method="post" action="{% url 'sonuc_ver' b.pk %}#sonuc">{% csrf_token %}
+      <input type="hidden" name="son_islem" value="{{ b.son_islem.pk }}">
+      <label for="gun">Kabul edilen iş günü</label>
+      <input type="number" id="gun" name="gun" min="0" max="{{ tam }}" value="{{ gun }}" required aria-describedby="gun-bilgi">
+      <div class="helptext" id="gun-bilgi">En çok {{ tam }}. Kalan günler reddedilmiş sayılır; öğrenci o günler için yeniden başvurur.</div>
+      <label for="aciklama">Gerekçe</label>
+      <textarea id="aciklama" name="aciklama" rows="4" maxlength="1500" aria-describedby="aciklama-bilgi">{{ aciklama }}</textarea>
+      <div class="helptext" id="aciklama-bilgi">Öğrenci bu metni görür; sicil fişindeki notları yazmayın. Tamamı kabul edilirse boş bırakılabilir.</div>
+      <p>Sonuç öğrenciye e-postayla bildirilir. Staj tamamlanınca danışmana da not girişi için haber gider.</p>
+      <button class="dugme">{% if b.sonuclandi %}Sonucu değiştir{% else %}Stajı sonuçlandır{% endif %}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

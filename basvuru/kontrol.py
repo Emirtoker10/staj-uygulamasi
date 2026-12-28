@@ -141,6 +141,11 @@ def denetle_basvuru(b, ayar, bugun):
 
     for no in (1, 2):
         gun = getattr(b, f"onceki_gun_{no}")
+        # Bu stajın önceki sonucu sistemdeyse gün sayısı ondan bellidir.
+        onceki = b.ogrenci.basvurular.filter(staj_no=no, kabul_gun__isnull=False).exclude(pk=b.pk).last() if no == b.staj_no and not b.sonuclandi else None
+        if onceki and (gun or 0) != onceki.toplam_kabul:
+            hata(f"onceki_gun_{no}", f"Sistemde bu stajın kabul edilen günü {onceki.toplam_kabul}; bunu yazın.")
+            continue
         if gun and gun > tam_staj:
             hata(f"onceki_gun_{no}", f"Bir staj {tam_staj} iş günüdür; kabul edilen gün bundan fazla olamaz.")
         elif gun and gun < tam_staj and no == b.staj_no:

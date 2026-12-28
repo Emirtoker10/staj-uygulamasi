@@ -26,7 +26,7 @@
       <li>Vlog en az 10 dakika; ilk, orta ve son günden bölümler var</li>
     </ul>
     <p>Vlog: <a href="{{ d.vlog }}" target="_blank" rel="noopener noreferrer">{{ d.vlog }}</a></p>
-    <p><a href="{% url 'defter_pdf' b.pk %}">Defteri tek PDF olarak indir</a> · <a href="{% url 'inceleme' b.pk %}">Başvuruyu aç</a></p>
+    <p><a href="{% url 'defter_pdf' b.pk %}">Defteri tek PDF olarak indir</a> · <a href="{% url 'inceleme' b.pk %}">Başvuruyu aç</a>{% if user.rol == "komisyon" %} · <a href="{% url 'sonuc' b.pk %}">Sicil fişi ve sonuç</a>{% endif %}</p>
     {% if sorunlular %}<div class="kutu hatali"><strong>Sorunlu sayfalar</strong><ul>{% for s in sorunlular %}<li><a href="?sayfa={{ s.no }}">{{ s.no }}. sayfa</a>: {{ s.sorun }}</li>{% endfor %}</ul>{% if isaretlenebilir %}<p>Öğrenci bunları, siz düzeltme isteyince görür.</p>{% endif %}</div>{% endif %}
     {% if kararlar or hata %}
     <h2 id="karar">Karar</h2>

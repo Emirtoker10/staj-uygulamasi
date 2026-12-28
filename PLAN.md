@@ -184,7 +184,7 @@ Son güncelleme: 23.12.2026
 - Aynı ağdan saatte en çok 60 giriş kodu istenir (`GirisKodu.AG_SINIRI`). Kampüste çok öğrenci tek adresten çıkabileceği için geniş tutuldu. IP adresinin kendisi değil özeti saklanır.
 - Yönetim paneline parolayla giriş kapatıldı; yönetici de e-posta koduyla girer. Bu yüzden yönetici hesabında e-posta zorunludur.
 - `python baslat.py yedekle`: veritabanı ve belgeler tek zip. Yedek şifrelenmez.
-- `python baslat.py demo`: ayrı klasörde on uydurma başvuru. Tarihler kurulduğu güne göre hesaplanır; yaz başvurusu yalnızca demo takviminde erken açılır.
+- `python baslat.py demo`: ayrı klasörde on bir uydurma başvuru. Tarihler kurulduğu güne göre hesaplanır; yaz başvurusu yalnızca demo takviminde erken açılır.
 - KVKK ve sunucu işleri: [belgeler/canliya_alma.md](belgeler/canliya_alma.md).
 - Senaryo, sıfırdan kurulan bir kopyada tarayıcıda baştan sona denendi.
 
@@ -204,7 +204,7 @@ Aşama 4 ve 5, teslim tarihine zaman kalırsa yapılır.
 - **Yarıyıl tarihleri** yönetim panelindeki "Yarıyıllar"dadır. 2026-2027 Bahar 08.02.2027'dir (Öğrenci İşleri takvimi, Mühendislik Fakültesinin olduğu EK-2). 2027-2028 Güz tarihi yayımlanınca eklenmeli; tarih yokken süre uygulanmaz.
 - Sistem PDF'in kapak ve her staj günü için yeterli sayfası olduğuna, vlog bağlantısının biçimine bakar. İmza, kaşe, içerik, son sayfadaki bağlantı ve videonun süresine komisyon bakar.
 - Komisyon sorunlu sayfaları işaretleyip düzeltme ister; öğrenci yalnızca o sayfaları yeniler. Sayfa işaretlenmezse defterin tamamı ya da vlog bağlantısı yenilenir. Yenilenen sayfalar incelemede öne çıkar, eski sürümler silinmez.
-- Defterde "ret" yoktur; stajın başarısız sayılması Adım 17'de ele alınmalı.
+- Defterde "ret" yoktur; stajın reddi sonuçlandırma sayfasındadır (Adım 17).
 
 **Bitti sayılır:** Bir defter yükleme, sayfa düzeltme ve kabul sürecini tamamlıyor.
 
@@ -214,9 +214,15 @@ Aşama 4 ve 5, teslim tarihine zaman kalırsa yapılır.
 
 **Bitti sayılır:** Özetleri hoca örnek defterlerle karşılaştırıp yararlı buldu.
 
-### [ ] Adım 17. Sicil fişi ve tamamlama
+### [x] Adım 17. Sicil fişi ve tamamlama (28.12.2026, `basvuru/sonuc.py`)
 - Sicil fişini hoca yükler, öğrenci göremez.
 - Staj onayı, ortak Excel'e aktarım, danışmana not girişi bildirimi, geçmiş belgelerde arama.
+- **Gizlilik:** Sicil fişini ve amirin beş notunu yalnızca bölümün komisyon üyesi yükler ve görür. Öğrenci, danışman ve yönetici göremez; e-postalara ve Excel'e yazılmaz.
+- **Sonuç:** Komisyon kabul edilen iş gününü yazar, kalanı reddedilmiş sayılır (yönerge md. 7/1-g). Gün kabul etmek için defterin kabulü ve sicil fişi gerekir; defteri gelmeyen staj 0 günle reddedilebilir. Ret ve değişiklikte gerekçe zorunludur.
+- **Eksik günler:** Öğrenci aynı staja yeniden başvurur; kabul edilen gün forma kendiliğinden gelir ve değiştirilemez. Eski başvuru saklanır.
+- **İtiraz** (5 iş günü, dilekçe) sonrası komisyon sonucu değiştirebilir; öğrenci eksik günler için yeniden başvurduysa değiştiremez.
+- **Bildirim:** Sonuç öğrenciye, tamamlanan staj danışmana gider. Danışmanı atanmamış öğrencinin stajı tamamlanamaz.
+- **Arama ve Excel:** "Sonuçlar" sayfasında biten stajlar öğrenci, firma, danışman ve yıla göre aranır, belgeleri açılır. Ekrandaki sonuçlar Excel olarak indirilir; ortak dosyaya elle aktarılır. Ortak Excel'in gerçek düzeni görülmedi, sütunlar hocaya sorulmalı.
 
 **Bitti sayılır:** Bir staj başvurudan danışmana devredilmeye kadar tamamlanıyor.
 

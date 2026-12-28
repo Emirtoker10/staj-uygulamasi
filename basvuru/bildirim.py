@@ -36,6 +36,8 @@ HATIRLATMA_GUNU = 3  # Staj El Kitabı: "başlamasına 3 gün kala"
 
 def bildir(islem):
     """İşlemi ilgilisine bildirir. İşlemin kaydedildiği transaction içinde çağrılır."""
+    if islem.tur == Islem.Tur.SONUC:
+        return _sonucu_bildir(islem)
     b, kararlar = islem.basvuru, []
     staj = b.get_staj_no_display()
     if islem.tur in KOMISYONA:
@@ -65,6 +67,27 @@ def bildir(islem):
         kayitlar.append(Bildirim.objects.create(
             islem=islem, alici=buro, konu=f"Staj onayı kaldırıldı: {b.ogrenci}, {staj}",
             govde=render_to_string("basvuru/eposta_buro_iptal.txt", {"b": b})))
+    transaction.on_commit(lambda: gonder(kayitlar))
+
+
+def _sonucu_bildir(islem):
+    """Sonuç öğrenciye, tamamlanan staj not girişi için danışmana gider."""
+    b, danisman = islem.basvuru, islem.basvuru.ogrenci.danisman
+    staj = b.get_staj_no_display()
+
+    def kayit(alici, konu, sablon, sayfa, **ek):
+        govde = render_to_string(sablon, {
+            "islem": islem, "b": b, "adres": settings.SITE_ADRESI + reverse(sayfa, args=[b.pk]), **ek})
+        return Bildirim.objects.create(islem=islem, alici=alici, konu=konu, govde=govde)
+
+    kayitlar = [kayit(b.ogrenci.email, f"{staj} sonucunuz: {b.sonuc_metni}", "basvuru/eposta_sonuc.txt", "basvuru_ozet")]
+    # Eksik kalan staj, danışmana yalnızca daha önce "tamamlandı" denmişse bildirilir.
+    if danisman and (not b.ret_gun or Bildirim.objects.filter(
+            islem__basvuru=b, islem__tur=Islem.Tur.SONUC, alici=danisman.email).exists()):
+        konu = "Staj sonucu değişti" if b.ret_gun else "Not girişi"
+        toplamlar = {o.get_staj_no_display(): o.toplam_kabul for o in b.ogrenci.basvurular.filter(kabul_gun__isnull=False)}
+        kayitlar.append(kayit(danisman.email, f"{konu}: {b.ogrenci}, {staj}", "basvuru/eposta_danisman.txt", "inceleme",
+                              toplamlar=toplamlar.items()))
     transaction.on_commit(lambda: gonder(kayitlar))
 
 

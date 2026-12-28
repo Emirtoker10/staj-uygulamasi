@@ -1,4 +1,12 @@
-{% if basvuru.asama != "hazirlik" %}{% with i=basvuru.asama_islemi %}
+{% if basvuru.sonuclandi %}
+<div class="kutu{% if basvuru.ret_gun %} hatali{% endif %}">
+  <strong>{{ basvuru.sonuc_adi }}</strong> · {{ basvuru.sonuc_islemi.zaman|date:"d.m.Y" }}
+  <div class="gerekce">{{ basvuru.sonuc_islemi.aciklama|linebreaks }}</div>
+  {% if basvuru.ret_gun %}<p>Eksik {{ basvuru.ret_gun }} iş günü için <a href="{% url 'panel' %}">Stajım</a> sayfasından yeniden {{ basvuru.get_staj_no_display }} başvurusu yapın.</p>{% endif %}
+  <p>Sonuca, açıklandığı günden itibaren beş iş günü içinde bölüm başkanlığına dilekçeyle itiraz edebilirsiniz.</p>
+  <p><a href="{% url 'defter' basvuru.pk %}">Staj defteri</a></p>
+</div>
+{% elif basvuru.asama != "hazirlik" %}{% with i=basvuru.asama_islemi %}
 <div class="kutu{% if basvuru.asama == 'duzeltme' or basvuru.asama == 'ret' %} hatali{% endif %}">
   <strong>{{ basvuru.get_asama_display }}</strong> · {{ i.zaman|date:"d.m.Y H:i" }}
   {% if i.aciklama %}<div class="gerekce">{{ i.aciklama|linebreaks }}</div>{% endif %}

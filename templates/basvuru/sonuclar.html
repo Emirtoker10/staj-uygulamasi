@@ -1,0 +1,30 @@
+{% extends "taban.html" %}
+{% block baslik %}Staj sonuçları · {% endblock %}
+{% block genislik %} genis{% endblock %}
+{% block icerik %}
+<h1>Staj sonuçları</h1>
+<form class="filtre" method="get">
+  <div><label for="f-ara">Öğrenci, no, firma ya da danışman</label><input id="f-ara" name="ara" value="{{ f.ara }}"></div>
+  <div><label for="f-durum">Sonuç</label><select id="f-durum" name="durum"><option value="">Hepsi</option>{% for k, ad in durumlar %}<option value="{{ k }}"{% if k == f.durum %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select></div>
+  <div><label for="f-yil">Stajın bittiği yıl</label><select id="f-yil" name="yil"><option value="">Hepsi</option>{% for y in yillar %}<option{% if y == f.yil %} selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+  <button class="duz">Filtrele</button>
+</form>
+{% if satirlar %}
+<p class="ikincil">{{ satirlar|length }} staj. Yalnızca bitmiş ve onaylı stajlar görünür.{% if sonuclanan %} <a href="{% url 'sonuc_excel' %}?{{ sorgu }}">Sonuçlananları Excel olarak indir ({{ sonuclanan }})</a>{% endif %}</p>
+<div class="tablo"><table>
+  <thead><tr><th>Öğrenci</th><th>Staj</th><th>Firma</th><th>Danışman</th><th>Sonuç</th><th>Belgeler</th></tr></thead>
+  <tbody>
+  {% for b in satirlar %}
+    <tr>
+      <td><a href="{% if user.rol == 'komisyon' %}{% url 'sonuc' b.pk %}{% else %}{% url 'inceleme' b.pk %}{% endif %}">{{ b.ogrenci }}</a><br><span class="ikincil">{{ b.ogrenci.ogrenci_no }}</span></td>
+      <td>{{ b.get_staj_no_display }}<br><span class="ikincil">{{ b.baslama|date:"d.m.Y" }} – {{ b.bitis|date:"d.m.Y" }}</span></td>
+      <td>{{ b.firma }}</td>
+      <td>{{ b.ogrenci.danisman|default:"Atanmamış" }}</td>
+      <td>{% if b.sonuclandi %}{{ b.sonuc_metni }}<br><span class="ikincil">{{ b.sonuc_islemi.zaman|date:"d.m.Y" }}</span>{% else %}Bekliyor<br><span class="ikincil">Defter: {% if b.teslim_defter %}{{ b.teslim_defter.get_asama_display|lower }}{% else %}teslim edilmedi{% endif %}{% if user.rol == "komisyon" %}<br>Sicil fişi: {% if b.sicil_fisleri.all %}yüklendi{% else %}yok{% endif %}{% endif %}</span>{% endif %}</td>
+      <td>{% if b.kabul_formu %}<a href="{% url 'belge_ac' b.kabul_formu.pk %}" target="_blank">Kabul formu</a><br>{% endif %}{% if b.teslim_defter %}<a href="{% url 'defter_inceleme' b.pk %}">Defter</a><br>{% endif %}{% if user.rol == "komisyon" %}{% for s in b.sicil_fisleri.all|slice:":1" %}<a href="{% url 'sicil_ac' s.pk %}" target="_blank">Sicil fişi</a>{% endfor %}{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p>Bu filtrelere uyan staj yok.</p>{% endif %}
+{% endblock %}

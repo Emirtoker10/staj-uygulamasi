@@ -74,6 +74,8 @@ def _yukleme_engeli(b, d, bugun):
     ilk, son = teslim_suresi(b)
     if b.asama != Basvuru.Asama.ONAY:
         return "Defter yalnızca onaylanmış staj için teslim edilir."
+    if b.sonuclandi:
+        return "Staj sonuçlandı; defter artık değiştirilemez."
     if d and d.asama in (Asama.INCELEMEDE, Asama.KABUL):
         return "Defter komisyonda; şu an değiştirilemez."
     if bugun < ilk:
@@ -190,13 +192,13 @@ INCELENEBILIR = (Asama.INCELEMEDE, Asama.KABUL)
 
 def isaretle(sayfa, sorun):
     """Sayfadaki sorunu yazar; boş metin işareti kaldırır. Öğrenci, düzeltme istenene kadar görmez."""
-    if sayfa.defter.asama not in INCELENEBILIR or not sayfa.guncel:
+    if sayfa.defter.asama not in INCELENEBILIR or sayfa.defter.basvuru.sonuclandi or not sayfa.guncel:
         raise ValidationError("Defterin durumu bu arada değişti. Güncel hâli aşağıda.")
     DefterSayfasi.objects.filter(pk=sayfa.pk).update(sorun=" ".join(sorun.split())[:300])
 
 
 def verilebilecek_kararlar(d):
-    if d.basvuru.asama != Basvuru.Asama.ONAY:
+    if d.basvuru.asama != Basvuru.Asama.ONAY or d.basvuru.sonuclandi:
         return []
     return {Asama.INCELEMEDE: ["kabul", "duzeltme"], Asama.KABUL: ["duzeltme"]}.get(d.asama, [])
 

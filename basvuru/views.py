@@ -43,9 +43,15 @@ def baslat(istek, staj_no):
         raise Http404
     if not istek.user.get_full_name():
         return redirect("profil")
-    onceki = istek.user.basvurular.first()
-    kisisel = {a: getattr(onceki, a) for a in Basvuru.KISISEL_ALANLAR} if onceki else {}
-    basvuru, _ = Basvuru.objects.get_or_create(ogrenci=istek.user, staj_no=staj_no, defaults=kisisel)
+    eskiler = list(istek.user.basvurular.order_by("pk"))
+    bilinen = {a: getattr(eskiler[-1], a) for a in Basvuru.KISISEL_ALANLAR} if eskiler else {}
+    for b in eskiler:
+        if b.sonuclandi:
+            bilinen[f"onceki_gun_{b.staj_no}"] = b.toplam_kabul or None
+            if b.staj_no == staj_no and not b.ret_gun:
+                messages.error(istek, f"{b.get_staj_no_display()} stajınız tamamlandı.")
+                return redirect("panel")
+    basvuru, _ = Basvuru.objects.get_or_create(ogrenci=istek.user, staj_no=staj_no, kabul_gun=None, defaults=bilinen)
     return redirect("basvuru_duzenle", basvuru.pk)
 
 

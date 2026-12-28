@@ -164,7 +164,7 @@ def _inceleme_sayfasi(istek, d, hata="", aciklama=""):
         "sorunlular": [s for s in sayfalar if s.sorun],
         "islemler": [i for i in b.islemler.select_related("kisi") if i.tur in i.DEFTER_TURLERI],
         "kararlar": defter.verilebilecek_kararlar(d) if yetkili else [],
-        "isaretlenebilir": yetkili and d.asama in defter.INCELENEBILIR,
+        "isaretlenebilir": yetkili and not b.sonuclandi and d.asama in defter.INCELENEBILIR,
     })
 
 
@@ -178,7 +178,7 @@ def inceleme(istek, pk):
 @require_POST
 def isaretle(istek, pk):
     """`pk`: sayfanın numarası değil kaydıdır; arada değişen sayfa yanlışlıkla işaretlenmez."""
-    s = get_object_or_404(DefterSayfasi.objects.select_related("defter"), pk=pk, defter__in=_defterler(istek.user))
+    s = get_object_or_404(DefterSayfasi.objects.select_related("defter__basvuru"), pk=pk, defter__in=_defterler(istek.user))
     sorun = "" if "kaldir" in istek.POST else istek.POST.get("sorun", "")
     no = s.no
     if "kaldir" not in istek.POST and not sorun.strip():

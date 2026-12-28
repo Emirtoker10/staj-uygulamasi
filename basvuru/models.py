@@ -83,14 +83,20 @@ class Basvuru(models.Model):
     banka = models.CharField("firmanın bankası ve şubesi", max_length=120, blank=True)
     iban = models.CharField("firma IBAN", max_length=34, blank=True)
 
+    # Staj bitince komisyonun kararı (sonuc.py). Boşsa staj sonuçlanmamıştır.
+    kabul_gun = models.PositiveSmallIntegerField("kabul edilen iş günü", null=True, blank=True)
+    ret_gun = models.PositiveSmallIntegerField("reddedilen iş günü", null=True, blank=True)
+
     KISISEL_ALANLAR = ["tc", "uyruk", "dogum_tarihi", "telefon", "eposta"]
     KATKI_ALANLARI = ["ucret_tutari", "vergi_no", "vergi_dairesi", "banka", "iban"]
 
     class Meta:
         verbose_name = "başvuru"
         verbose_name_plural = "başvurular"
-        ordering = ["staj_no"]
-        constraints = [models.UniqueConstraint(fields=["ogrenci", "staj_no"], name="ogrencinin_her_staji_tek")]
+        ordering = ["staj_no", "pk"]
+        # Reddedilen günler için aynı staja yeni başvuru açılır; sonuçlanan eskisi saklanır.
+        constraints = [models.UniqueConstraint(
+            fields=["ogrenci", "staj_no"], condition=models.Q(kabul_gun__isnull=True), name="ogrencinin_her_staji_tek")]
 
     def __str__(self):
         return f"{self.ogrenci} · {self.get_staj_no_display()}"
@@ -133,6 +139,32 @@ class Basvuru(models.Model):
     def son_ret(self):
         """Retten önceki belgeler yeni başvuru için geçmez."""
         return next((i.zaman for i in self.islemler.all() if i.tur == Islem.Tur.RET), None)
+
+    @property
+    def sonuclandi(self):
+        return self.kabul_gun is not None
+
+    @property
+    def sonuc_islemi(self):
+        return next((i for i in self.islemler.all() if i.tur == Islem.Tur.SONUC), None)
+
+    @property
+    def sonuc_adi(self):
+        if not self.sonuclandi:
+            return ""
+        return ("Staj kabul edildi" if not self.ret_gun else "Stajın bir kısmı kabul edildi" if self.kabul_gun
+                else "Staj reddedildi")
+
+    @property
+    def sonuc_metni(self):
+        if not self.sonuclandi:
+            return ""
+        return ", ".join(f"{gun} iş günü {ad} edildi" for gun, ad in ((self.kabul_gun, "kabul"), (self.ret_gun, "ret")) if gun)
+
+    @property
+    def toplam_kabul(self):
+        """Bu stajda, önceki başvurularla birlikte kabul edilen gün."""
+        return (getattr(self, f"onceki_gun_{self.staj_no}") or 0) + (self.kabul_gun or 0)
 
     @property
     def onceki_staj(self):
@@ -235,9 +267,11 @@ class Islem(models.Model):
         DEFTER_GONDERIM = "defter_gonderim", "Defter komisyona gönderildi"
         DEFTER_DUZELTME = "defter_duzeltme", "Defterde düzeltme istendi"
         DEFTER_KABUL = "defter_kabul", "Defter kabul edildi"
+        SICIL = "sicil", "Sicil fişi yüklendi"
+        SONUC = "sonuc", "Staj sonuçlandırıldı"
 
     DEFTER_TURLERI = (Tur.DEFTER_GONDERIM, Tur.DEFTER_DUZELTME, Tur.DEFTER_KABUL)
-    ASAMA_DISI = (Tur.ILETIM, *DEFTER_TURLERI)  # başvurunun aşamasını değiştirmeyenler
+    ASAMA_DISI = (Tur.ILETIM, *DEFTER_TURLERI, Tur.SICIL, Tur.SONUC)  # başvurunun aşamasını değiştirmeyenler
 
     basvuru = models.ForeignKey(Basvuru, models.PROTECT, related_name="islemler", verbose_name="başvuru")
     tur = models.CharField("işlem", max_length=20, choices=Tur.choices)
@@ -380,3 +414,40 @@ class DefterSayfasi(models.Model):
             models.UniqueConstraint(fields=["defter", "no", "surum"], name="defter_sayfa_surumu_tek"),
             models.UniqueConstraint(fields=["defter", "no"], condition=models.Q(guncel=True), name="guncel_sayfa_tek"),
         ]
+
+
+def _sicil_yolu(fis, ad):
+    return f"sicil/{uuid4().hex}.pdf"
+
+
+class SicilFisi(models.Model):
+    """İşyeri amirinin gizli değerlendirmesi. Yalnızca komisyon yükler ve görür; geçerli olan son sürümdür."""
+
+    class Not(models.TextChoices):
+        A = "A", "A (pekiyi)"
+        B = "B", "B (iyi)"
+        C = "C", "C (orta)"
+        D = "D", "D (başarısız)"
+
+    OLCUTLER = (("devam", "Devam durumu"), ("sorumluluk", "Sorumluluk duygusu"), ("zaman", "İşi vaktinde ve tam yapma"),
+                ("grup", "Grup çalışmasına yatkınlık"), ("gelisim", "Kendisini geliştirme isteği"))
+
+    basvuru = models.ForeignKey(Basvuru, models.PROTECT, related_name="sicil_fisleri", verbose_name="başvuru")
+    surum = models.PositiveSmallIntegerField("sürüm")
+    dosya = models.FileField(upload_to=_sicil_yolu)
+    ozet = models.CharField("SHA-256", max_length=64)
+    notlar = models.JSONField()
+    kisi = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="+", verbose_name="yükleyen")
+    yukleme = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["basvuru", "-surum"]
+        constraints = [models.UniqueConstraint(fields=["basvuru", "surum"], name="sicil_surumu_tek")]
+
+    @property
+    def not_listesi(self):
+        return [(ad, self.notlar[alan]) for alan, ad in self.OLCUTLER]
+
+    @property
+    def basarisiz(self):
+        return self.Not.D in self.notlar.values()

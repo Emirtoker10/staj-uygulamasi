@@ -1,0 +1,12 @@
+{% autoescape off %}Merhaba {{ b.ogrenci.first_name }},
+
+Staj komisyonu, stajınızı ({{ b.get_staj_no_display }}, {{ b.firma }}) değerlendirdi:
+
+{{ islem.aciklama }}
+{% if b.ret_gun %}
+Eksik {{ b.ret_gun }} iş günü için sistemden yeniden {{ b.get_staj_no_display }} başvurusu yapmanız gerekiyor.
+{% endif %}
+Sonuca, açıklandığı günden itibaren beş iş günü içinde bölüm başkanlığına dilekçeyle itiraz edebilirsiniz.
+
+Stajınız: {{ adres }}
+{% endautoescape %}

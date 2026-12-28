@@ -22,7 +22,7 @@ p { max-width: 65ch; }
 a:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
 .ikincil { color: var(--ikincil); font-size: 16px; }
 .ust-ic { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
-.ust nav { display: flex; gap: 18px; }
+.ust nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .cikis { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--ikincil); }
 a { color: var(--vurgu); }
 .dar { max-width: 460px; }

@@ -65,3 +65,20 @@ def defter_sayfasi(pdf, b, no, gun=None, kase=True, vlog=""):
             _kase(s, 160, 670, b.firma)
         _imza(s, 280, 695, no)
     s.insert_text((290, 815), str(no), fontname="dm", fontsize=10)
+
+
+def sicil_fisi(b, notlar):
+    """Amirin doldurduğu gizli fişin taraması. `notlar`: [(ölçüt, harf)]."""
+    with pymupdf.open() as pdf:
+        s = pdf.new_page()
+        s.insert_font(fontname="dm", fontbuffer=pymupdf.Font("tiro").buffer)
+        ogrenci = b.ogrenci
+        satirlar = ["- GİZLİ -", "BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ STAJ SİCİL FİŞİ", "DEMO: UYDURMA BELGE", "",
+                    f"Adı-Soyadı: {ogrenci.get_full_name()}", f"Öğrenci No: {ogrenci.ogrenci_no}", f"İşletme Adı: {b.firma}",
+                    f"Staj Tarihleri: {b.baslama:%d.%m.%Y} - {b.bitis:%d.%m.%Y}", "",
+                    "AMİRİN DEĞERLENDİRMESİ", *[f"{ad}: {harf}" for ad, harf in notlar], "", f"Amir: {b.yetkili_ad}, {b.yetkili_unvan}"]
+        s.insert_textbox((60, 70, 535, 620), "\n".join(satirlar), fontname="dm", fontsize=13, lineheight=1.7)
+        s.draw_rect((50, 55, 545, 640), color=SIYAH, width=0.7)
+        _kase(s, 160, 670, b.firma)
+        _imza(s, 280, 695, ogrenci.pk)
+        return pdf.tobytes(garbage=4, deflate=True)
