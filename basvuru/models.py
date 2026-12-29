@@ -432,6 +432,25 @@ class DefterSayfasi(models.Model):
         ]
 
 
+class SayfaOkumasi(models.Model):
+    """Yapay zekânın bir defter sayfasında okudukları. Karşılaştırma defter_analizi.py'dedir."""
+
+    sayfa = models.OneToOneField(DefterSayfasi, models.CASCADE, related_name="okuma")
+    okunan = models.JSONField()
+    model = models.CharField(max_length=80)
+    zaman = models.DateTimeField(auto_now_add=True)
+
+
+class DefterOzeti(models.Model):
+    """Yapay zekânın defter özeti; `sayfalar` değiştiyse eskimiştir."""
+
+    defter = models.OneToOneField(Defter, models.CASCADE, related_name="ozeti")
+    metin = models.TextField(blank=True)
+    sayfalar = models.JSONField()
+    model = models.CharField(max_length=80, blank=True)
+    zaman = models.DateTimeField(auto_now=True)
+
+
 def _sicil_yolu(fis, ad):
     return f"sicil/{uuid4().hex}.pdf"
 

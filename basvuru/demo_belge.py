@@ -3,6 +3,8 @@ import math
 
 import pymupdf
 
+from .pdf import sirayla
+
 LACIVERT, SIYAH = (0.1, 0.15, 0.55), (0.1, 0.1, 0.15)
 
 
@@ -44,6 +46,34 @@ def imzala(pdf, b, tarih, kase=True, komisyon=False):
             return tarama.tobytes(deflate=True)
 
 
+ISLER = """Ekiple tanışıldı; çalışma düzeni, iş takip panosu ve kullanılan araçlar öğrenildi. Geliştirme ortamı kuruldu.
+Projenin kaynak kodu Git deposundan alındı, klasör yapısı incelendi. Yerelde çalıştırırken çıkan ayar hatası giderildi.
+Müşteri kayıt ekranındaki hatalar listelendi. Boş bırakılan telefon alanının kaydı bozduğu bulundu.
+Telefon alanı için doğrulama yazıldı. Değişiklik kod incelemesine gönderildi, gelen iki yorum düzeltildi.
+Veritabanı tabloları ve aralarındaki ilişkiler çizildi. Birleştirme sorgularıyla örnek raporlar çıkarıldı.
+Yavaş çalışan sipariş sorgusu ölçüldü. Tarih sütununa dizin eklenince süre dört saniyeden yarım saniyeye indi.
+Haftalık toplantıya katılındı. Yeni rapor ekranının gereksinimleri not alındı ve kâğıt üzerinde taslağı çizildi.
+Rapor ekranının HTML ve CSS iskeleti hazırlandı. Dar ekranda taşan tablo kaydırılabilir yapıldı.
+Rapor verisini döndüren REST uç noktası Python ile yazıldı. Tarih aralığı ve sayfalama desteği eklendi.
+Uç nokta için birim testleri yazıldı. Boş sonuç dönen durumda oluşan hata testle yakalanıp düzeltildi.
+Ekran JavaScript ile sunucuya bağlandı. Yüklenirken bekleme göstergesi, hata olunca açıklama gösterildi.
+Kullanıcı yetkileri incelendi. Raporu yalnızca yöneticilerin görebilmesi için denetim eklendi.
+Excel dosyasına aktarma özelliği araştırıldı, uygun kütüphane seçildi ve küçük bir deneme yapıldı.
+Raporun Excel çıktısı tamamlandı. Türkçe harflerin ve para biçiminin doğru göründüğü kontrol edildi.
+Sunucu günlükleri okundu. Gece çalışan yedekleme görevinin disk dolduğu için durduğu anlaşıldı.
+Docker öğrenildi. Uygulama ve veritabanı tek komutla açılacak biçimde kapsayıcılara konuldu.
+Otomatik test hattı kuruldu. Her gönderimde testlerin kendiliğinden çalışması sağlandı.
+Kullanıcı denemesi izlendi. Düğme adlarının anlaşılmadığı görülünce metinler sadeleştirildi.
+Rapor ekranının kullanım kılavuzu yazıldı, ekran görüntüleri eklendi. Kalan küçük hatalar kapatıldı.
+Yapılan işler ekibe sunuldu, kod teslim edildi. Staj boyunca öğrenilenler danışman mühendisle değerlendirildi.""".splitlines()
+
+
+@sirayla
+def _karekod(sayfa, kutu, metin):
+    m = pymupdf.mupdf
+    sayfa.insert_image(kutu, pixmap=pymupdf.Pixmap(m.fz_new_barcode_pixmap(m.FZ_BARCODE_QRCODE, metin, 120, 4, 1, 0)))
+
+
 def defter_sayfasi(pdf, b, no, gun=None, kase=True, vlog=""):
     """Defterin bir sayfasını `pdf`e ekler. `gun` yoksa kapaktır."""
     s = pdf.new_page()
@@ -55,10 +85,10 @@ def defter_sayfasi(pdf, b, no, gun=None, kase=True, vlog=""):
                     f"Staj Türü: {b.get_staj_no_display()}", f"Staj Yeri: {b.firma}", "", "DEMO: UYDURMA DEFTER"]
         s.insert_textbox((70, 180, 525, 600), "\n".join(satirlar), fontname="dm", fontsize=17, lineheight=1.7, align=1)
     else:
-        isler = ["Ekibin çalışma düzeni ve kullanılan araçlar tanındı.", "Kayıt ekranındaki hatalar listelendi ve düzeltildi.",
-                 "Veritabanı sorguları incelendi, yavaş olanlara dizin eklendi.", "Yeni özellik için testler yazıldı ve çalıştırıldı."]
-        metin = f"{no - 1}. iş günü, {gun:%d.%m.%Y}\n\nYapılan iş (uydurma örnek):\n{isler[no % 4]}\n{isler[(no + 1) % 4]}"
+        metin = f"{no - 1}. iş günü, {gun:%d.%m.%Y}\n\nYapılan iş (uydurma örnek):\n{ISLER[(no - 2) % len(ISLER)]}"
         s.insert_textbox((60, 70, 535, 620), metin + (f"\n\nVlog: {vlog}" if vlog else ""), fontname="dm", fontsize=13, lineheight=1.6)
+        if vlog:
+            _karekod(s, (60, 500, 170, 610), vlog)
         s.draw_rect((50, 55, 545, 640), color=SIYAH, width=0.7)
         s.insert_text((60, 700), "İşyeri yetkilisi:", fontname="dm", fontsize=11)
         if kase:

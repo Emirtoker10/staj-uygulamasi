@@ -25,6 +25,7 @@ urlpatterns = [
     path("<int:pk>/defter/gonder/", defter.gonder, name="defter_gonder"),
     path("<int:pk>/defter/pdf/", defter.pdf, name="defter_pdf"),
     path("<int:pk>/defter/inceleme/", defter.inceleme, name="defter_inceleme"),
+    path("<int:pk>/defter/analiz/", defter.analiz, name="defter_analizi"),
     path("<int:pk>/defter/karar/", defter.karar, name="defter_karar"),
     path("<int:pk>/onayli-belge/", komisyon.onayli_belge, name="onayli_belge"),
     path("<int:pk>/inceleme/", komisyon.inceleme, name="inceleme"),

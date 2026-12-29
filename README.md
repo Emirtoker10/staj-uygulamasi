@@ -47,9 +47,10 @@ Gönderilemeyen bildirimler `/yonetim/` sayfasındaki "Bildirimler" listesinden 
 ## Yapay zekâ
 
 - **Ön inceleme:** Yüklenen kabul formunu Gemini'ye okutur, sistemdeki bilgilerle karşılaştırır.
+- **Defter incelemesi:** Staj defterini okutur; eksik kaşe, imza ve günleri, tekrarlanan sayfaları ve vlog kare kodunu denetler, defteri özetler.
 - **Sohbet botu:** "Soru sor" sayfasında staj sorularını, bilgi sayfasındaki kaynaklara dayanarak cevaplar.
 
-Açmak için Google AI Studio'dan alınan API anahtarını proje klasöründeki `gemini_anahtari.txt` dosyasına yazın ve uygulamayı yeniden başlatın. Dosya yoksa ikisi de görünmez. Dosya depoya ve yayın paketine girmez.
+Açmak için Google AI Studio'dan alınan API anahtarını proje klasöründeki `gemini_anahtari.txt` dosyasına yazın ve uygulamayı yeniden başlatın. Dosya yoksa hiçbiri görünmez. Dosya depoya ve yayın paketine girmez.
 
 Belgeler ve sorular Google'a gönderilir; gerçek öğrenci verisiyle kullanmayın.
 

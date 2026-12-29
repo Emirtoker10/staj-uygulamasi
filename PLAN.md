@@ -218,7 +218,9 @@ Aşama 4 ve 5, teslim tarihine zaman kalırsa yapılır.
 
 **Bitti sayılır:** Bir defter yükleme, sayfa düzeltme ve kabul sürecini tamamlıyor.
 
-### [ ] Adım 16. Defter analizi
+### [x] Adım 16. Defter analizi (29.12.2026, `basvuru/defter_analizi.py`)
+Gemini sayfaları beşer beşer okur; eksik gün, tarih, tekrar ve vlog karşılaştırmasını kod yapar, kare kodu da kod okur. Yalnızca komisyon görür. El yazısına benzeyen yazı tipleriyle üretilmiş üç uydurma defterde konan 30 hatanın 30'u bulundu, yanlış uyarı çıkmadı (`python poc/defter_olc.py`). **Gerçek el yazısıyla denenmedi, özetleri hoca henüz okumadı.**
+
 - Önce küçük deneme: el yazısı okuma, özet, eksik ve tutarsızlık tespiti.
 - Yeterliyse komisyon ekranına yardımcı bilgi olarak eklenir.
 

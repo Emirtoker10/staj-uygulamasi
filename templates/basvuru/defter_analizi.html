@@ -1,0 +1,20 @@
+{% load static %}
+{# analiz: defter_analizi.sonuc, okutulabilir: komisyon yeni inceleme başlatabilir #}
+{% if analiz %}
+<div class="kutu on-kontrol">
+  <strong>Yapay zekâ ön incelemesi</strong>
+  {% if analiz.ozet %}<p>{{ analiz.ozet }}</p>{% endif %}
+  {% if analiz.sayfalar or analiz.genel %}<p>Bakılması önerilenler:</p>
+  <ul>{% for metin in analiz.genel %}<li>{{ metin }}</li>{% endfor %}{% for no, sorunlar in analiz.sayfalar %}<li><a href="?sayfa={{ no }}">{{ no }}. sayfa</a>: {{ sorunlar|join:" " }}</li>{% endfor %}</ul>
+  {% elif analiz.bitti %}<p>Kaşe, imza, tarih ve vlog bağlantısında eksik görünmüyor.</p>{% endif %}
+  <p class="ikincil">{{ analiz.okunan }}/{{ analiz.toplam }} sayfa okundu. Yanlış okuyabilir, özellikle el yazısında; karar komisyonundur. {{ analiz.kayit.zaman|date:"d.m.Y H:i" }}, {{ analiz.kayit.model }}</p>
+</div>
+{% endif %}
+{% if okutulabilir and not analiz.bitti %}
+<form method="post" action="{% url 'defter_analizi' b.pk %}" class="defter-analizi">{% csrf_token %}
+  {% if not analiz %}<p>Yapay zekâ sayfaları okuyup eksik kaşe, imza ve günleri arayabilir, defteri özetler. Sayfalar bunun için Google Gemini'ye gönderilir; <strong>gerçek kişilere ait defterde kullanmayın</strong>.</p>{% endif %}
+  <div class="islemler"><button class="duz">{% if analiz %}İncelemeyi sürdür{% else %}Defteri yapay zekâyla incele{% endif %}</button></div>
+  <p role="status" hidden></p>
+</form>
+<script src="{% static 'defter_analizi.js' %}" defer></script>
+{% endif %}

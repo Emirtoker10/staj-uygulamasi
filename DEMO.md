@@ -64,7 +64,8 @@ Komut, hocaya gönderilecek bağlantıyı yazar. Demoyu ilk hâline döndürmek 
 - Deniz'in penceresini yenileyin: bütün adımlar tamamlanmış, onaylı form ve e-Devlet hatırlatması görünür.
 
 **6. Staj defteri (Ceren)**
-- Komisyon penceresinde "Defterler" sayfasından Ceren'in defterini açın, 8. sayfaya geçin: işyeri kaşesi yok.
+- Komisyon penceresinde "Defterler" sayfasından Ceren'in defterini açın. Gemini anahtarı tanımlıysa "Defteri yapay zekâyla incele"ye basın: yarım dakikada defteri özetler ve kaşesi eksik sayfayı bulur.
+- 8. sayfaya geçin: işyeri kaşesi yok.
 - Sorunu yazıp "Sorunlu işaretle"ye, sonra "Düzeltme iste"ye basın.
 - Öğrenci penceresinde Ceren olarak girin, onaylı stajın sayfasından "Staj defteri"ni açın. Yalnızca 8. sayfa istenir; `ceren_defter_sayfa_8.pdf` dosyasını yükleyip gönderin.
 - Komisyon penceresinde defter doğrudan yenilenen sayfada açılır. "Defteri kabul et"e basın.

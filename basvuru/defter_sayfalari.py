@@ -4,19 +4,20 @@ from pathlib import Path
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
+from config import gemini
 from denetim.ayar import ayari_yukle
 from denetim.motor import sadelestir
 from hesaplar.models import Kullanici
 from hesaplar.yetki import rol_gerekli
 
-from . import defter
+from . import defter, defter_analizi
 from .models import Basvuru, Defter, DefterSayfasi
 
 Rol, Asama = Kullanici.Rol, Defter.Asama
@@ -155,16 +156,18 @@ def _inceleme_sayfasi(istek, d, hata="", aciklama=""):
     ilk = next((s for s in sayfalar if s.yeni), sayfalar[0])
     sira = next((i for i, s in enumerate(sayfalar) if str(s.no) == istek.GET.get("sayfa")), sayfalar.index(ilk))
     secilen = sayfalar[sira]
-    yetkili = istek.user.rol == Rol.KOMISYON
+    yetkili, ayar = istek.user.rol == Rol.KOMISYON, ayari_yukle(b.ogrenci.bolum)
     return render(istek, "basvuru/defter_inceleme.html", {
         "b": b, "d": d, "sayfalar": sayfalar, "secilen": secilen, "hata": hata, "aciklama": aciklama,
         "onceki": sayfalar[sira - 1] if sira else None, "sonraki": sayfalar[sira + 1] if sira + 1 < len(sayfalar) else None,
         "eskiler": d.sayfalar.filter(guncel=False, no=secilen.no).order_by("-surum"),
-        "staj_gunu": defter.en_az_sayfa(b, ayari_yukle(b.ogrenci.bolum)) - 1,
+        "staj_gunu": defter.en_az_sayfa(b, ayar) - 1,
         "sorunlular": [s for s in sayfalar if s.sorun],
         "islemler": [i for i in b.islemler.select_related("kisi") if i.tur in i.DEFTER_TURLERI],
         "kararlar": defter.verilebilecek_kararlar(d) if yetkili else [],
         "isaretlenebilir": yetkili and not b.sonuclandi and d.asama in defter.INCELENEBILIR,
+        "analiz": defter_analizi.sonuc(d, ayar) if yetkili else None,
+        "okutulabilir": yetkili and gemini.acik() and d.asama in defter.INCELENEBILIR,
     })
 
 
@@ -189,6 +192,28 @@ def isaretle(istek, pk):
         except ValidationError as hata:
             messages.error(istek, hata.messages[0])
     return redirect(f"{reverse('defter_inceleme', args=[s.defter.basvuru_id])}?sayfa={no}")
+
+
+@rol_gerekli(Rol.KOMISYON)
+@require_POST
+def analiz(istek, pk):
+    """Defterin birkaç sayfasını Gemini'ye okutur. `adim` varsa sayfadaki betik sürdürür ve JSON bekler."""
+    d = get_object_or_404(_defterler(istek.user), basvuru=pk)
+    if not gemini.acik():
+        raise Http404
+    hata = ""
+    if d.asama not in defter.INCELENEBILIR:  # öğrenci bu sırada sayfa değiştirebilir
+        hata = "Defterin durumu bu arada değişti. Sayfayı yenileyin."
+    else:
+        try:
+            defter_analizi.adim(d)
+        except gemini.GeminiHatasi as sorun:
+            hata = str(sorun)
+    if "adim" in istek.POST:
+        return JsonResponse({"hata": hata, **defter_analizi.ilerleme(d)})
+    if hata:
+        messages.error(istek, hata)
+    return redirect("defter_inceleme", pk)
 
 
 @rol_gerekli(Rol.KOMISYON)
