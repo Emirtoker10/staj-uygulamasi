@@ -5,7 +5,7 @@
 <h1>Staj bilgileri</h1>
 <p class="ikincil">{{ bolum }}{% if guncelleme %} · Son güncelleme {{ guncelleme|date:"d.m.Y" }}{% endif %}{% if user.rol == "komisyon" %} · <a href="{% url 'bilgi_duzenle' %}">İçeriği düzenle</a>{% endif %}</p>
 {% if bolumler %}<p>{% for b in bolumler %}<a href="?bolum={{ b.pk }}"{% if b == bolum %} aria-current="page"{% endif %}>{{ b }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
-{% if bot_acik %}<p>Aradığınızı bulamadınız mı? <a href="{% url 'bilgi_sor' %}">Soru sorun</a>, cevabı bu sayfadaki kaynaklardan bulalım.</p>{% endif %}
+{% if bot_acik and user.is_authenticated %}<p>Aradığınızı bulamadınız mı? <a href="{% url 'bilgi_sor' %}">Soru sorun</a>, cevabı bu sayfadaki kaynaklardan bulalım.</p>{% endif %}
 <nav class="icindekiler" aria-label="Bu sayfada">{% if rehber %}<a href="#rehber">Adım adım rehber</a>{% endif %}<a href="#takvim">Takvim</a>{% if belgeler %}<a href="#belgeler">Belgeler</a>{% endif %}{% if sorular %}<a href="#sorular">Sık sorulan sorular</a>{% endif %}</nav>
 {% if not rehber and not belgeler and not sorular %}<p class="kutu">Komisyon henüz içerik eklemedi.</p>{% endif %}
 {% if rehber %}

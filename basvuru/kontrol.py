@@ -7,12 +7,13 @@ from datetime import date
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 
-from denetim.motor import (Alanlar, Durum, baslama_gunu_sorunu, bitis_oner, denetle, en_erken_baslama, kucult,
-                           son_yukleme, telefonlar)
+from denetim.motor import (Alanlar, Durum, baslama_gunu_sorunu, bitis_oner, denetle, en_erken_baslama, is_gunleri,
+                           kucult, son_yukleme, telefonlar)
 
 from . import ek2
 from .ek1 import DONEM_ICI_HUCRELER, HUCRELER, tur_metni, yazma_sorunu
-from .models import Basvuru, Belge
+from .formlar import GUNLER
+from .models import Basvuru, Belge, Ogrenim
 from .telefon import telefon_sorunu, yurt_disi_telefonu_mu
 
 ZORUNLU = [
@@ -35,6 +36,7 @@ class Denetim:
     onerilen_bitis: date | None = None
     yukleme_ilk: date | None = None
     yukleme_son: date | None = None
+    gerekce_gerekli: bool = False  # staj haftanın ilk iş gününde başlamıyor
     gec_yukleme: bool = False  # son gün geçti ama düzeltilmiş belge yine de yüklenebilir
 
 
@@ -77,7 +79,7 @@ def _alanlar(b, ayar):
         tur=tur_metni(b, ayar.staj_gunu),
         yetkili_ad=b.yetkili_ad, yetkili_unvan=b.yetkili_unvan, yetkili_eposta=b.yetkili_eposta,
         yetkili_telefon=b.yetkili_telefon, yaz_ogretimi_aliyor=b.yaz_ogretimi,
-        donem_ici=b.donem_ici, calisma_gunleri=b.gunler,
+        donem_ici=b.donem_ici, calisma_gunleri=b.gunler, baslama_gerekceli=bool(b.baslama_gerekcesi.strip()),
     )
 
 
@@ -87,7 +89,9 @@ def denetle_basvuru(b, ayar, bugun):
     d = Denetim(staj_gunu=ayar.staj_gunu)
     hata = lambda alan, mesaj: d.hatalar[alan].append(mesaj)
 
-    zorunlu = [*ZORUNLU, *(["calisma_gunleri", "ders_cakismasi"] if b.donem_ici else ["yaz_ogretimi"])]
+    zorunlu = [*ZORUNLU, *(["calisma_gunleri", "ogrenim"] if b.donem_ici else ["yaz_ogretimi"])]
+    if b.donem_ici and b.ogrenim == Ogrenim.DERS:
+        zorunlu += ["dersler", "ders_cakismasi"]
     if b.sgk_no_gerekli:
         zorunlu.append("firma_sgk_no")
     if b.katki_istenebilir:
@@ -104,6 +108,13 @@ def denetle_basvuru(b, ayar, bugun):
         if sonuclar[madde].durum != Durum.DOGRU:
             hata("", sonuclar[madde].gerekce + " Bilgilerim sayfasından düzeltin.")
     gun_sorunu = baslama_gunu_sorunu(b.baslama, ayar, b.gunler) if b.baslama and b.gunler else ""
+    if gun_sorunu and is_gunleri(b.baslama, b.baslama, bool(b.cumartesi), ayar, b.gunler):
+        # Çalışılan başka bir günde, gerekçesi yazılırsa başlanabilir.
+        d.gerekce_gerekli = True
+        if len(b.baslama_gerekcesi.strip()) >= 10:
+            gun_sorunu = ""
+        else:
+            gun_sorunu += " Geçerli bir nedeniniz varsa aşağıya gerekçenizi yazın; kararı komisyon verir."
     if gun_sorunu:
         hata("baslama", gun_sorunu)
     for madde, alan in MADDE_ALANI.items():
@@ -131,8 +142,17 @@ def denetle_basvuru(b, ayar, bugun):
             hata(alan, f"{ad}: {sorun}")
         elif alan != "telefon" and "telefon" not in d.hatalar and set(telefonlar(metin)) & set(telefonlar(b.telefon)):
             hata(alan, "Burada kendi cep telefonunuz yazıyor; firmanın numarasını yazın.")
-    if b.donem_ici and b.ders_cakismasi:
-        hata("ders_cakismasi", "Dersinizin veya sınavınızın olduğu gün staj yapamazsınız (Staj Yönergesi md. 6). Başka günler seçin.")
+    if b.donem_ici and b.ogrenim == Ogrenim.DERS:
+        if b.ders_cakismasi:
+            hata("ders_cakismasi", "Devam zorunluluğu olan dersinizin veya sınavınızın olduğu gün staj yapamazsınız (Staj Yönergesi md. 6). Başka günler seçin.")
+        for ders in b.dersler:
+            ortak = [ad.lower() for no, ad in GUNLER if no in ders["gunler"] and no in b.gunler]
+            if not ders["ad"]:
+                hata("dersler", "Günü işaretlenen dersin adını yazın.")
+            elif not ders["gunler"]:
+                hata("dersler", f"{ders['ad']} dersinin günlerini işaretleyin.")
+            elif ders["devam"] and ortak:
+                hata("dersler", f"{ders['ad']} dersinde devam zorunlu; {', '.join(ortak)} günü staj yapamazsınız.")
 
     if b.tc.startswith("99") and re.sub(r"[^a-zçğıöşü]", "", kucult(b.uyruk)) in ("tc", "türk", "türkiye"):
         hata("uyruk", "99 ile başlayan yabancı kimlik numarası için kendi uyruğunuzu yazın.")
@@ -195,7 +215,7 @@ def denetle_basvuru(b, ayar, bugun):
         _teslim_suresi(b, ayar, bugun, d)
         if b.cumartesi is not None and b.gunler:
             d.onerilen_bitis = bitis_oner(b.baslama, b.cumartesi, ayar, b.gunler)
-        diger = b.ogrenci.basvurular.exclude(pk=b.pk).exclude(asama=Basvuru.Asama.RET).filter(baslama__isnull=False, bitis__isnull=False)
+        diger = b.ogrenci.basvurular.exclude(pk=b.pk).exclude(asama__in=(Basvuru.Asama.RET, Basvuru.Asama.IPTAL)).filter(baslama__isnull=False, bitis__isnull=False)
         for o in diger if b.bitis else ():
             if b.baslama <= o.bitis and o.baslama <= b.bitis:
                 hata("baslama", f"Tarihler {o.get_staj_no_display()} başvurunuzla ({o.baslama:%d.%m.%Y}–{o.bitis:%d.%m.%Y}) çakışıyor.")
@@ -252,6 +272,8 @@ def gerekli_evrak(b):
     if b.devlet_katkisi:
         liste.append(("EK-2 Staj Ücretlerine İşsizlik Fonu Katkısı Bilgi Formu",
                       "Bilgilerinizle dolduruldu; siz ve firma imzalar, başvuruda istenir. Staj bitince ücret dekontları mfstaj@balikesir.edu.tr adresine gönderilir.", "basvuru_ek2"))
+    if b.donem_ici:
+        liste.append((b.ders_belgesi_adi, "OBS'den alıp PDF olarak yükleyin; komisyon ders günlerinize bakar.", None))
     if b.yurt_disi:
         liste.append(("Yurt dışı sigortası", "Fakülte yurt dışı stajında sigorta yapmaz; kendiniz yaptırırsınız.", None))
     liste.append(("Staj defteri", "Staj bitince taranıp bu sisteme yüklenir.", None))

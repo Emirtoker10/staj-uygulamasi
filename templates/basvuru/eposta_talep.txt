@@ -1,0 +1,13 @@
+{% autoescape off %}{% if islem.tur == "talep" %}{{ b.ogrenci }} ({{ b.ogrenci.ogrenci_no }}), onaylı {{ b.get_staj_no_display }} için talep gönderdi. Kararınız gerekiyor.{% elif islem.tur == "iptal" %}Merhaba {{ b.ogrenci.first_name }},
+
+İptal talebiniz kabul edildi; {{ b.firma }} için onaylanan {{ b.get_staj_no_display }} iptal edildi. Yeni bir belgeyle yeniden başvurabilirsiniz.{% else %}Merhaba {{ b.ogrenci.first_name }},
+
+{{ b.get_staj_no_display }} için gönderdiğiniz talep {% if islem.tur == "talep_kabul" %}kabul edildi{% else %}reddedildi{% endif %}.{% endif %}
+{% if islem.aciklama %}
+{{ islem.aciklama }}
+{% endif %}
+Firma: {{ b.firma }}
+Tarihler: {{ b.baslama|date:"d.m.Y" }} – {{ b.bitis|date:"d.m.Y" }}
+
+Başvuru: {{ adres }}
+{% endautoescape %}

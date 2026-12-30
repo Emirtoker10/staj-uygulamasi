@@ -46,8 +46,15 @@ def pdf_denetle(dosya, en_buyuk_mb, en_cok_sayfa, oneri):
     return hashlib.sha256(icerik).hexdigest(), sayfa
 
 
+def gerekli_mi(b, tur):
+    """Başvurudaki seçimlere göre öğrenci bu belgeyi yüklemeli mi?"""
+    return tur == Belge.Tur.KABUL or bool(b.devlet_katkisi if tur == Belge.Tur.EK2 else b.donem_ici)
+
+
 def beklenen_bilgiler(b, tur, staj_gunu):
-    """Belgede yazması gereken bilgiler: sistemin o an vereceği formun hücreleri."""
+    """Belgede yazması gereken bilgiler: sistemin o an vereceği formun hücreleri. Ders belgesinde yalnızca türü."""
+    if tur == Belge.Tur.DERS:
+        return {"tur": b.ders_belgesi_adi}
     return (ek2 if tur == Belge.Tur.EK2 else ek1).degerler(b, staj_gunu)
 
 
@@ -82,11 +89,12 @@ def belge_durumu(b, staj_gunu):
     sonuc = []
     for tur in Belge.OGRENCI_TURLERI:
         surumler = [s for s in b.belgeler.all() if s.tur == tur]
-        gerekli = tur == Belge.Tur.KABUL or bool(b.devlet_katkisi)
+        gerekli = gerekli_mi(b, tur)
         if gerekli or surumler:
-            retli = gerekli and bool(surumler and b.son_ret) and surumler[0].yukleme <= b.son_ret
+            retli = gerekli and tur != Belge.Tur.DERS and bool(surumler and b.son_ret) and surumler[0].yukleme <= b.son_ret
             eski = retli or gerekli and bool(surumler) and surumler[0].bilgiler != beklenen_bilgiler(b, tur, staj_gunu)
-            sonuc.append({"tur": tur, "surumler": surumler, "gerekli": gerekli, "eski": eski, "retli": retli})
+            sonuc.append({"tur": tur, "surumler": surumler, "gerekli": gerekli, "eski": eski, "retli": retli,
+                          "ad": b.ders_belgesi_adi if tur == Belge.Tur.DERS else tur.label})
     return sonuc
 
 

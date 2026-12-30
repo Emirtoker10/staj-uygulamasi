@@ -15,6 +15,7 @@ from openpyxl.utils import get_column_letter
 from .belge import pdf_denetle
 from .bildirim import bildir
 from .models import Basvuru, Defter, Islem, SicilFisi
+from .talep import en_cok_gun
 
 
 def degerlendirme_engeli(b, bugun):
@@ -69,6 +70,10 @@ def sonuclandir(b, gun, kisi, aciklama, son_islem, ayar, bugun):
     if not str(gun).isdecimal() or int(gun) > tam:
         raise ValidationError(f"Kabul edilen gün 0 ile {tam} arasında olmalı.")
     gun = int(gun)
+    if any(t.bekliyor for t in b.talepler.all()):
+        raise ValidationError("Öğrencinin bekleyen talebi var; önce ona karar verin.")
+    if gun > (en_cok := en_cok_gun(b, ayar)):
+        raise ValidationError(f"Raporlu günler stajdan sayılmaz; en çok {en_cok} gün kabul edilebilir.")
     if gun and (eksik := eksikler(b)):
         raise ValidationError(" ".join(eksik))
     if b.sonuclandi:

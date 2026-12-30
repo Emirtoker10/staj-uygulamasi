@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from denetim.motor import is_gunleri, kalan_gun
 
-from .belge import beklenen_bilgiler
+from .belge import beklenen_bilgiler, gerekli_mi
 from .kontrol import denetle_basvuru
 from .models import Basvuru, Belge, Islem
 
@@ -36,7 +36,7 @@ MADDELER = [
     (22, "Öğrenci imzası", None, []),
     (25, "Form başlık kutusu", None, []),
     (26, "Staj tarihlerinin uygunluğu",
-     ["baslama", "bitis", "calisma_gunleri", "ders_cakismasi", "yaz_ogretimi"], ["tur"]),
+     ["baslama", "bitis", "calisma_gunleri", "ogrenim", "dersler", "ders_cakismasi", "yaz_ogretimi"], ["tur"]),
 ]
 ELLE = {
     19: "Islak kaşe var mı? Resim olarak yapıştırılmamalı.",
@@ -71,6 +71,8 @@ def incele(b, ayar):
     # Karar 2: bir gün fazla
     if is_gunleri(b.baslama, b.bitis, b.cumartesi, ayar, b.gunler) == d.staj_gunu + 1:
         i.kararlar.append(f"Staj {d.staj_gunu + 1} iş günü; olması gerekenden bir gün fazla.")
+    if d.gerekce_gerekli:
+        i.kararlar.append(f"Staj haftanın ilk iş gününde başlamıyor. Öğrencinin gerekçesi: {b.baslama_gerekcesi}")
     # Karar 5: geç yüklenen düzeltme
     if belge.gec:
         i.kararlar.append(f"Düzeltilmiş belge son yükleme gününden sonra, staja {belge.kalan_gun} gün kala yüklendi.")
@@ -79,7 +81,7 @@ def incele(b, ayar):
 
     for tur in Belge.OGRENCI_TURLERI:
         son = next((s for s in b.belgeler.all() if s.tur == tur), None)
-        if son and (tur == Belge.Tur.KABUL or b.devlet_katkisi) and son.bilgiler != beklenen_bilgiler(b, tur, d.staj_gunu):
+        if son and gerekli_mi(b, tur) and son.bilgiler != beklenen_bilgiler(b, tur, d.staj_gunu):
             i.notlar.append(f"{tur.label} yüklendikten sonra sistemdeki bir bilgi değişmiş; belge güncel olmayabilir.")
     i.notlar += [m for ms in (*d.hatalar.values(), *d.uyarilar.values()) for m in ms if "bir gün fazla" not in m]
 

@@ -1,0 +1,30 @@
+{% if talepler or talep_turleri %}
+<h2 id="talepler">Rapor, değişiklik ve iptal</h2>
+{% if talepler %}<ul class="evrak">{% for t in talepler %}<li><strong>{{ t.baslik }}</strong>{% if t.dosya %} · <a href="{% url 'talep_dosyasi' t.pk %}" target="_blank">Raporu aç</a>{% endif %}<br>{{ t.get_durum_display }} · {{ t.zaman|date:"d.m.Y H:i" }} gönderildi{% if t.aciklama %}<div class="gerekce">{{ t.aciklama|linebreaks }}</div>{% endif %}{% if t.karar_notu %}<p>Komisyonun açıklaması: {{ t.karar_notu }}</p>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if "rapor" in talep_turleri %}
+<details><summary>Sağlık raporu bildir</summary>
+  <p>Raporu aldığınız gün bildirin. Komisyon kabul ederse raporun staj gününe denk gelen iş günleri stajdan sayılmaz; eksik günleri sonra tamamlarsınız. Raporu yalnızca siz ve staj komisyonu görür. Staj bürosuna ayrıca kendiniz gönderin: <a href="mailto:mfstaj@balikesir.edu.tr">mfstaj@balikesir.edu.tr</a></p>
+  <form method="post" enctype="multipart/form-data" action="{% url 'talep_gonder' basvuru.pk 'rapor' %}">{% csrf_token %}
+    <label for="rapor-ilk">Raporun ilk günü</label><input type="date" id="rapor-ilk" name="ilk" required>
+    <label for="rapor-son">Raporun son günü</label><input type="date" id="rapor-son" name="son" required>
+    <label for="rapor-dosya">Rapor (PDF)</label><input type="file" id="rapor-dosya" name="dosya" accept="application/pdf,.pdf" required>
+    <label for="rapor-aciklama">Açıklama (isteğe bağlı)</label><textarea id="rapor-aciklama" name="aciklama" rows="2" maxlength="2000"></textarea>
+    <div class="islemler"><button class="dugme">Komisyona bildir</button></div>
+  </form>
+</details>{% endif %}
+{% if "degisiklik" in talep_turleri %}
+<details><summary>Tarih ya da işyeri değişikliği iste</summary>
+  <p>Çok geçerli bir sebep gerekir; kararı komisyon verir. Kabul edilirse formu değiştirip yeniden imzalatır ve yeniden gönderirsiniz. Tarih değişikliğini stajdan en az {{ bildirim_gunu }} gün önce dilekçeyle fakülteye de bildirin: <a href="mailto:mfstaj@balikesir.edu.tr">mfstaj@balikesir.edu.tr</a></p>
+  <form method="post" action="{% url 'talep_gonder' basvuru.pk 'degisiklik' %}">{% csrf_token %}
+    <label for="degisiklik-aciklama">Neyi, neden değiştirmek istiyorsunuz?</label><textarea id="degisiklik-aciklama" name="aciklama" rows="3" minlength="10" maxlength="2000" required></textarea>
+    <div class="islemler"><button class="dugme">Talebi gönder</button></div>
+  </form>
+</details>
+<details><summary>Stajın iptalini iste</summary>
+  <p>Çok geçerli bir sebep gerekir; kararı komisyon verir. Vazgeçtiğinizi stajdan en az {{ bildirim_gunu }} gün önce dilekçeyle fakülteye de bildirin: <a href="mailto:mfstaj@balikesir.edu.tr">mfstaj@balikesir.edu.tr</a></p>
+  <form method="post" action="{% url 'talep_gonder' basvuru.pk 'iptal' %}">{% csrf_token %}
+    <label for="iptal-aciklama">Neden iptal etmek istiyorsunuz?</label><textarea id="iptal-aciklama" name="aciklama" rows="3" minlength="10" maxlength="2000" required></textarea>
+    <div class="islemler"><button class="dugme">İptal talebini gönder</button></div>
+  </form>
+</details>{% endif %}
+{% endif %}

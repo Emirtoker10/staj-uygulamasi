@@ -1,4 +1,4 @@
-"""Bilgi sayfası: herkes okur, kendi bölümünün içeriğini komisyon düzenler."""
+"""Bilgi sayfası: giriş yapmadan da okunur, kendi bölümünün içeriğini komisyon düzenler."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -23,21 +23,23 @@ komisyona_ozel = rol_gerekli(Rol.KOMISYON)
 
 
 def _gorebilecegi(kullanici):
-    """Yönetici her bölümü, diğerleri yalnızca kendi bölümünü görür. Taslağı komisyon ve yönetici görür."""
+    """Yönetici ve giriş yapmamış kişi her bölümü, diğerleri kendi bölümünü görür. Taslağı komisyon ve yönetici görür."""
+    if not kullanici.is_authenticated:
+        return Icerik.objects.filter(yayinda=True)
     sorgu = Icerik.objects.all() if kullanici.rol == Rol.YONETICI else Icerik.objects.filter(bolum_id=kullanici.bolum_id)
     return sorgu if kullanici.rol in (Rol.KOMISYON, Rol.YONETICI) else sorgu.filter(yayinda=True)
 
 
 def _bolumler(istek):
     """(görebileceği bölümler, seçilen)"""
-    bolumler = Bolum.objects.all() if istek.user.rol == Rol.YONETICI else Bolum.objects.filter(pk=istek.user.bolum_id)
+    hepsi = not istek.user.is_authenticated or istek.user.rol == Rol.YONETICI
+    bolumler = Bolum.objects.all() if hepsi else Bolum.objects.filter(pk=istek.user.bolum_id)
     bolum = next((b for b in bolumler if str(b.pk) == istek.GET.get("bolum")), None) or bolumler.first()
     if bolum is None:
         raise Http404
     return bolumler, bolum
 
 
-@login_required
 def sayfa(istek):
     bolumler, bolum = _bolumler(istek)
     icerik = list(_gorebilecegi(istek.user).filter(bolum=bolum, yayinda=True))
@@ -87,7 +89,6 @@ def sor(istek):
                                             "ornekler": ORNEK_SORULAR, "en_uzun": bot.EN_UZUN_SORU})
 
 
-@login_required
 def dosya(istek, pk):
     kayit = get_object_or_404(_gorebilecegi(istek.user).exclude(dosya=""), pk=pk)
     # Türkçe harfler dosya adında kalabilir; tarayıcı yalnızca PDF'i sayfada açar.

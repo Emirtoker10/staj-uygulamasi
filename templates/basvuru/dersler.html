@@ -1,0 +1,11 @@
+<div class="tablo"><table class="dersler">
+  <thead><tr><th>Ders</th>{% for no, gun in gunler %}<th><abbr title="{{ gun }}">{{ gun|slice:":3" }}</abbr></th>{% endfor %}<th>Devam zorunlu</th></tr></thead>
+  <tbody>{% for d in satirlar %}{% with i=forloop.counter0 s=forloop.counter %}
+    <tr data-ders>
+      <td><input name="{{ ad }}-{{ i }}-ad" value="{{ d.ad|default:'' }}" maxlength="80" aria-label="{{ s }}. dersin adı"></td>
+      {% for no, gun in gunler %}<td><input type="checkbox" name="{{ ad }}-{{ i }}-gun" value="{{ no }}"{% if no in d.gunler %} checked{% endif %} aria-label="{{ s }}. ders, {{ gun }}"></td>{% endfor %}
+      <td><input type="checkbox" name="{{ ad }}-{{ i }}-devam"{% if d.devam %} checked{% endif %} aria-label="{{ s }}. derste devam zorunlu"></td>
+    </tr>{% endwith %}{% endfor %}
+  </tbody>
+</table></div>
+<button type="button" class="duz" data-ders-ekle="{{ acik }}" hidden>Ders ekle</button>

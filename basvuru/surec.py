@@ -4,7 +4,7 @@ from django.db import transaction
 
 from .belge import belge_durumu, onayli_yukle
 from .bildirim import bildir
-from .models import Basvuru, Islem
+from .models import Basvuru, Islem, Talep
 
 Asama, Tur = Basvuru.Asama, Islem.Tur
 
@@ -28,6 +28,8 @@ def _gecir(b, tur, yeni, kisi, aciklama=""):
         if not Basvuru.objects.filter(pk=b.pk, asama=b.asama, kabul_gun__isnull=True).update(asama=yeni):
             raise ValidationError("Başvurunun durumu bu arada değişti. Sayfayı yenileyin.")
         b.asama = yeni
+        if yeni != Asama.ONAY:  # onay kalkınca bekleyen talepler anlamsız kalır
+            b.talepler.filter(durum=Talep.Durum.BEKLIYOR).update(durum=Talep.Durum.DUSTU)
         islem = Islem.objects.create(basvuru=b, tur=tur, kisi=kisi, aciklama=aciklama)
         bildir(islem)
         return islem

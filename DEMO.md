@@ -84,7 +84,11 @@ Komut, hocaya gönderilecek bağlantıyı yazar. Demoyu ilk hâline döndürmek 
 - "Soru sor" sayfasında "5 Temmuz 2027'de başlarsam stajım ne zaman biter?" diye sorun: tarihi kural motoru hesaplar, cevabın kaynağı altındadır.
 - "Staj komisyonunun telefon numarası kaç?" diye sorun: kaynaklarda olmadığı için uydurmaz. Komisyon penceresinde "İçeriği düzenle" sayfasında bu soru görünür, "Cevapla" ile sayfaya eklenir.
 
-**10. Yönetici (isteğe bağlı)**
+**10. Sağlık raporu ve değişiklik talebi (Ekin, Zeynep)**
+- Öğrenci penceresinde Ekin olarak girin, onaylı stajı açın. "Sağlık raporu bildir"de `ekin_saglik_raporu.pdf` dosyasını ve içindeki tarihleri girip gönderin.
+- Komisyon penceresinde "Başvurular"ın üstünde bu rapor ve Zeynep'in değişiklik talebi görünür. Raporu kabul edin: kaç iş gününün sayılmayacağını sistem hesaplar. Zeynep'inkini kabul edince başvurusu düzeltmeye döner.
+
+**11. Yönetici (isteğe bağlı)**
 - Yönetim panelinde takvimi, "Yarıyıllar"ı, "Bölüm ayarları"nı, "Şablonlar"ı ve "Bildirimler"i gösterin.
 
 ## Hazır başvurular
@@ -95,10 +99,11 @@ Komut, hocaya gönderilecek bağlantıyı yazar. Demoyu ilk hâline döndürmek 
 | Ege | İncelemede | Sorunsuz başvuru |
 | Naz | İncelemede | Cumartesi stajı komisyon onayına bağlı |
 | Lina | İncelemede | 21 iş günü, hoca karar verir |
-| Mert | İncelemede | Geç yüklenen düzeltme, dönem içi staj |
+| Mert | İncelemede | Geç yüklenen düzeltme, dönem içi staj, ders programı |
 | Selin | Düzeltme istendi | Eksik kaşe; `selin_duzeltilmis.pdf` ile yeniden gönderilebilir |
 | Kaan | Onaylı | Devlet katkısı, EK-2, büroya gönderilmeyi bekliyor |
-| Zeynep | Onaylı | Bütün yol tamamlanmış |
+| Zeynep | Onaylı | Bütün yol tamamlanmış; değişiklik talebi karar bekliyor |
+| Ekin | Onaylı, stajı sürüyor | Sağlık raporu bildirme, iptal isteme |
 | Ceren | Onaylı, stajı bitmiş | Defter incelemesi, sicil fişi ve sonuç |
 | Bora | Staj sonuçlanmış | Danışmana kadar tamamlanan yol |
 | Arda | Reddedildi | Uygun olmayan işyeri |

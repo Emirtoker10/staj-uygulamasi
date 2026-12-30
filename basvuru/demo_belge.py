@@ -97,6 +97,25 @@ def defter_sayfasi(pdf, b, no, gun=None, kase=True, vlog=""):
     s.insert_text((290, 815), str(no), fontname="dm", fontsize=10)
 
 
+def ders_belgesi(b):
+    """Dönem içi stajda istenen, uydurma ders programı ya da transkript."""
+    return _yazi(b.ders_belgesi_adi.upper(), [f"Adı-Soyadı: {b.ogrenci.get_full_name()}", f"Öğrenci No: {b.ogrenci.ogrenci_no}", "",
+                                              *(b.ders_satirlari or ["Bütün dersler tamamlandı. Kalan: zorunlu staj."])])
+
+
+def saglik_raporu(b, ilk, son):
+    return _yazi("İSTİRAHAT RAPORU", [f"Adı-Soyadı: {b.ogrenci.get_full_name()}", f"Rapor: {ilk:%d.%m.%Y} - {son:%d.%m.%Y}"])
+
+
+def _yazi(baslik, satirlar):
+    with pymupdf.open() as pdf:
+        s = pdf.new_page()
+        s.insert_font(fontname="dm", fontbuffer=pymupdf.Font("tiro").buffer)
+        s.insert_textbox((60, 70, 535, 620), "\n".join([baslik, "DEMO: UYDURMA BELGE", "", *satirlar]), fontname="dm",
+                         fontsize=13, lineheight=1.7)
+        return pdf.tobytes(garbage=4, deflate=True)
+
+
 def sicil_fisi(b, notlar):
     """Amirin doldurduğu gizli fişin taraması. `notlar`: [(ölçüt, harf)]."""
     with pymupdf.open() as pdf:

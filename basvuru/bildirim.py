@@ -20,7 +20,7 @@ from .inceleme import incele
 from .models import Basvuru, Bildirim, Islem
 
 gunluk = logging.getLogger(__name__)
-KOMISYONA = {Islem.Tur.GONDERIM, Islem.Tur.GERI_CEKME, Islem.Tur.DEFTER_GONDERIM}  # diğer işlemler öğrenciye bildirilir
+KOMISYONA = {Islem.Tur.GONDERIM, Islem.Tur.GERI_CEKME, Islem.Tur.DEFTER_GONDERIM, Islem.Tur.TALEP}  # diğer işlemler öğrenciye bildirilir
 
 OGRENCI_KONUSU = {
     Islem.Tur.DUZELTME: "başvurunuzda düzeltme istendi",
@@ -29,6 +29,9 @@ OGRENCI_KONUSU = {
     Islem.Tur.ILETIM: "belgeniz komisyonca onaylandı",
     Islem.Tur.DEFTER_DUZELTME: "defterinizde düzeltme istendi",
     Islem.Tur.DEFTER_KABUL: "defteriniz kabul edildi",
+    Islem.Tur.TALEP_KABUL: "talebiniz kabul edildi",
+    Islem.Tur.TALEP_RET: "talebiniz reddedildi",
+    Islem.Tur.IPTAL: "iptal edildi",
 }
 HATIRLATMA_KONUSU = "Staj başlamadan sigorta girişinizi kontrol edin"
 HATIRLATMA_GUNU = 3  # Staj El Kitabı: "başlamasına 3 gün kala"
@@ -48,6 +51,8 @@ def bildir(islem):
             konu = f"{'Kararınız gerekiyor' if kararlar else 'Yeni başvuru'}: {b.ogrenci}, {staj}"
         elif islem.tur == Islem.Tur.DEFTER_GONDERIM:
             konu = f"Staj defteri: {b.ogrenci}, {staj}"
+        elif islem.tur == Islem.Tur.TALEP:
+            konu = f"Kararınız gerekiyor: {b.ogrenci}, {staj} talebi"
         else:
             konu = f"Geri çekildi: {b.ogrenci}, {staj}"
         sablon, sayfa = "basvuru/eposta_komisyon.txt", "inceleme"
@@ -58,12 +63,14 @@ def bildir(islem):
         sablon, sayfa = "basvuru/eposta_ogrenci.txt", "basvuru_ozet"
     if islem.tur in Islem.DEFTER_TURLERI:
         sablon, sayfa = "basvuru/eposta_defter.txt", "defter_inceleme" if islem.tur in KOMISYONA else "defter"
+    elif islem.tur in (*Islem.TALEP_TURLERI, Islem.Tur.IPTAL):
+        sablon = "basvuru/eposta_talep.txt"
     if not adresler:
         gunluk.warning("İşlem %s için bildirilecek kimse yok.", islem.pk)
     govde = render_to_string(sablon, {
         "islem": islem, "b": b, "kararlar": kararlar, "adres": settings.SITE_ADRESI + reverse(sayfa, args=[b.pk])})
     kayitlar = [Bildirim.objects.create(islem=islem, alici=a, konu=konu, govde=govde) for a in adresler]
-    if islem.tur in (Islem.Tur.DUZELTME, Islem.Tur.RET) and (buro := _bilen_buro(islem)):
+    if islem.tur in (Islem.Tur.DUZELTME, Islem.Tur.RET, Islem.Tur.IPTAL) and (buro := _bilen_buro(islem)):
         kayitlar.append(Bildirim.objects.create(
             islem=islem, alici=buro, konu=f"Staj onayı kaldırıldı: {b.ogrenci}, {staj}",
             govde=render_to_string("basvuru/eposta_buro_iptal.txt", {"b": b})))

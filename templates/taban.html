@@ -22,6 +22,8 @@
         <span>{{ user }} · {{ user.get_rol_display }}</span>
         <button class="duz">Çıkış</button>
       </form>
+      {% else %}
+      <nav aria-label="Ana menü"><a href="{% url 'bilgi' %}">Staj bilgileri</a><a href="{% if demo %}{% url 'demo_giris' %}{% else %}{% url 'giris' %}{% endif %}">Giriş</a></nav>
       {% endif %}
     </div>
   </header>

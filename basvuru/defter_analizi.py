@@ -22,6 +22,7 @@ from .defter import goruntu
 from .models import DefterOzeti, SayfaOkumasi
 from .onkontrol import gevsek
 from .pdf import sirayla
+from .talep import rapor_gunleri
 
 ADIM = 5  # bir istekte okunan sayfa
 GENISLIK = 1300
@@ -190,7 +191,7 @@ def sonuc(d, ayar):
         return None
     tamam = len(okunanlar) == len(sayfalar)
     calisilan = {g for g in (b.baslama + timedelta(i) for i in range((b.bitis - b.baslama).days + 1))
-                 if is_gunleri(g, g, b.cumartesi, ayar, b.gunler)}
+                 if is_gunleri(g, g, b.cumartesi, ayar, b.gunler)} - rapor_gunleri(b, ayar)
     gunluk = [(no, o) for no, o in okunanlar if o["tur"] == "gunluk"]
     tarihli = any(o["tarihler"] for _, o in gunluk)
     satirlar, genel, gorulen, onceki, yazilar = [], [], set(), None, []

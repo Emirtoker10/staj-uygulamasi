@@ -34,6 +34,7 @@ KATKI = {"ucret": "True", "devlet_katkisi": "True", "ucret_tutari": "15000", "ve
 
 # Salı, çarşamba, perşembe; 23.02.2027 salı. Ramazan Bayramı 9–11 Mart (salı–perşembe) sayılmaz.
 DONEM_ICI = {"donem": "donem_ici", "calisma_gunleri": ["1", "2", "3"], "ders_cakismasi": "False", "yaz_ogretimi": "",
+             "ogrenim": "ders", "dersler-0-ad": "Yazılım", "dersler-0-gun": ["0"], "dersler-0-devam": "on",
              "baslama": "2027-02-23", "bitis": "2027-04-14", "firma_sgk_no": "2 6201 01 01 1234567 010 01-23"}
 
 

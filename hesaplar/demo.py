@@ -16,6 +16,7 @@ ROLLER = [  # kullanıcı adı, başlık, ne denenir
     ("komisyon", "Komisyon üyesi", "Başvuruları inceler, onaylar ya da düzeltme ister; defterlere ve sonuçlara bakar."),
     ("202313709910", "Öğrenci Ceren", "Stajı bitmiştir; staj defterini gönderir ve sonucunu görür."),
     ("202313709905", "Öğrenci Selin", "Düzeltme istenen belgeyi yeniden yükler."),
+    ("202313709912", "Öğrenci Ekin", "Stajı sürüyor; sağlık raporu bildirir, değişiklik ya da iptal ister."),
     ("danisman", "Danışman", "Kendi öğrencilerinin staj durumunu görür."),
     ("yonetici", "Yönetici", "Takvimi, bölüm ayarlarını ve bildirimleri yönetir."),
 ]
@@ -24,6 +25,7 @@ BELGELER = [
     ("deniz_komisyon_onayli.pdf", "Deniz'in komisyon onaylı formu (komisyon yükler)"),
     ("selin_duzeltilmis.pdf", "Selin'in düzeltilmiş kabul formu"),
     ("ceren_defter_sayfa_8.pdf", "Ceren'in düzeltilmiş 8. defter sayfası"),
+    ("ekin_saglik_raporu.pdf", "Ekin'in sağlık raporu"),
     ("ceren_sicil_fisi.pdf", "Ceren'in sicil fişi (komisyon yükler)"),
 ]
 

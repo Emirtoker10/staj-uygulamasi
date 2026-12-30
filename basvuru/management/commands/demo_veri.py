@@ -16,14 +16,14 @@ from django.db import transaction
 from django.utils import timezone
 
 from bilgi.baslangic import ekle as bilgi_ekle
-from basvuru import buro, defter, sonuc, surec
+from basvuru import buro, defter, sonuc, surec, talep
 from basvuru.belge import yukle
-from basvuru.demo_belge import defter_sayfasi, imzala, sicil_fisi
+from basvuru.demo_belge import ders_belgesi, defter_sayfasi, imzala, saglik_raporu, sicil_fisi
 from basvuru.ek1 import ek1_uret
 from basvuru.ek2 import ek2_uret
 from basvuru.kontrol import denetle_basvuru
 from basvuru.models import (Basvuru, Belge, Bildirim, BuroGonderimi, Defter, DefterDosyasi, DefterSayfasi, Donem,
-                            Islem, SicilFisi)
+                            Islem, Ogrenim, SicilFisi)
 from denetim.ayar import ayari_yukle
 from denetim.models import DenetimAyari, StajDonemi
 from denetim.motor import baslama_gunu_sorunu, bitis_oner, is_gunleri, son_yukleme
@@ -33,7 +33,8 @@ Tur = Islem.Tur
 OGRENCILER = [("202313709901", "Deniz", "Örnek"), ("202313709902", "Ege", "Çağlı"), ("202413709903", "Lina", "Örnek"),
               ("202313709904", "Mert", "Deneme"), ("202313709905", "Selin", "Deneme"), ("202313709906", "Kaan", "Örnek"),
               ("202313709907", "Zeynep", "Deneme"), ("202313709908", "Arda", "Örnek"), ("202313709909", "Naz", "Deneme"),
-              ("202313709910", "Ceren", "Örnek"), ("202313709911", "Bora", "Deneme")]
+              ("202313709910", "Ceren", "Örnek"), ("202313709911", "Bora", "Deneme"),
+              ("202313709912", "Ekin", "Örnek")]
 KATKI = {"ucret": True, "devlet_katkisi": True, "ucret_tutari": 15000, "vergi_no": "1234567890", "vergi_dairesi": "Karesi",
          "banka": "Örnek Bank", "iban": "TR330006100519786457841326", "firma_sgk_no": "2 6201 01 01 1234567 010 01-23"}
 
@@ -116,9 +117,12 @@ class Command(BaseCommand):
     def belge(self, b, gun_once, tur=Belge.Tur.KABUL, kase=True):
         gun = self.bugun - timedelta(gun_once)
         d = self.denetim(b, gun_once)
-        pdf = imzala(ek1_uret(b, d.staj_gunu), b, gun, kase) if tur == Belge.Tur.KABUL else ek2_uret(b, d.staj_gunu)
+        pdf = (imzala(ek1_uret(b, d.staj_gunu), b, gun, kase) if tur == Belge.Tur.KABUL
+               else ders_belgesi(b) if tur == Belge.Tur.DERS else ek2_uret(b, d.staj_gunu))
         kayit = yukle(b, tur, ContentFile(pdf, "belge.pdf"), self.ayar, d, gun)
         Belge.objects.filter(pk=kayit.pk).update(yukleme=self.zaman(gun_once, 10))
+        if tur == Belge.Tur.KABUL and b.donem_ici and not b.belgeler.filter(tur=Belge.Tur.DERS).exists():
+            self.belge(b, gun_once, Belge.Tur.DERS)
 
     def _geriye_al(self, islem, gun_once, saat):
         an = self.zaman(gun_once, saat)
@@ -164,6 +168,8 @@ class Command(BaseCommand):
         baslama = next(g for g in (self.bugun + timedelta(i) for i in range(8, 60)) if self._uygun(g, gunler))
         ilk = (self.bugun - son_yukleme(baslama, self.ayar)).days + 5
         mert = self.basvuru("Mert", "Deneme Robotik A.Ş.", donem=Donem.DONEM_ICI, calisma_gunleri=list(gunler), ders_cakismasi=False,
+                            ogrenim=Ogrenim.DERS, dersler=[{"ad": "Yazılım Mühendisliği", "gunler": [0], "devam": True},
+                                                           {"ad": "Veri Tabanı Sistemleri", "gunler": [2, 4], "devam": False}],
                             yaz_ogretimi=None, firma_sgk_no="2 6201 01 01 1234567 010 01-23", baslama=baslama)
         self.belge(mert, ilk, kase=False)
         self.gonder(mert, ilk)
@@ -200,6 +206,14 @@ class Command(BaseCommand):
         self._geriye_al(surec.ilet(zeynep, ContentFile(onayli, "onayli.pdf"), self.uye), 13, 11)
         zeynep.belgeler.filter(tur=Belge.Tur.ONAYLI).update(yukleme=self.zaman(13, 11))
 
+        # Zeynep'in değişiklik talebi komisyonun kararını bekler.
+        talep.gonder(zeynep, "degisiklik", {"aciklama": "İşyeri taşındığı için stajıma bir hafta sonra başlamak istiyorum."}, None, self.bugun)
+        self._geriye_al(zeynep.islemler.first(), 1, 13)
+        zeynep.talepler.update(zaman=self.zaman(1, 13))
+
+        # Ekin: stajı sürüyor; sağlık raporunu canlı bildirir.
+        self.suren_staj("Ekin", "Körfez Yazılım Ltd. Şti.")
+
         # Ceren: defterini göndermiş; 8. sayfada kaşe yok, düzeltilmişi ve sicil fişi hazır.
         self.bitmis_staj("Ceren", "Doğu Yazılım A.Ş.", kasesiz=8)
         # Bora: staj sonuçlanmış, danışmana bildirilmiş.
@@ -216,6 +230,22 @@ class Command(BaseCommand):
     def sicil(b, notlar):
         return sicil_fisi(b, [(ad, notlar[alan]) for alan, ad in SicilFisi.OLCUTLER])
 
+    def suren_staj(self, ad, firma):
+        gunler = (0, 1, 2)
+        donem_ici = lambda g: not (d := self.ayar.donemler.get(g.year)) or not d.baslangic <= g <= d.bitis
+        baslama = next(g for g in (self.bugun - timedelta(i) for i in range(10, 40))
+                       if not baslama_gunu_sorunu(g, self.ayar, gunler) and donem_ici(g))
+        b = self.basvuru(ad, firma, donem=Donem.DONEM_ICI, calisma_gunleri=list(gunler), ogrenim=Ogrenim.STAJ,
+                         yaz_ogretimi=None, firma_sgk_no="2 6201 01 01 1234567 010 01-23", baslama=baslama)
+        ilk = (self.bugun - son_yukleme(baslama, self.ayar)).days + 5
+        self.belge(b, ilk)
+        self.gonder(b, ilk)
+        self.karar(b, Tur.ONAY, ilk - 1)
+        giden = buro.gonder(self.bolum, self.uye, [str(b.pk)])
+        BuroGonderimi.objects.filter(pk=giden.pk).update(zaman=self.zaman(ilk - 2, 10), gonderim=self.zaman(ilk - 2, 10))
+        rapor = saglik_raporu(b, self.bugun - timedelta(3), self.bugun + timedelta(1))
+        self.dosya(f"{ad.lower()}_saglik_raporu.pdf", rapor)
+
     def bitmis_staj(self, ad, firma, kasesiz=None):
         """Stajı bitmiş, defterini göndermiş öğrenci. `kasesiz` sayfa varsa düzeltilmişi ve sicil fişi dosya olarak hazırlanır."""
         gunler = (0, 1, 2)
@@ -224,7 +254,7 @@ class Command(BaseCommand):
             bitis = self._uygun(baslama, gunler) and bitis_oner(baslama, False, self.ayar, gunler)
             if bitis and bitis <= self.bugun - timedelta(4):
                 break
-        b = self.basvuru(ad, firma, donem=Donem.DONEM_ICI, calisma_gunleri=list(gunler), ders_cakismasi=False,
+        b = self.basvuru(ad, firma, donem=Donem.DONEM_ICI, calisma_gunleri=list(gunler), ogrenim=Ogrenim.STAJ,
                          yaz_ogretimi=None, firma_sgk_no="2 6201 01 01 1234567 010 01-23", baslama=baslama)
         ilk = (self.bugun - son_yukleme(baslama, self.ayar)).days + 5
         self.belge(b, ilk)

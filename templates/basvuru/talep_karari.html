@@ -1,0 +1,19 @@
+{% if talepler %}
+<h2 id="talepler">Öğrencinin talepleri</h2>
+{% for t in talepler %}
+<div class="kutu{% if t.bekliyor %} hatali{% endif %}">
+  <strong>{{ t.baslik }}</strong> · {{ t.zaman|date:"d.m.Y H:i" }}<br>{{ t.get_durum_display }}
+  {% if t.dosya %}{% if user.rol == "komisyon" %}<p><a href="{% url 'talep_dosyasi' t.pk %}" target="_blank">Raporu aç</a></p>{% else %}<p>Raporu yalnızca komisyon açabilir.</p>{% endif %}{% endif %}
+  {% if t.aciklama %}{% if t.tur != "rapor" or user.rol == "komisyon" %}<div class="gerekce">{{ t.aciklama|linebreaks }}</div>{% endif %}{% endif %}
+  {% if t.karar_notu %}<p>Karar açıklaması: {{ t.karar_notu }}</p>{% endif %}
+  {% if t.bekliyor and user.rol == "komisyon" %}
+  <p>{% if t.tur == "rapor" %}Kabul ederseniz bu aralıktaki {{ t.is_gunu }} iş günü stajdan sayılmaz.{% elif t.tur == "iptal" %}Kabul ederseniz onay kalkar ve staj iptal edilir.{% else %}Kabul ederseniz onay kalkar; öğrenci formu değiştirip yeniden gönderir.{% endif %}</p>
+  <form method="post" action="{% url 'talep_karari' t.pk %}">{% csrf_token %}
+    <label for="talep-{{ t.pk }}">Açıklama</label>
+    <textarea id="talep-{{ t.pk }}" name="aciklama" rows="2" maxlength="1500" aria-describedby="talep-{{ t.pk }}-bilgi"></textarea>
+    <div class="helptext" id="talep-{{ t.pk }}-bilgi">Öğrenci bu metni görür. Reddederken zorunludur.</div>
+    <div class="islemler"><button class="dugme" name="karar" value="kabul">Kabul et</button><button class="duz" name="karar" value="ret">Reddet</button></div>
+  </form>{% endif %}
+</div>
+{% endfor %}
+{% endif %}

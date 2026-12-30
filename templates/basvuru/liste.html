@@ -2,6 +2,8 @@
 {% block baslik %}Başvurular · {% endblock %}
 {% block icerik %}
 <h1>Başvurular</h1>
+{% if talepler %}<div class="kutu hatali"><strong>Öğrenci talepleri kararınızı bekliyor</strong>
+  <ul>{% for t in talepler %}<li><a href="{% url 'inceleme' t.basvuru_id %}#talepler">{{ t.basvuru.ogrenci }}, {{ t.basvuru.get_staj_no_display }}</a>: {{ t.baslik }}</li>{% endfor %}</ul></div>{% endif %}
 <form class="filtre" method="get">
   <div><label for="f-ara">Öğrenci, no ya da firma</label><input id="f-ara" name="ara" value="{{ f.ara }}"></div>
   <div><label for="f-asama">Aşama</label><select id="f-asama" name="asama"><option value="">Hepsi</option>{% for k, ad in asamalar %}<option value="{{ k }}"{% if k == f.asama %} selected{% endif %}>{{ ad }}</option>{% endfor %}</select></div>

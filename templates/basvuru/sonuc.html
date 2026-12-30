@@ -25,6 +25,7 @@
     <h2>Durum</h2>
     <dl>
       <dt>Yapılacak gün</dt><dd>{{ tam }} iş günü</dd>
+      {% if raporlu %}<dt>Sağlık raporu</dt><dd>{{ raporlu }}</dd>{% endif %}
       <dt>Defter</dt><dd>{% if defter %}<a href="{% url 'defter_inceleme' b.pk %}">{{ defter.get_asama_display }}</a>{% else %}Teslim edilmedi{% endif %}</dd>
       <dt>Başvuru</dt><dd><a href="{% url 'inceleme' b.pk %}">Aç</a></dd>
       {% if fis %}<dt>Amirin notları</dt><dd>{% for ad, harf in fis.not_listesi %}{{ ad }}: {{ harf }}<br>{% endfor %}</dd>{% endif %}
@@ -37,8 +38,8 @@
     <form method="post" action="{% url 'sonuc_ver' b.pk %}#sonuc">{% csrf_token %}
       <input type="hidden" name="son_islem" value="{{ b.son_islem.pk }}">
       <label for="gun">Kabul edilen iş günü</label>
-      <input type="number" id="gun" name="gun" min="0" max="{{ tam }}" value="{{ gun }}" required aria-describedby="gun-bilgi">
-      <div class="helptext" id="gun-bilgi">En çok {{ tam }}. Kalan günler reddedilmiş sayılır; öğrenci o günler için yeniden başvurur.</div>
+      <input type="number" id="gun" name="gun" min="0" max="{{ en_cok }}" value="{{ gun }}" required aria-describedby="gun-bilgi">
+      <div class="helptext" id="gun-bilgi">En çok {{ en_cok }}. Kalan günler reddedilmiş sayılır; öğrenci o günler için yeniden başvurur.</div>
       <label for="aciklama">Gerekçe</label>
       <textarea id="aciklama" name="aciklama" rows="4" maxlength="1500" aria-describedby="aciklama-bilgi">{{ aciklama }}</textarea>
       <div class="helptext" id="aciklama-bilgi">Öğrenci bu metni görür; sicil fişindeki notları yazmayın. Tamamı kabul edilirse boş bırakılabilir.</div>

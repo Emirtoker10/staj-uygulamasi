@@ -14,6 +14,11 @@ class Donem(models.TextChoices):
     DONEM_ICI = "donem_ici", "Dönem içi"
 
 
+class Ogrenim(models.TextChoices):
+    DERS = "ders", "Derslerim devam ediyor"
+    STAJ = "staj", "Bütün derslerimi geçtim, yalnızca stajım kaldı"
+
+
 class Basvuru(models.Model):
     """Bir staj başvurusu. Taslakta alanlar eksik olabilir; kurallar kontrol.py'dedir."""
 
@@ -28,6 +33,7 @@ class Basvuru(models.Model):
         DUZELTME = "duzeltme", "Düzeltme istendi"
         ONAY = "onay", "Onaylandı"
         RET = "ret", "Reddedildi"
+        IPTAL = "iptal", "İptal edildi"  # öğrencinin talebiyle
 
     ogrenci = models.ForeignKey(
         settings.AUTH_USER_MODEL, models.PROTECT, related_name="basvurular", verbose_name="öğrenci")
@@ -66,7 +72,11 @@ class Basvuru(models.Model):
     cumartesi = models.BooleanField("cumartesi çalışılıyor", null=True, blank=True)
     # Yalnızca dönem içi stajda: haftanın çalışılan günleri (0 pazartesi – 4 cuma).
     calisma_gunleri = models.JSONField("çalışılacak günler", default=list, blank=True)
-    ders_cakismasi = models.BooleanField("o günlerde ders veya sınav var", null=True, blank=True)
+    ogrenim = models.CharField("öğrenim durumu", max_length=10, choices=Ogrenim.choices, blank=True)
+    # [{"ad", "gunler": [0–4], "devam": devam zorunlu mu}]; yalnızca dersi olan öğrencide.
+    dersler = models.JSONField("dersler", default=list, blank=True)
+    ders_cakismasi = models.BooleanField("o günlerde devam zorunlu ders veya sınav var", null=True, blank=True)
+    baslama_gerekcesi = models.CharField("pazartesi başlamama gerekçesi", max_length=500, blank=True)
     yaz_ogretimi = models.BooleanField("yaz öğretimi alıyor", null=True, blank=True)
 
     yetkili_ad = models.CharField("yetkilinin adı soyadı", max_length=120, blank=True)
@@ -137,8 +147,8 @@ class Basvuru(models.Model):
 
     @property
     def son_ret(self):
-        """Retten önceki belgeler yeni başvuru için geçmez."""
-        return next((i.zaman for i in self.islemler.all() if i.tur == Islem.Tur.RET), None)
+        """Retten ya da iptalden önceki belgeler yeni başvuru için geçmez."""
+        return next((i.zaman for i in self.islemler.all() if i.tur in (Islem.Tur.RET, Islem.Tur.IPTAL)), None)
 
     @property
     def sonuclandi(self):
@@ -191,6 +201,16 @@ class Basvuru(models.Model):
         return tuple(self.calisma_gunleri) if self.donem_ici else (0, 1, 2, 3, 4)
 
     @property
+    def ders_belgesi_adi(self):
+        return "Transkript" if self.ogrenim == Ogrenim.STAJ else "Ders programı"
+
+    @property
+    def ders_satirlari(self):
+        adlar = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma")
+        return [f"{d['ad']}: {', '.join(adlar[g] for g in d['gunler'])} ({'devam zorunlu' if d['devam'] else 'devam zorunlu değil'})"
+                for d in self.dersler]
+
+    @property
     def sgk_no_gerekli(self):
         return not self.yurt_disi and (self.donem_ici or bool(self.katki_istenebilir and self.devlet_katkisi))
 
@@ -208,7 +228,9 @@ class Basvuru(models.Model):
         if self.donem_ici:
             self.yaz_ogretimi = None
         else:
-            self.calisma_gunleri, self.ders_cakismasi = [], None
+            self.calisma_gunleri, self.ogrenim = [], ""
+        if self.ogrenim != Ogrenim.DERS:
+            self.dersler, self.ders_cakismasi = [], None
         if not self.katki_istenebilir:
             self.devlet_katkisi = None
         if not self.devlet_katkisi:
@@ -228,9 +250,10 @@ class Belge(models.Model):
     class Tur(models.TextChoices):
         KABUL = "kabul", "Kabul formu"
         EK2 = "ek2", "EK-2"
+        DERS = "ders", "Ders programı ya da transkript"  # yalnızca dönem içi stajda
         ONAYLI = "onayli", "Komisyon onaylı kabul formu"  # komisyon yükler
 
-    OGRENCI_TURLERI = (Tur.KABUL, Tur.EK2)
+    OGRENCI_TURLERI = (Tur.KABUL, Tur.EK2, Tur.DERS)
 
     basvuru = models.ForeignKey(Basvuru, models.PROTECT, related_name="belgeler", verbose_name="başvuru")
     tur = models.CharField("tür", max_length=10, choices=Tur.choices)
@@ -285,9 +308,14 @@ class Islem(models.Model):
         DEFTER_KABUL = "defter_kabul", "Defter kabul edildi"
         SICIL = "sicil", "Sicil fişi yüklendi"
         SONUC = "sonuc", "Staj sonuçlandırıldı"
+        TALEP = "talep", "Öğrenci talep gönderdi"
+        TALEP_KABUL = "talep_kabul", "Talep kabul edildi"
+        TALEP_RET = "talep_ret", "Talep reddedildi"
+        IPTAL = "iptal", "Staj iptal edildi"
 
     DEFTER_TURLERI = (Tur.DEFTER_GONDERIM, Tur.DEFTER_DUZELTME, Tur.DEFTER_KABUL)
-    ASAMA_DISI = (Tur.ILETIM, *DEFTER_TURLERI, Tur.SICIL, Tur.SONUC)  # başvurunun aşamasını değiştirmeyenler
+    TALEP_TURLERI = (Tur.TALEP, Tur.TALEP_KABUL, Tur.TALEP_RET)
+    ASAMA_DISI = (Tur.ILETIM, *DEFTER_TURLERI, *TALEP_TURLERI, Tur.SICIL, Tur.SONUC)  # başvurunun aşamasını değiştirmeyenler
 
     basvuru = models.ForeignKey(Basvuru, models.PROTECT, related_name="islemler", verbose_name="başvuru")
     tur = models.CharField("işlem", max_length=20, choices=Tur.choices)
@@ -302,6 +330,54 @@ class Islem(models.Model):
 
     def __str__(self):
         return f"{self.basvuru} · {self.get_tur_display()}"
+
+
+def _rapor_yolu(talep, ad):
+    return f"raporlar/{uuid4().hex}.pdf"
+
+
+class Talep(models.Model):
+    """Onaylı stajda öğrencinin bildirdiği sağlık raporu ya da istediği değişiklik/iptal. Kurallar talep.py'dedir."""
+
+    class Tur(models.TextChoices):
+        RAPOR = "rapor", "Sağlık raporu"
+        DEGISIKLIK = "degisiklik", "Tarih ya da işyeri değişikliği"
+        IPTAL = "iptal", "Stajın iptali"
+
+    class Durum(models.TextChoices):
+        BEKLIYOR = "bekliyor", "Komisyonun kararı bekleniyor"
+        KABUL = "kabul", "Kabul edildi"
+        RET = "ret", "Reddedildi"
+        DUSTU = "dustu", "Başvurunun durumu değiştiği için düştü"
+
+    basvuru = models.ForeignKey(Basvuru, models.PROTECT, related_name="talepler", verbose_name="başvuru")
+    tur = models.CharField("tür", max_length=10, choices=Tur.choices)
+    durum = models.CharField(max_length=10, choices=Durum.choices, default=Durum.BEKLIYOR)
+    aciklama = models.TextField("açıklama", max_length=2000, blank=True)
+    # Yalnızca raporda. Dosyayı öğrenci ve komisyondan başkası göremez.
+    ilk = models.DateField("raporun ilk günü", null=True, blank=True)
+    son = models.DateField("raporun son günü", null=True, blank=True)
+    dosya = models.FileField(upload_to=_rapor_yolu, blank=True)
+    ozet = models.CharField("SHA-256", max_length=64, blank=True)
+    zaman = models.DateTimeField(auto_now_add=True)
+    karar_notu = models.TextField("komisyonun açıklaması", max_length=2000, blank=True)
+
+    class Meta:
+        verbose_name = "talep"
+        verbose_name_plural = "talepler"
+        ordering = ["-pk"]
+
+    def __str__(self):
+        return f"{self.basvuru} · {self.baslik}"
+
+    @property
+    def baslik(self):
+        aralik = f", {self.ilk:%d.%m.%Y} – {self.son:%d.%m.%Y}" if self.ilk else ""
+        return self.get_tur_display() + aralik
+
+    @property
+    def bekliyor(self):
+        return self.durum == self.Durum.BEKLIYOR
 
 
 class Bildirim(models.Model):

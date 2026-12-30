@@ -93,7 +93,10 @@ class BilgiTestleri(TestCase):
                                       dosya=SimpleUploadedFile("a.pdf", pdf("x")))
         yonetim = [reverse("bilgi_duzenle"), reverse("bilgi_ekle", args=["sss"]), reverse("bilgi_degistir", args=[kayit.pk])]
         dosya = reverse("bilgi_dosya", args=[kayit.pk])
-        self.assertEqual(self.client.get(reverse("bilgi")).status_code, 302)
+        self.assertNotContains(self.client.get(reverse("bilgi")), "Taslak belge")  # giriş yapmadan da okunur
+        self.assertEqual(self.client.get(dosya).status_code, 404)
+        for adres in yonetim:
+            self.assertEqual(self.client.get(adres).status_code, 302)
         for kisi in (self.ogrenci, self.kisi("danisman", "danisman")):
             self.client.force_login(kisi)
             for adres in yonetim:

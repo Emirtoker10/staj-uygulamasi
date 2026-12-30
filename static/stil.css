@@ -121,3 +121,11 @@ a.duz { display: inline-block; text-decoration: none; }
 .cevap p { margin: 0 0 8px; white-space: pre-line; }
 .cevap > :last-child { margin-bottom: 0; }
 .ornekler { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+
+/* Ders tablosu */
+[data-alan="dersler"] { grid-column: 1 / -1; }
+.secim > div.tablo:first-of-type { display: block; }
+.dersler th, .dersler td { text-align: center; padding: 6px; }
+.dersler th:first-child, .dersler td:first-child { text-align: left; min-width: 180px; }
+.dersler input:not([type=checkbox]) { width: 100%; height: auto; }
+.dersler abbr { text-decoration: none; }

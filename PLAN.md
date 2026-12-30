@@ -248,7 +248,13 @@ Gemini sayfaları beşer beşer okur; eksik gün, tarih, tekrar ve vlog karşıl
 - Takvim elle yazılmaz; başvuruları denetleyen kayıtlardan gelir ve yönetim panelinden yönetici günceller.
 - Boş sayfada "Hazır içeriği ekle" düğmesi, yönerge ve El Kitabı'ndan hazırlanmış ilk içeriği koyar (`bilgi/baslangic.py`). Kaynakların çeliştiği yerde aşağıdaki kararlar yazıldı. **İçeriği hoca henüz okumadı.**
 - El Kitabı portala konmadı: belge süresi (15 gün) ve defter teslimi (2 ay) uygulamadaki kurallarla çelişiyor.
-- Küçük sürümde olmayanlar: arama, giriş yapmadan okuma, değişiklik geçmişi.
+- Küçük sürümde olmayanlar: arama, değişiklik geçmişi. Giriş yapmadan okuma 30.12.2026'da eklendi; sohbet botu yine giriş ister.
+
+- **30.12.2026:** Hüseyin Hoca'nın yönlendirdiği [staj.civa.gen.tr](https://staj.civa.gen.tr) sayfasındaki soru-cevaplar eklendi (`SORULAR`, kaynağı yazılı). Uygulamanın kuralıyla çelişen dört yanıt eklenmedi; hocaya sorulacak:
+  - Başvuru en az 10 gün önce (bizde 20).
+  - Dönem içi stajın defteri staj bitiminden sonraki 30 gün içinde (bizde izleyen yarıyılın 30. günü).
+  - Cumartesi için ayrıca onay gerekmez (bizde komisyon onayına bağlı).
+  - Dönem içi formu EK-1A, KDYS.FR.0297 (bizde KDYS.FR.0400).
 
 **Bitti sayılır:** İçeriği hoca kendisi güncelleyebiliyor.
 
@@ -260,6 +266,17 @@ Gemini API ile. Bilgi sayfasındaki yayınlanmış içeriğe dayanır, kaynak g�
 - Cevabı bilmiyorsa hocaya yönlendirir; hocanın cevabı bilgi tabanına eklenir.
 
 **Bitti sayılır:** Hazırlanan soru kümesinde uydurma cevap yok, kapsam dışı sorular ayrılıyor.
+
+### [x] Adım 20. staj.civa.gen.tr ile karşılaştırınca çıkan eksikler (30.12.2026)
+- **Sağlık raporu, değişiklik ve iptal** (`basvuru/talep.py`): öğrenci onaylı stajının sayfasından gönderir, komisyon "Başvurular"ın üstünde görüp karar verir.
+  - Kabul edilen raporun iş günleri stajdan sayılmaz: defterde sayfası istenmez, sonuçta kabul edilebilecek en çok gün azalır. Eksik günler için öğrenci yeniden başvurur.
+  - Raporun dosyasını ve açıklamasını yalnızca öğrenci ve komisyon görür.
+  - Değişiklik kabul edilince başvuru düzeltmeye, iptal edilince başa döner; büroya bildirilmişse büroya haber gider.
+- **Dersler:** Dönem içi stajda öğrenci derslerini günleriyle yazar. Devam zorunluluğu olan ders staj gününe gelemez. Ders programı, yalnızca stajı kalmışsa transkript yüklenir.
+- **Pazartesi dışında başlama:** Gerekçe yazılırsa komisyon karar verir.
+- **Bilgi sayfası** giriş yapmadan da okunur.
+
+**Bitti sayılır:** Beş eksik de uygulamada çalışıyor.
 
 ---
 
@@ -273,7 +290,7 @@ e-Devlet ve OBS entegrasyonu, firma girişi, mobil uygulama, WhatsApp/Telegram, 
 |---|---|---|---|
 | 1 | Belge kaç gün önce verilmeli? Kaynaklar çelişiyor: yönerge 10, el kitabı 15–30, EK-1 formu ve denetim kuralları 20 gün | 20 gün. Resmî tatiller sayılmaz, hafta sonları sayılır | **Karar (23.12.2026)** |
 | 2 | Staj tam 20 iş günü mü olmalı? Denetim kuralları "tam 20" diyor, el kitabı bir gün fazlaya izin veriyor | Tam 20 doğru. 21 ise hocaya bildirim gider, hoca karar verir | **Karar (23.12.2026)** |
-| 3 | Pazartesi başlama zorunlu mu? El kitabında var, denetim kurallarında yok | Zorunlu. Pazartesi resmî tatilse o haftanın ilk iş günü | **Karar (23.12.2026)**; tatil istisnası bizim yorumumuz |
+| 3 | Pazartesi başlama zorunlu mu? El kitabında var, denetim kurallarında yok | Zorunlu; 30.12.2026'dan beri geçerli gerekçe yazılırsa komisyon onaylayabilir (staj.civa.gen.tr). Pazartesi resmî tatilse o haftanın ilk iş günü | **Karar (23.12.2026)**; tatil istisnası bizim yorumumuz |
 | 4 | Arife ve 28 Ekim gibi yarım günler iş günü sayılır mı? | Sayılır | **Karar (23.12.2026)** |
 | 5 | Yeniden yüklemede 20 gün hangi tarihe göre sayılır? | Son yükleme tarihi. 20 günden az kalmışsa hocaya bildirim gider, hoca karar verir | **Karar (23.12.2026)** |
 | 6 | "Emin değil" sonucu kabul mü? | Evet, hoca bakar | **Karar (23.12.2026)** |

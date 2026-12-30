@@ -13,10 +13,11 @@ from denetim.motor import sadelestir
 from hesaplar.models import Kullanici
 from hesaplar.yetki import rol_gerekli
 
-from . import buro, onkontrol
+from . import buro, onkontrol, talep_sayfalari
 from .inceleme import incele
 from .models import Basvuru, Belge, BuroGonderimi, Donem, StajNo
 from .surec import ilet, karar_ver, verilebilecek_kararlar
+from .talep import rapor_gunleri
 
 Rol = Kullanici.Rol
 SONUCLAR = [("karar", "Karar gerekiyor"), ("bak", "Komisyon baksın"), ("sorunsuz", "Sorunsuz")]
@@ -55,6 +56,7 @@ def liste(istek):
         if f["sonuc"] not in dict(SONUCLAR) or (b.inceleme and b.inceleme.sonuc == f["sonuc"]):
             satirlar.append(b)
     return render(istek, "basvuru/liste.html", {
+        "talepler": talep_sayfalari.bekleyenler(istek.user) if istek.user.rol == Rol.KOMISYON else [],
         "satirlar": satirlar, "f": f, "asamalar": Basvuru.Asama.choices, "sonuclar": SONUCLAR,
         "stajlar": [(str(no), ad) for no, ad in StajNo.choices], "donemler": Donem.choices,
     })
@@ -64,7 +66,12 @@ def _sayfa(istek, b, inceleme, hata="", aciklama=""):
     belgeler = list(b.belgeler.all())
     kabul = next(s for s in belgeler if s.tur == Belge.Tur.KABUL)
     secilen = next((s for s in belgeler if str(s.pk) == istek.GET.get("belge")), kabul)
+    talepler = list(b.talepler.all())
+    for t in talepler:
+        if t.bekliyor and t.ilk:
+            t.is_gunu = len(rapor_gunleri(b, ayari_yukle(b.ogrenci.bolum), [t]))
     return render(istek, "basvuru/inceleme.html", {
+        "talepler": talepler,
         "on": onkontrol.sonuc(secilen),
         "on_belge": secilen if gemini.acik() and secilen.tur == Belge.Tur.KABUL and istek.user.rol == Rol.KOMISYON else None,
         "b": b, "i": inceleme, "belgeler": belgeler, "secilen": secilen, "hata": hata, "aciklama": aciklama,

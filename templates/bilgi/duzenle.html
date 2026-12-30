@@ -2,6 +2,7 @@
 {% block baslik %}Bilgi sayfasını düzenle · {% endblock %}
 {% block icerik %}
 <p><a href="{% url 'bilgi' %}">Staj bilgileri</a></p>
+<p class="ikincil">Yayındaki içeriği ve belgeleri giriş yapmayanlar da görür.</p>
 <h1>Bilgi sayfasını düzenle</h1>
 <p>Değişiklikler kaydedince öğrencilere hemen görünür. Takvim buradan değişmez; başvuruları denetleyen tarihlerle aynıdır ve yönetici, yönetim panelinden günceller.</p>
 {% if bos %}<form class="kutu" method="post" action="{% url 'bilgi_baslangic' %}">{% csrf_token %}<p>Sayfa boş. Yönerge ve Staj El Kitabı'ndan hazırlanmış rehber, sorular ve belgelerle başlayabilirsiniz.</p><button class="dugme">Hazır içeriği ekle</button></form>{% endif %}

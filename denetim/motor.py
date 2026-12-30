@@ -76,6 +76,7 @@ class Alanlar:
     yaz_ogretimi_aliyor: bool | None = None
     donem_ici: bool = False
     calisma_gunleri: tuple = (0, 1, 2, 3, 4)  # 0 pazartesi; cumartesi ayrı sorulur
+    baslama_gerekceli: bool = False  # haftanın ilk iş gününde başlamıyor ama nedeni yazılmış; komisyon karar verir
 
 
 @dataclass
@@ -443,7 +444,7 @@ def madde_26(a, ayar, yukleme):
             bulgular.append(_sure_denetle(bas, bit, cumartesi, ayar, gunler))
         if cumartesi:
             uyarilar.append("Cumartesi stajı komisyon onayına bağlıdır.")
-        if sorun := baslama_gunu_sorunu(bas, ayar, gunler):
+        if not a.baslama_gerekceli and (sorun := baslama_gunu_sorunu(bas, ayar, gunler)):
             bulgular.append((Durum.YANLIS, sorun))
 
         donem = ayar.donemler.get(bas.year)

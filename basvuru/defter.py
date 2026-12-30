@@ -18,6 +18,7 @@ from .belge import pdf_denetle
 from .bildirim import bildir
 from .models import Basvuru, Defter, DefterDosyasi, DefterSayfasi, Islem
 from .pdf import sirayla
+from .talep import rapor_gunleri
 
 Asama, Tur = Defter.Asama, Islem.Tur
 TESLIM_GUNU = 30  # Yönerge: "stajı izleyen yarıyılın ilk otuz günü içinde"
@@ -33,8 +34,8 @@ def teslim_suresi(b):
 
 
 def en_az_sayfa(b, ayar):
-    """Kapak ve her staj günü için bir sayfa."""
-    return 1 + is_gunleri(b.baslama, b.bitis, b.cumartesi, ayar, b.gunler)
+    """Kapak ve her staj günü için bir sayfa; raporlu günler yazılmaz."""
+    return 1 + is_gunleri(b.baslama, b.bitis, b.cumartesi, ayar, b.gunler) - len(rapor_gunleri(b, ayar))
 
 
 def defteri(b):

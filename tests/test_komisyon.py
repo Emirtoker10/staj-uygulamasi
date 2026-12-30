@@ -34,6 +34,8 @@ class KomisyonTemeli(BelgeTemeli):
         if degisen:
             self.gonder(**degisen)
         self.yukle(pdf(icerik))
+        if self.b.donem_ici:
+            self.yukle(pdf(icerik), tur="ders")
         self.islem("basvuru_gonder")
         self.assertEqual(self.b.asama, "incelemede")
 

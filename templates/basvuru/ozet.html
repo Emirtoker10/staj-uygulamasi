@@ -22,12 +22,15 @@
 {% if uyarilar and basvuru.duzenlenebilir %}<div class="kutu"><strong>Komisyon bunlara bakacak</strong>
   <ul>{% for m in uyarilar %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
 
-<h2 id="belgeler">İmzalı belgeler</h2>
+{% include "basvuru/talepler.html" %}
+
+<h2 id="belgeler">Belgeler</h2>
 {% for d in belgeler %}
 <section class="belge">
-  <h3>{{ d.tur.label }}</h3>
-  {% if not d.gerekli %}<p>Firma devlet katkısı istemediği için bu belge artık gerekmiyor.</p>
+  <h3>{{ d.ad }}</h3>
+  {% if not d.gerekli %}<p>Başvurudaki bilgiler değiştiği için bu belge artık gerekmiyor.</p>
   {% elif d.retli %}<p class="kutu hatali">Bu belge reddedilen başvuruya ait. Yeni başvuru için formu yeniden imzalatıp yükleyin.</p>
+  {% elif d.eski and d.tur.value == "ders" %}<p class="kutu hatali">Öğrenim durumunuz değişti; yeni belge yükleyin: {{ d.ad|lower }}.</p>
   {% elif d.eski %}<p class="kutu hatali"><strong>Yüklediğiniz belge formdaki bilgilerle uyuşmuyor.</strong> Son yüklemeden sonra belgede yazan bir bilgi değişti. Belgeyi yeniden indirip imzalatın ve yükleyin.</p>
   {% elif not d.surumler %}<p>Henüz yüklenmedi.</p>{% endif %}
   {% if d.surumler %}<ul>{% for s in d.surumler %}<li><a href="{% url 'belge_ac' s.pk %}">{{ s.surum }}. sürüm</a>, {{ s.yukleme|date:"d.m.Y H:i" }}{% if s.gec %} · son yükleme gününden sonra, staja {{ s.kalan_gun }} gün kala{% endif %}</li>{% endfor %}</ul>{% endif %}
@@ -35,7 +38,7 @@
   {% if d.gerekli and yukleme_acik %}
   {% if denetim.gec_yukleme %}<p>Son yükleme günü geçti. Düzeltilmiş belgeyi yine de yükleyebilirsiniz; kaç gün kaldığı kaydedilir ve kararı komisyon verir.</p>{% endif %}
   <form method="post" enctype="multipart/form-data" action="{% url 'belge_yukle' basvuru.pk d.tur.value %}#belgeler">{% csrf_token %}
-    <label for="dosya-{{ d.tur.value }}">{% if d.surumler %}Yeni sürüm (PDF){% else %}İmzalı belge (PDF){% endif %}</label>
+    <label for="dosya-{{ d.tur.value }}">{% if d.surumler %}Yeni sürüm (PDF){% elif d.tur.value == "ders" %}{{ d.ad }} (PDF){% else %}İmzalı belge (PDF){% endif %}</label>
     <input type="file" id="dosya-{{ d.tur.value }}" name="dosya" accept="application/pdf,.pdf" required aria-describedby="dosya-{{ d.tur.value }}-bilgi">
     <div class="helptext" id="dosya-{{ d.tur.value }}-bilgi">En çok 10 MB ve 10 sayfa.</div>
     {% if hatali_tur == d.tur.value %}<ul class="errorlist" role="alert"><li>{{ belge_hatasi }}</li></ul>{% endif %}
@@ -55,6 +58,8 @@
   <dt>Firma</dt><dd>{{ basvuru.firma }}</dd>
   <dt>Staj dönemi</dt><dd>{{ basvuru.get_donem_display }}</dd>
   <dt>Tarihler</dt><dd>{{ basvuru.baslama|date:"d.m.Y" }} – {{ basvuru.bitis|date:"d.m.Y" }} ({{ denetim.staj_gunu }} iş günü)</dd>
+  {% if basvuru.baslama_gerekcesi %}<dt>Başlama gerekçesi</dt><dd>{{ basvuru.baslama_gerekcesi }}</dd>{% endif %}
+  {% if basvuru.donem_ici %}<dt>Öğrenim durumu</dt><dd>{{ basvuru.get_ogrenim_display }}{% for d in basvuru.ders_satirlari %}<br>{{ d }}{% endfor %}</dd>{% endif %}
   <dt>Firma yetkilisi</dt><dd>{{ basvuru.yetkili_ad }}, {{ basvuru.yetkili_unvan }}</dd>
   <dt>Cumartesi çalışma</dt><dd>{{ basvuru.cumartesi|yesno:"Evet,Hayır" }}</dd>
   <dt>Ücret</dt><dd>{{ basvuru.ucret|yesno:"Evet,Hayır" }}{% if basvuru.devlet_katkisi %}, firma devlet katkısı isteyecek{% endif %}</dd>

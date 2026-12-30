@@ -22,7 +22,7 @@ BEKLENEN = {
     "Deniz": ("hazirlik", None), "Ege": ("incelemede", "sorunsuz"), "Lina": ("incelemede", "karar"),
     "Naz": ("incelemede", "bak"), "Mert": ("incelemede", "karar"), "Selin": ("duzeltme", None),
     "Kaan": ("onay", "sorunsuz"), "Arda": ("ret", None), "Zeynep": ("onay", "sorunsuz"),
-    "Ceren": ("onay", "bak"), "Bora": ("onay", "bak"),
+    "Ceren": ("onay", "bak"), "Bora": ("onay", "bak"), "Ekin": ("onay", "bak"),
 }
 
 
@@ -40,7 +40,7 @@ class DemoTestleri(TestCase):
                 i = incele(b, ayar)
                 sonuc[ad] = (b.asama, i and i.sonuc)
         self.assertEqual(sonuc, BEKLENEN)
-        self.assertEqual(len(list(Path(klasor.name).glob("belgeler/*.pdf"))), 5)
+        self.assertEqual(len(list(Path(klasor.name).glob("belgeler/*.pdf"))), 6)
         self.assertEqual((basvurular["Bora"].sonuc_adi, basvurular["Ceren"].sonuclandi), ("Staj kabul edildi", False))
         d = basvurular["Ceren"].defter
         self.assertEqual((d.asama, d.sayfalar.count()), ("incelemede", 21))

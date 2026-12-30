@@ -16,6 +16,7 @@ from hesaplar.yetki import rol_gerekli
 from . import sonuc
 from .buro import XLSX
 from .models import Basvuru, Belge, Defter, SicilFisi
+from .talep import en_cok_gun
 
 Rol = Kullanici.Rol
 calisana_ozel = rol_gerekli(Rol.KOMISYON, Rol.DANISMAN, Rol.YONETICI)
@@ -68,14 +69,16 @@ def excel(istek):
 def _sayfa(istek, pk, hata="", sicil_hatasi=""):
     b = get_object_or_404(_stajlar(istek.user), pk=pk)
     fis, girilen = b.sicil_fisleri.first(), istek.POST if hata or sicil_hatasi else {}
-    tam = b.kalan_gun(ayari_yukle(b.ogrenci.bolum).staj_gunu)
+    ayar = ayari_yukle(b.ogrenci.bolum)
+    tam, en_cok = b.kalan_gun(ayar.staj_gunu), en_cok_gun(b, ayar)
+    raporlu = "" if en_cok == tam else f"{tam - en_cok} iş günü sağlık raporu nedeniyle stajdan sayılmadı."
     notlar = fis.notlar if fis else {}
     return render(istek, "basvuru/sonuc.html", {
-        "b": b, "fis": fis, "tam": tam, "eksikler": sonuc.eksikler(b), "hata": hata, "sicil_hatasi": sicil_hatasi,
+        "b": b, "fis": fis, "tam": tam, "en_cok": en_cok, "raporlu": raporlu, "eksikler": sonuc.eksikler(b), "hata": hata, "sicil_hatasi": sicil_hatasi,
         "defter": Defter.objects.filter(basvuru=b).exclude(asama=Defter.Asama.HAZIRLIK).first(),
         "olcutler": [(alan, ad, girilen.get(alan) or notlar.get(alan, "")) for alan, ad in SicilFisi.OLCUTLER],
-        "harfler": SicilFisi.Not.choices, "aciklama": girilen.get("aciklama", ""),
-        "gun": girilen.get("gun") or (b.kabul_gun if b.sonuclandi else tam),
+        "harfler": SicilFisi.Not.choices, "aciklama": girilen.get("aciklama", "" if b.sonuclandi else raporlu),
+        "gun": girilen.get("gun") or (b.kabul_gun if b.sonuclandi else en_cok),
     })
 
 

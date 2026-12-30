@@ -54,7 +54,7 @@ class OnKontrolTestleri(KomisyonTemeli):
     def farkli(self, **degisen):
         OnKontrol.objects.all().delete()
         self.calistir(**degisen)
-        return {no: metin for no, _, metin in onkontrol.sonuc(Belge.objects.first())["farkli"]}
+        return {no: metin for no, _, metin in onkontrol.sonuc(Belge.objects.filter(tur="kabul").first())["farkli"]}
 
     def test_ayni_belge_sorunsuz_gorunur_ve_bir_kez_okunur(self):
         self.gonderilmis()

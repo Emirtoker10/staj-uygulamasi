@@ -16,7 +16,7 @@ from .test_defter import VLOG, DefterTemeli
 NOTLAR = {"devam": "A", "sorumluluk": "B", "zaman": "A", "grup": "C", "gelisim": "A"}
 
 
-class SonucTestleri(DefterTemeli):
+class SonucTemeli(DefterTemeli):
     def setUp(self):
         super().setUp()
         self.ogrenci.danisman = self.danisman
@@ -47,6 +47,8 @@ class SonucTestleri(DefterTemeli):
         self.sicil()
         self.b.refresh_from_db()
 
+
+class SonucTestleri(SonucTemeli):
     def test_basvurudan_danismana(self):
         self.assertContains(self.sonuc(20), "defteri henüz kabul edilmedi")
         self.teslim()

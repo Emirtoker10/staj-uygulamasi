@@ -1,7 +1,7 @@
 from django.urls import path
 
 from . import defter_sayfalari as defter
-from . import komisyon, sonuc_sayfalari, views
+from . import komisyon, sonuc_sayfalari, talep_sayfalari, views
 
 urlpatterns = [
     path("liste/", komisyon.liste, name="basvurular"),
@@ -40,6 +40,9 @@ urlpatterns = [
     path("<int:pk>/ek-2/", views.ek2, name="basvuru_ek2"),
     path("<int:pk>/ek-3/", views.ek3, name="basvuru_ek3"),
     path("<int:pk>/yukle/<str:tur>/", views.belge_yukle, name="belge_yukle"),
+    path("<int:pk>/talep/<str:tur>/", talep_sayfalari.gonder, name="talep_gonder"),
+    path("talep/<int:pk>/karar/", talep_sayfalari.karar, name="talep_karari"),
+    path("talep/<int:pk>/dosya/", talep_sayfalari.dosya, name="talep_dosyasi"),
     path("belge/<int:pk>/", views.belge_ac, name="belge_ac"),
     path("belge/<int:pk>/on-kontrol/", views.on_kontrol, name="on_kontrol"),
     path("<int:pk>/sil/", views.sil, name="basvuru_sil"),

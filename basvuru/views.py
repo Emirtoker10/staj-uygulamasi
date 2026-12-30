@@ -15,8 +15,8 @@ from denetim.ayar import ayari_yukle
 from hesaplar.models import Kullanici
 from hesaplar.yetki import rol_gerekli
 
-from . import onkontrol, surec
-from .belge import adimlar, belge_durumu, yukle
+from . import onkontrol, surec, talep
+from .belge import adimlar, belge_durumu, gerekli_mi, yukle
 from .ek1 import ek1_uret
 from .ek2 import ek2_uret
 from .ek3 import ek3_uret
@@ -76,6 +76,8 @@ def duzenle(istek, pk):
         denetim = _denetle(basvuru)
         if not denetim.hatalar:
             basvuru.durum = Basvuru.Durum.HAZIR
+            if not denetim.gerekce_gerekli:
+                basvuru.baslama_gerekcesi = ""
             basvuru.save()
             return redirect("basvuru_ozet", basvuru.pk)
         basvuru.save()
@@ -95,6 +97,7 @@ def denetle(istek, pk):
     hatalar = {**d.hatalar, **{alan or "": list(m) for alan, m in form.errors.items()}}
     return JsonResponse({
         "hatalar": hatalar, "uyarilar": d.uyarilar, "staj_gunu": d.staj_gunu,
+        "gerekce_gerekli": d.gerekce_gerekli,
         "onerilen_bitis": d.onerilen_bitis and f"{d.onerilen_bitis:%d.%m.%Y}",
     })
 
@@ -115,6 +118,8 @@ def _ozet_sayfasi(istek, basvuru, denetim, hatali_tur=None, belge_hatasi=None):
         "adimlar": adimlar(basvuru, belgeler),
         "basvuru": basvuru, "denetim": denetim, "evrak": gerekli_evrak(basvuru),
         "belgeler": belgeler, "hatali_tur": hatali_tur, "belge_hatasi": belge_hatasi,
+        "talepler": basvuru.talepler.all(), "talep_turleri": [t.value for t in talep.acik_turler(basvuru, timezone.localdate())],
+        "bildirim_gunu": talep.BILDIRIM_GUNU,
         "gonderilebilir": not surec.gonderim_engeli(basvuru, denetim),
         "yukleme_acik": basvuru.duzenlenebilir and not denetim.hatalar and not (denetim.yukleme_ilk and timezone.localdate() < denetim.yukleme_ilk),
         "hatalar": [m for ms in denetim.hatalar.values() for m in ms],
@@ -160,7 +165,7 @@ def belge_yukle(istek, pk, tur):
     if tur not in Belge.OGRENCI_TURLERI:
         raise Http404
     denetim = _denetle(basvuru)
-    if not basvuru.hazir or not basvuru.duzenlenebilir or denetim.hatalar or (tur == Belge.Tur.EK2 and not basvuru.devlet_katkisi):
+    if not basvuru.hazir or not basvuru.duzenlenebilir or denetim.hatalar or not gerekli_mi(basvuru, tur):
         return redirect("basvuru_ozet", pk)  # Neden yüklenemediği orada yazar.
     try:
         belge = yukle(basvuru, tur, istek.FILES.get("dosya"), ayari_yukle(basvuru.ogrenci.bolum), denetim,

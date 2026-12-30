@@ -18,6 +18,7 @@
   <li><strong>Komisyon üyesi:</strong> "Defterler"den Ceren'in defterini açın. 8. sayfada işyeri kaşesi eksiktir; düzeltme isteyin.</li>
   <li><strong>Ceren:</strong> Yalnızca 8. sayfayı yeniden yükleyip gönderin.</li>
   <li><strong>Komisyon üyesi:</strong> Defteri kabul edin, "Sonuçlar"dan sicil fişini yükleyip stajı sonuçlandırın.</li>
+  <li><strong>Ekin:</strong> Stajının sayfasından sağlık raporu bildirin (dosyası aşağıda, tarihleri dosyada yazar). <strong>Komisyon üyesi</strong>, bu raporu ve Zeynep'in değişiklik talebini "Başvurular"ın üstünde görür.</li>
 </ol>
 <h2>Yüklenecek hazır belgeler</h2>
 <ul>{% for ad, aciklama in belgeler %}<li><a href="{% url 'demo_belge' ad %}">{{ aciklama }}</a></li>{% endfor %}</ul>

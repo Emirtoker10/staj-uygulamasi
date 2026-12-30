@@ -12,6 +12,7 @@
     <p class="ikincil">{{ secilen.yukleme|date:"d.m.Y H:i" }} yüklendi. <a href="{% url 'belge_ac' secilen.pk %}" target="_blank">Yeni sekmede aç</a></p>
   </section>
   <div>
+  {% include "basvuru/talep_karari.html" %}
   {% include "basvuru/on_kontrol.html" %}
   {% if i %}
     {% if i.kararlar %}<div class="kutu hatali"><strong>Kararınız gerekiyor</strong><ul>{% for m in i.kararlar %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
@@ -31,6 +32,7 @@
       <dt>Firma adresi</dt><dd>{{ b.firma_adres }}</dd>
       <dt>Devlet katkısı</dt><dd>{{ b.devlet_katkisi|yesno:"İstenecek,İstenmeyecek,İstenmeyecek" }}</dd>
       <dt>Önceki staj</dt><dd>{{ b.onceki_staj|default:"Yok" }}</dd>
+      {% if b.donem_ici %}<dt>Öğrenim durumu</dt><dd>{{ b.get_ogrenim_display }}{% for d in b.ders_satirlari %}<br>{{ d }}{% endfor %}</dd>{% endif %}
       <dt>Danışman</dt><dd>{{ b.ogrenci.danisman|default:"Atanmamış" }}</dd>
     </dl>
     {% if b.asama == "onay" %}

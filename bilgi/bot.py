@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from config import gemini
 from denetim.ayar import ayari_yukle
-from denetim.motor import AYLAR, baslama_gunu_sorunu, bitis_oner, en_erken_baslama, sadelestir, son_yukleme, tarih_oku
+from denetim.motor import AYLAR, baslama_gunu_sorunu, bitis_oner, en_erken_baslama, is_gunleri, sadelestir, son_yukleme, tarih_oku
 
 from . import takvim
 from .models import CevapsizSoru, Icerik
@@ -89,7 +89,8 @@ def hesapla(baslama, cumartesi, ayar, bugun):
     if not gun or gun < bugun:
         return []
     bitis = bitis_oner(gun, cumartesi, ayar)
-    if sorun := baslama_gunu_sorunu(gun, ayar):
+    sorun = baslama_gunu_sorunu(gun, ayar)
+    if sorun and not is_gunleri(gun, gun, cumartesi, ayar):
         return [f"{gun:%d.%m.%Y} günü başlanamaz. {sorun}"]
     if not bitis:
         return []
@@ -97,6 +98,8 @@ def hesapla(baslama, cumartesi, ayar, bugun):
     satirlar = [f"{gun:%d.%m.%Y} günü başlayan {ayar.staj_gunu} iş günlük staj {bitis:%d.%m.%Y} günü biter"
                 + (" (cumartesi dahil)." if cumartesi else " (cumartesi çalışılmıyorsa)."),
                 f"İmzalı belge en geç {son:%d.%m.%Y} günü yüklenmiş olmalı."]
+    if sorun:
+        satirlar.append(f"{sorun} Başka bir gün başlamak için başvuruda geçerli bir gerekçe yazılır; kararı komisyon verir.")
     if son < bugun:
         satirlar.append(f"Bu gün geçti; bugün yüklenen belgeyle en erken {en_erken_baslama(bugun, ayar):%d.%m.%Y} günü başlanabilir.")
     donem = ayar.donemler.get(gun.year)

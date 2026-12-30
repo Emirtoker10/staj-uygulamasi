@@ -5,4 +5,5 @@
 {% if user.is_authenticated %}<p><a class="dugme" href="{% url 'panel' %}">Panele git</a></p>
 {% elif demo %}<p><a class="dugme" href="{% url 'demo_giris' %}">Demoyu gez</a></p>
 {% else %}<p><a class="dugme" href="{% url 'giris' %}">Okul e-postasıyla gir</a></p>{% endif %}
+<p><a href="{% url 'bilgi' %}">Staj bilgileri</a>: adım adım rehber, takvim, belgeler ve sık sorulan sorular.</p>
 {% endblock %}
